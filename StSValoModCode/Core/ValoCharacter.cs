@@ -16,6 +16,7 @@ public abstract class ValoCharacter<TUlt, TSignature> : PlaceholderCharacterMode
     where TSignature : CardModel
 {
     public abstract ValoAgentRole AgentRole { get; }
+    public override Color MapDrawingColor => NameColor;
     public abstract override string CustomIconTexturePath { get; }
     public int UltThreshold => 7;
     public override int StartingGold => 99;

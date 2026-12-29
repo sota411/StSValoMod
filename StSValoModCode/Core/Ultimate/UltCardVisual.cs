@@ -1,6 +1,7 @@
 using StSValoMod.StSValoModCode.Characters.Chamber;
 using Godot;
 using HarmonyLib;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.Nodes.Vfx.Cards;
 using StSValoMod.StSValoModCode.Characters.Jett.Cards;
@@ -20,6 +21,9 @@ internal static class UltCardVisual
         if (!__instance.IsNodeReady() || __instance.Model == null || __instance.Body == null) return;
 
         bool isChamberUlt = __instance.Model is TourDeForce;
+        if (__instance.Model.Rarity == CardRarity.Ancient || isChamberUlt || __instance.Model is BespokeWeapon)
+            ApplyFullArtFrame(__instance);
+
         bool isUlt = __instance.Model is BladeStorm || isChamberUlt;
         var body = __instance.Body;
         var glow = body.GetNodeOrNull<NCardRareGlow>("UltGlow");
@@ -53,6 +57,27 @@ internal static class UltCardVisual
                     ? new Color(1f, 0.88f, 0.55f, 0.9f)
                     : new Color(0.82f, 0.96f, 1f, 0.9f);
         }
+    }
+
+    // Ancient cards bypass FrameMaterial. Restore both nodes when a pooled card changes owner.
+    private static void ApplyFullArtFrame(NCard card)
+    {
+        const string original = "stsvalomod_original_tint";
+        void Tint(CanvasItem node, float opacity)
+        {
+            if (card.Model is ChamberCard or JettCardBase)
+            {
+                if (!node.HasMeta(original)) node.SetMeta(original, node.SelfModulate);
+                node.SelfModulate = new Color(card.Model.Pool.DeckEntryCardColor * 1.65f, opacity);
+            }
+            else if (node.HasMeta(original))
+            {
+                node.SelfModulate = node.GetMeta(original).AsColor();
+                node.RemoveMeta(original);
+            }
+        }
+        Tint(card.GetNode<TextureRect>("%AncientBanner"), 1f);
+        Tint(card.GetNode<TextureRect>("%AncientBorder"), 1.8f);
     }
 
     [HarmonyPostfix, HarmonyPatch(typeof(NCard), "UpdateTitleLabel")]
