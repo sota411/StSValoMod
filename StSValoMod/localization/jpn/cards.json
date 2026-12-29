@@ -154,7 +154,7 @@
   "STSVALOMOD-ACE_CLUTCH.description": "{Damage:diff()}ダメージを与える。\nこのカードでミニオンでない敵を倒すか、一撃で敵のHPを[blue]18[/blue]以上減らした時、{Energy:energyIcons()}を得て、このターンすべてのアタックのダメージが{Bonus:diff()}増加する。",
   "STSVALOMOD-EYE_OF_THE_STORM.title": "アイ・オブ・ザ・ストーム",
   "STSVALOMOD-EYE_OF_THE_STORM.description": "自分のターン開始時、[gold]滞空[/gold][blue]1[/blue]を得て、[gold]クナイ[/gold]を[blue]1[/blue]枚[gold]手札[/gold]に加える。\nこの戦闘中、[gold]滞空[/gold]がターン終了時に減少しなくなる。",
-  "STSVALOMOD-RADIANT_REFLEX.title": "ラディアント・リフレックス",
+  "STSVALOMOD-RADIANT_REFLEX.title": "レディアント・リフレックス",
   "STSVALOMOD-RADIANT_REFLEX.description": "カードを{Cards:diff()}枚引く。\nこのターン、次にプレイするカード{Free:diff()}枚のコストが[blue]0[/blue]になる。",
   "STSVALOMOD-UNLIMITED_BLADES.title": "アンリミテッド・ブレイド",
   "STSVALOMOD-UNLIMITED_BLADES.description": "[gold]クナイ[/gold]をプレイするたび、[gold]クナイ[/gold]を[blue]1[/blue]枚[gold]手札[/gold]に加える（[blue]1[/blue]ターンに{Cap:diff()}回まで）。",
