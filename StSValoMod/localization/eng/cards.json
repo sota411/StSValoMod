@@ -204,5 +204,11 @@
   "STSVALOMOD-FINAL_SPARK.title": "One Tap",
   "STSVALOMOD-FINAL_SPARK.description": "Deal {Damage:diff()} damage.\nGain {Ult:diff()} [gold]Ultimate Points[/gold].",
   "STSVALOMOD-GALE_OVERDRIVE.title": "Gale Overdrive",
-  "STSVALOMOD-GALE_OVERDRIVE.description": "Gain {StrengthPower:diff()} temporary [gold]Strength[/gold] until end of turn.\nGain {AirbornePower:diff()} [gold]Airborne[/gold]."
+  "STSVALOMOD-GALE_OVERDRIVE.description": "Gain {StrengthPower:diff()} temporary [gold]Strength[/gold] until end of turn.\nGain {AirbornePower:diff()} [gold]Airborne[/gold].",
+  "STSVALOMOD-KOREAN_JETT.title": "Korean Jett",
+  "STSVALOMOD-KOREAN_JETT.description": "Gain {AirbornePower:diff()} [gold]Airborne[/gold].\n[gold]Exhaust[/gold] your hand. Add a [gold]Kunai{IfUpgraded:show:+|}[/gold] to your hand for each card Exhausted.",
+  "STSVALOMOD-FORBIDDEN_GATE.title": "Forbidden Gate",
+  "STSVALOMOD-FORBIDDEN_GATE.description": "Gain {StrengthPower:diff()} [gold]Strength[/gold] and {VulnerablePower:diff()} [gold]Vulnerable[/gold].\nLose all [gold]Block[/gold] and [gold]Plating[/gold]. You cannot gain either this combat. [gold]Exhaust[/gold] cards that grant either.",
+  "STSVALOMOD-NUMBER_ONE_DUELIST.title": "No. 1 Duelist",
+  "STSVALOMOD-NUMBER_ONE_DUELIST.description": "Gain half as much [gold]Block[/gold] from cards.\nThe first card you play each turn deals double damage."
 }

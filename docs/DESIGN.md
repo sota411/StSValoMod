@@ -1,6 +1,6 @@
 # StSValoMod 設計仕様書
 
-Slay the Spire 2（`public-beta`）向けに、VALORANT のエージェントと戦術システムを追加する Mod（`StSValoMod`）の全体仕様書です。MVP 第1弾では共通の VALORANT 基盤と **Jett（通常カード89枚、エンシェントカード2枚、トークン3枚、購入用カード4枚、専用レリック6種）** を実装し、後続で Neon・Omen・Chamber へ同じ基盤を拡張します。
+Slay the Spire 2（`public-beta`）向けに、VALORANT のエージェントと戦術システムを追加する Mod（`StSValoMod`）の全体仕様書です。MVP 第1弾では共通の VALORANT 基盤と **Jett（通常カード92枚、エンシェントカード2枚、トークン3枚、購入用カード4枚、専用レリック6種）** を実装し、後続で Neon・Omen・Chamber へ同じ基盤を拡張します。
 
 ## 設計原則
 
@@ -98,7 +98,7 @@ Slay the Spire 2（`public-beta`）向けに、VALORANT のエージェントと
 | `BladeStorm` | ブレードストーム | `0` Skill | 保留・廃棄 | 『クナイ』を最大 `3(4)` 枚手札に加え、戦闘中「非ミニオン撃破/ブロック破壊時にクナイ1枚生成（1ターン最大3回）」を得る |
 | `OperatorShot` | オペレーター射撃 | `2` Attack | 保留 | ブロックを無視して単体に `32(40)` ダメージを与え、アルティメットポイントを `1` 得る。オペレーター装備中は毎ターン開始時に捨て札から手札へ再装填 |
 
-### 3.3 カードプール（通常89枚、エンシェント2枚）
+### 3.3 カードプール（通常92枚、エンシェント2枚）
 
 #### エンシェント（2種）
 
@@ -107,9 +107,9 @@ Slay the Spire 2（`public-beta`）向けに、VALORANT のエージェントと
 | 天穹の帳 | 「古代の牙」でクラウドバーストから変化する。強化状態を引き継ぐ | 1 / スキル | 12（16）ブロックを得て、敵全体に脱力2（3）を付与し、滞空1を得る |
 | 天刃輪舞 | 「薄汚れた本」から強化済みで入手する | 2 / アタック | クナイを1枚手札に加えてから、敵全体に6（8）ダメージを与える。手札のクナイ1枚につき攻撃回数が1回増える。クナイは消費しない |
 
-#### 通常カード（Basic 4 / Common 20 / Uncommon 38 / Rare 27）
+#### 通常カード（Basic 4 / Common 20 / Uncommon 38 / Rare 30）
 
-以下の表には基本の36枚を掲載しています。追加した53枚の効果と強化値は、[コモン8枚](../StSValoModCode/Characters/Jett/Cards/JettCommonExpansionCards.cs)、[アンコモン25枚](../StSValoModCode/Characters/Jett/Cards/JettUncommonExpansionCards.cs)、[レア20枚](../StSValoModCode/Characters/Jett/Cards/JettRareExpansionCards.cs)の各定義で確認できます。ゲーム内の説明文は[日本語版のカード一覧](../StSValoMod/localization/jpn/cards.json)を参照してください。
+以下の表には基本の36枚を掲載しています。追加した56枚の効果と強化値は、[コモン8枚](../StSValoModCode/Characters/Jett/Cards/JettCommonExpansionCards.cs)、[アンコモン25枚](../StSValoModCode/Characters/Jett/Cards/JettUncommonExpansionCards.cs)、[レア20枚](../StSValoModCode/Characters/Jett/Cards/JettRareExpansionCards.cs)、[大会のプレイを題材にしたレア3枚](../StSValoModCode/Characters/Jett/Cards/JettHighlightCards.cs)の各定義で確認できます。ゲーム内の説明文は[日本語版のカード一覧](../StSValoMod/localization/jpn/cards.json)を参照してください。
 
 #### Basic（4種 / 初期デッキ10枚）
 
@@ -166,6 +166,14 @@ Slay the Spire 2（`public-beta`）向けに、VALORANT のエージェントと
 | 34 | `JettDiff` | 風読みの勘 | `1(0)` Power | テイルウィンドの復帰に必要なエントリー数を `2` から `1` に減らす（1ターン最大3回） | C |
 | 35 | `SkyHigh` | スカイハイ | `2` Attack | `Airborne` 中はコスト `1`。敵全体に `18(24)` ダメージ。`Airborne` を全消費し、消費数×`5(7)` 追加ダメージを敵全体に与える | B |
 | 36 | `BuyForTeam` | バイ・フォー・チーム | `0` Skill | 廃棄。`+2000(+3000) Creds` を得て即座にバイメニューを開く。Co-op時は味方全員に `Plating 4` | 経済 / 共通 |
+
+#### 大会のプレイを題材にしたレアカード（3種）
+
+| カード | コスト / 種別 | 効果と強化内容 |
+| --- | --- | --- |
+| コリアンジェット | 1 / スキル | 滞空1を得て手札をすべて廃棄し、廃棄した枚数分のクナイを手札に加える。強化するとクナイがすべてクナイ＋になる。このカードも使用後に廃棄する。 |
+| 禁断の門 | 3（強化後2） / パワー | 筋力10を得て弱体5を受ける。ブロックとプレートを失い、戦闘終了まで得られない。これらを付与するカードは手札・山札・捨て札から廃棄する。戦闘中に増えたカードも対象になり、テイルウィンドも復帰しない。 |
+| No.1デュエリスト | 2（強化後1） / パワー | カードから得るブロックが半分になる。毎ターン、最初にプレイするカードの全ヒットが2倍のダメージを与える。初手でダメージを与えなかった場合も、効果は次のカードに持ち越さない。 |
 
 ### 3.4 専用レリック（6種）
 

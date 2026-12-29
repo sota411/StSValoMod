@@ -85,5 +85,11 @@
   "STSVALOMOD-PHANTOM_STEP_POWER.smartDescription": "1ターンに1回、カードを捨てた時、[blue]{Amount}[/blue][gold]ブロック[/gold]を得る。",
   "STSVALOMOD-STORM_ASCENSION_POWER.title": "嵐の高み",
   "STSVALOMOD-STORM_ASCENSION_POWER.description": "自分のターン終了時、[gold]滞空[/gold]が一定以上ある場合、[gold]アルティメットポイント[/gold]を得る。",
-  "STSVALOMOD-STORM_ASCENSION_POWER.smartDescription": "自分のターン終了時、[gold]滞空[/gold]が条件を満たしている場合、[gold]アルティメットポイント[/gold]を[blue]{Amount}[/blue]得る。"
+  "STSVALOMOD-STORM_ASCENSION_POWER.smartDescription": "自分のターン終了時、[gold]滞空[/gold]が条件を満たしている場合、[gold]アルティメットポイント[/gold]を[blue]{Amount}[/blue]得る。",
+  "STSVALOMOD-FORBIDDEN_GATE_POWER.title": "禁断の門",
+  "STSVALOMOD-FORBIDDEN_GATE_POWER.description": "この戦闘中、[gold]ブロック[/gold]と[gold]プレート[/gold]を得られない。それらを付与するカードは手札、山札、捨て札に入ると[gold]廃棄[/gold]される。",
+  "STSVALOMOD-FORBIDDEN_GATE_POWER.smartDescription": "この戦闘中、[gold]ブロック[/gold]と[gold]プレート[/gold]を得られない。それらを付与するカードは手札、山札、捨て札に入ると[gold]廃棄[/gold]される。",
+  "STSVALOMOD-NUMBER_ONE_DUELIST_POWER.title": "No.1デュエリスト",
+  "STSVALOMOD-NUMBER_ONE_DUELIST_POWER.description": "カードから得る[gold]ブロック[/gold]が半分になる。\n毎ターン、最初にプレイするカードのダメージが[blue]2[/blue]倍になる。",
+  "STSVALOMOD-NUMBER_ONE_DUELIST_POWER.smartDescription": "カードから得る[gold]ブロック[/gold]が半分になる。\n毎ターン、最初にプレイするカードのダメージが[blue]2[/blue]倍になる。"
 }

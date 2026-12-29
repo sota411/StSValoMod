@@ -204,5 +204,11 @@
   "STSVALOMOD-FINAL_SPARK.title": "ワンタップ",
   "STSVALOMOD-FINAL_SPARK.description": "{Damage:diff()}ダメージを与える。\n[gold]アルティメットポイント[/gold]を{Ult:diff()}得る。",
   "STSVALOMOD-GALE_OVERDRIVE.title": "暴風の解放",
-  "STSVALOMOD-GALE_OVERDRIVE.description": "ターン終了時まで[gold]筋力[/gold]{StrengthPower:diff()}を得る。\n[gold]滞空[/gold]{AirbornePower:diff()}を得る。"
+  "STSVALOMOD-GALE_OVERDRIVE.description": "ターン終了時まで[gold]筋力[/gold]{StrengthPower:diff()}を得る。\n[gold]滞空[/gold]{AirbornePower:diff()}を得る。",
+  "STSVALOMOD-KOREAN_JETT.title": "コリアンジェット",
+  "STSVALOMOD-KOREAN_JETT.description": "[gold]滞空[/gold]{AirbornePower:diff()}を得る。\n[gold]手札[/gold]をすべて[gold]廃棄[/gold]する。廃棄した枚数分の[gold]クナイ{IfUpgraded:show:+|}[/gold]を手札に加える。",
+  "STSVALOMOD-FORBIDDEN_GATE.title": "禁断の門",
+  "STSVALOMOD-FORBIDDEN_GATE.description": "[gold]筋力[/gold]{StrengthPower:diff()}を得て、[gold]弱体[/gold]{VulnerablePower:diff()}を受ける。\nこの戦闘中、[gold]ブロック[/gold]と[gold]プレート[/gold]を失い、以後得られない。これらを付与するカードを[gold]廃棄[/gold]する。",
+  "STSVALOMOD-NUMBER_ONE_DUELIST.title": "No.1デュエリスト",
+  "STSVALOMOD-NUMBER_ONE_DUELIST.description": "カードから得る[gold]ブロック[/gold]が半分になる。\n毎ターン、最初にプレイするカードのダメージが[blue]2[/blue]倍になる。"
 }

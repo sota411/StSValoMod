@@ -85,5 +85,11 @@
   "STSVALOMOD-PHANTOM_STEP_POWER.smartDescription": "Once per turn, when you discard a card, gain [blue]{Amount}[/blue] [gold]Block[/gold].",
   "STSVALOMOD-STORM_ASCENSION_POWER.title": "Storm Ascension",
   "STSVALOMOD-STORM_ASCENSION_POWER.description": "At the end of your turn, if you have enough [gold]Airborne[/gold], gain [gold]Ultimate Points[/gold].",
-  "STSVALOMOD-STORM_ASCENSION_POWER.smartDescription": "At the end of your turn, if your [gold]Airborne[/gold] meets the threshold, gain [blue]{Amount}[/blue] [gold]Ultimate Point(s)[/gold]."
+  "STSVALOMOD-STORM_ASCENSION_POWER.smartDescription": "At the end of your turn, if your [gold]Airborne[/gold] meets the threshold, gain [blue]{Amount}[/blue] [gold]Ultimate Point(s)[/gold].",
+  "STSVALOMOD-FORBIDDEN_GATE_POWER.title": "Forbidden Gate",
+  "STSVALOMOD-FORBIDDEN_GATE_POWER.description": "You cannot gain [gold]Block[/gold] or [gold]Plating[/gold] this combat. Cards that grant either are [gold]Exhausted[/gold] when they enter your hand, draw pile, or discard pile.",
+  "STSVALOMOD-FORBIDDEN_GATE_POWER.smartDescription": "You cannot gain [gold]Block[/gold] or [gold]Plating[/gold] this combat. Cards that grant either are [gold]Exhausted[/gold] when they enter your hand, draw pile, or discard pile.",
+  "STSVALOMOD-NUMBER_ONE_DUELIST_POWER.title": "No. 1 Duelist",
+  "STSVALOMOD-NUMBER_ONE_DUELIST_POWER.description": "Gain half as much [gold]Block[/gold] from cards.\nThe first card you play each turn deals double damage.",
+  "STSVALOMOD-NUMBER_ONE_DUELIST_POWER.smartDescription": "Gain half as much [gold]Block[/gold] from cards.\nThe first card you play each turn deals double damage."
 }

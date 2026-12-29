@@ -296,7 +296,8 @@ def slice_card_portraits(expected: set[str]) -> None:
         "heavy_impact breach_tempo phantom_step storm_ascension final_spark gale_overdrive celestial_blade_dance smoke_and_dash quick_kunai",
         "storm_dive radiant_reflex stepping_up tailwind_prep",
     ]
-    names = [slug for sheet in sheets for slug in sheet.split() if slug != "-"] + ["skyveil"]
+    plays = ["korean_jett", "forbidden_gate", "number_one_duelist"]
+    names = [slug for sheet in sheets for slug in sheet.split() if slug != "-"] + ["skyveil", *plays]
     if len(names) != len(set(names)) or set(names) != expected:
         raise ValueError(f"Duplicate or missing card portraits: {expected ^ set(names)}")
 
@@ -324,6 +325,9 @@ def slice_card_portraits(expected: set[str]) -> None:
 
     with Image.open(folder / "skyveil.png") as art:
         save_card("skyveil", art)
+    for slug in plays:
+        with Image.open(RAW_DIR / "plays" / f"{slug}.png") as art:
+            save_card(slug, art)
 
 
 def slice_expansion_icons() -> None:
@@ -345,6 +349,11 @@ def slice_expansion_icons() -> None:
             save_relic(slug, icon)
         else:
             save_power(slug, icon)
+
+    with Image.open(RAW_DIR / "plays" / "powers.png") as icons:
+        half = icons.width // 2
+        for i, slug in enumerate(("forbidden_gate_power", "number_one_duelist_power")):
+            save_power(slug, icons.crop((i * half, 0, (i + 1) * half, icons.height)))
 
 
 def main() -> None:

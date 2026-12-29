@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using StSValoMod.StSValoModCode.Characters.Jett.Cards;
+using StSValoMod.StSValoModCode.Characters.Jett.Powers;
 using StSValoMod.StSValoModCode.Characters.Jett.Relics;
 using StSValoMod.StSValoModCode.Core;
 using StSValoMod.StSValoModCode.Core.Rules;
@@ -102,6 +103,7 @@ public sealed class JettCharacter : PlaceholderCharacterModel, IValoAgentCharact
         var combatState = player.Creature.CombatState;
         var pcs = player.PlayerCombatState;
         if (combatState == null || pcs == null) return false;
+        if (player.Creature.HasPower<ForbiddenGatePower>()) return false;
         if (HasSignatureCardInHandOrPlay(player)) return false;
         if (pcs.Hand.Cards.Count >= HandSpaceRules.MaxHandSize) return false;
 
