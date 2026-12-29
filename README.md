@@ -1,6 +1,6 @@
 # StSValoMod
 
-![StSValoMod](docs/media/hero-v4.jpg)
+![JETT — VALORANT × SLAY THE SPIRE 2](docs/media/hero-v8.jpg)
 
 『Slay the Spire 2』に『VALORANT』のジェットを追加する非公式Modです。ジェット固有のカード101枚、滞空とクナイ、戦闘ごとの武器購入、アルティメット「ブレードストーム」を追加します。
 
