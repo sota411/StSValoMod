@@ -349,8 +349,9 @@ def save_relic(slug: str, im_rgba: Image.Image) -> None:
     big.save(RELIC_BIG_DIR / f"{slug}.png", "PNG")
     small = big.resize((128, 128), Image.Resampling.LANCZOS)
     small.save(RELIC_DIR / f"{slug}.png", "PNG")
-    outline = make_outline(small, 128)
-    outline.save(RELIC_DIR / f"{slug}_outline.png", "PNG")
+    if slug != "relic":
+        outline = make_outline(small, 128)
+        outline.save(RELIC_DIR / f"{slug}_outline.png", "PNG")
 
 
 def save_power(slug: str, im_rgba: Image.Image) -> None:
@@ -462,12 +463,6 @@ def main() -> None:
     jett_raw = Image.open(RAW_DIR / "jett_character.png").convert("RGB")
     jett_rgba = flood_fill_transparent(jett_raw, dist_hard=5.0, dist_soft=14.0, seed_mode="top_sides")
 
-    # Combat, rest site, and merchant sprites (must have distinct paths so BaseLib NodeFactory does not overwrite registrations)
-    jett_combat = fit_canvas_bottom(jett_rgba, 260, 280, pad_x=8, pad_top=6)
-    jett_combat.save(CHARUI_DIR / "jett_combat.png", "PNG")
-    jett_combat.save(CHARUI_DIR / "jett_rest_site.png", "PNG")
-    jett_combat.save(CHARUI_DIR / "jett_merchant.png", "PNG")
-
     # The two vertical selection portraits are standalone assets.
     # Character icon & map marker (transparent head/shoulders crop)
     icon_crop = zoom_crop(jett_rgba, zoom=1.45, shift_x=-0.08, shift_y=-0.16)
@@ -526,12 +521,10 @@ def main() -> None:
         "tailwind_boost_power": tint_image(icons[(1, 3)], (186, 230, 253), 0.30),
         "temp_attack_bonus_power": tint_image(icons[(3, 1)], (251, 146, 60), 0.32),
         "kunai_turn_bonus_power": tint_image(icons[(2, 1)], (250, 204, 21), 0.28),
-        # 6 weapon powers
+        # 4 weapon powers
         "eco_weapon_power": tint_image(rifle, (74, 222, 128), 0.28),
         "sheriff_weapon_power": tint_image(rifle, (251, 191, 36), 0.30),
-        "spectre_weapon_power": tint_image(rifle, (56, 189, 248), 0.28),
         "vandal_weapon_power": tint_image(rifle, (249, 115, 22), 0.34),
-        "phantom_weapon_power": tint_image(ImageOps.mirror(rifle), (168, 85, 247), 0.34),
         "operator_weapon_power": tint_image(rifle, (59, 130, 246), 0.34),
     }
     for slug, img in power_art.items():
@@ -561,9 +554,6 @@ def main() -> None:
             if not p.exists():
                 missing.append(str(p))
     for p in (
-        CHARUI_DIR / "jett_combat.png",
-        CHARUI_DIR / "jett_rest_site.png",
-        CHARUI_DIR / "jett_merchant.png",
         CHARUI_DIR / "char_select_jett.png",
         CHARUI_DIR / "char_select_jett_locked.png",
         CHARUI_DIR / "character_icon_jett.png",
@@ -580,7 +570,7 @@ def main() -> None:
 
     print(
         f"OK: sliced {len(expected_cards)} cards (+fallback), {len(expected_relics)} relics (+outlines), "
-        f"{len(expected_powers)} powers, and 8 UI/mod images."
+        f"{len(expected_powers)} powers, and 7 UI/mod images."
     )
 
 
