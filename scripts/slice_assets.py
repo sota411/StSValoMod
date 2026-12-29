@@ -212,6 +212,105 @@ def make_energy_orb(size: int) -> Image.Image:
     return img.resize((size, size), Image.Resampling.LANCZOS)
 
 
+def make_map_marker_jett() -> Image.Image:
+    """Draw a downward-pointing wind kunai map marker in the vanilla marker style."""
+    ss = 4
+    w, h = 49 * ss, 64 * ss
+
+    def cubic_points(
+        p0: tuple[float, float],
+        p1: tuple[float, float],
+        p2: tuple[float, float],
+        p3: tuple[float, float],
+        steps: int = 80,
+    ) -> list[tuple[float, float]]:
+        pts: list[tuple[float, float]] = []
+        for i in range(steps):
+            t = i / (steps - 1)
+            mt = 1.0 - t
+            pts.append(
+                (
+                    mt**3 * p0[0] + 3 * mt**2 * t * p1[0] + 3 * mt * t**2 * p2[0] + t**3 * p3[0],
+                    mt**3 * p0[1] + 3 * mt**2 * t * p1[1] + 3 * mt * t**2 * p2[1] + t**3 * p3[1],
+                )
+            )
+        return pts
+
+    def stroke(
+        draw: ImageDraw.ImageDraw,
+        pts: list[tuple[float, float]],
+        width: int,
+        color: tuple[int, int, int, int],
+    ) -> None:
+        draw.line([(int(x), int(y)) for x, y in pts], fill=color, width=width, joint="curve")
+        radius = width / 2
+        for x, y in (pts[0], pts[-1]):
+            draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=color)
+
+    cx = w // 2
+    blade = [(cx, 74), (182, 112), (138, 168), (cx, h - 6), (58, 168), (14, 112)]
+    rc = (cx, 42)
+    rrx, rry = 54, 42
+    hrx, hry = 24, 17
+
+    silhouette = Image.new("L", (w, h), 0)
+    sd = ImageDraw.Draw(silhouette)
+    sd.polygon(blade, fill=255)
+    sd.ellipse((rc[0] - rrx, rc[1] - rry, rc[0] + rrx, rc[1] + rry), fill=255)
+    sd.ellipse((rc[0] - hrx, rc[1] - hry, rc[0] + hrx, rc[1] + hry), fill=0)
+    outline = silhouette.filter(ImageFilter.MaxFilter(13))
+
+    fill = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    fd = ImageDraw.Draw(fill)
+    fd.polygon(blade, fill=(114, 202, 240, 255))
+    fd.polygon([(cx, 74), (182, 112), (138, 168), (cx, h - 6)], fill=(230, 250, 255, 255))
+    fd.polygon([(cx, 74), (14, 112), (58, 168), (cx, h - 6)], fill=(50, 146, 201, 255))
+    fd.polygon([(cx, 96), (158, 120), (122, 170), (cx, 232)], fill=(250, 255, 255, 240))
+    fd.polygon([(cx, 96), (38, 120), (74, 170), (cx, 232)], fill=(93, 190, 234, 240))
+    fd.polygon(
+        [(cx - 5, 88), (cx + 5, 88), (cx + 3, h - 30), (cx, h - 10), (cx - 3, h - 30)],
+        fill=(255, 255, 255, 250),
+    )
+    fd.line([(38, 124), (64, 170), (cx - 8, 220)], fill=(169, 238, 255, 235), width=7, joint="curve")
+    fd.line([(158, 124), (132, 170), (cx + 8, 220)], fill=(42, 181, 244, 245), width=7, joint="curve")
+
+    fd.ellipse((rc[0] - rrx, rc[1] - rry, rc[0] + rrx, rc[1] + rry), fill=(234, 251, 255, 255))
+    fd.ellipse(
+        (rc[0] - rrx + 11, rc[1] - rry + 9, rc[0] + rrx - 11, rc[1] + rry - 9),
+        fill=(99, 198, 239, 255),
+    )
+    fd.ellipse(
+        (rc[0] - rrx + 22, rc[1] - rry + 16, rc[0] + rrx - 22, rc[1] + rry - 16),
+        fill=(188, 241, 255, 255),
+    )
+    fd.arc(
+        (rc[0] - rrx + 10, rc[1] - rry + 8, rc[0] + rrx - 10, rc[1] + rry - 8),
+        195,
+        320,
+        fill=(255, 255, 255, 250),
+        width=10,
+    )
+    fd.ellipse((rc[0] - hrx, rc[1] - hry, rc[0] + hrx, rc[1] + hry), fill=(0, 0, 0, 0))
+
+    ribbon = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    rd = ImageDraw.Draw(ribbon)
+    p1 = cubic_points((2, 176), (58, 104), (134, 148), (194, 78))
+    p2 = cubic_points((8, 216), (74, 146), (144, 172), (190, 124))
+    stroke(rd, p1, 18, (40, 181, 245, 245))
+    stroke(rd, p1, 7, (230, 250, 255, 255))
+    stroke(rd, p2, 12, (134, 228, 255, 235))
+    ribbon.putalpha(Image.composite(ribbon.getchannel("A"), Image.new("L", (w, h), 0), silhouette))
+
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    outline_layer = Image.new("RGBA", (w, h), (61, 68, 80, 255))
+    outline_layer.putalpha(outline)
+    out.alpha_composite(outline_layer)
+    fill.putalpha(Image.composite(fill.getchannel("A"), Image.new("L", (w, h), 0), silhouette))
+    out.alpha_composite(fill)
+    out.alpha_composite(ribbon)
+    return out.resize((49, 64), Image.Resampling.LANCZOS)
+
+
 def make_buy_card_from_icon(icon_rgba: Image.Image, bg_color: tuple[int, int, int], glow_color: tuple[int, int, int], mirror: bool = False) -> Image.Image:
     w, h = 500, 380
     base = Image.new("RGBA", (w, h), (*bg_color, 255))
@@ -374,7 +473,7 @@ def main() -> None:
     icon_crop = zoom_crop(jett_rgba, zoom=1.45, shift_x=-0.08, shift_y=-0.16)
     char_icon = trim_and_pad_square(icon_crop, 64, pad_ratio=0.04)
     char_icon.save(CHARUI_DIR / "character_icon_jett.png", "PNG")
-    char_icon.save(CHARUI_DIR / "map_marker_jett.png", "PNG")
+    make_map_marker_jett().save(CHARUI_DIR / "map_marker_jett.png", "PNG")
 
     # Energy orb icons
     make_energy_orb(48).save(CHARUI_DIR / "big_energy.png", "PNG")
