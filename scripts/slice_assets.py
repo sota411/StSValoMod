@@ -8,7 +8,7 @@ import math
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "raw_assets"
@@ -364,18 +364,7 @@ def main() -> None:
     jett_combat.save(CHARUI_DIR / "jett_rest_site.png", "PNG")
     jett_combat.save(CHARUI_DIR / "jett_merchant.png", "PNG")
 
-    # Character select portrait (square bust with rich dark navy backdrop)
-    select_bg = Image.new("RGBA", (128, 128), (16, 28, 42, 255))
-    jett_head = zoom_crop(jett_rgba, zoom=1.18, shift_y=-0.06)
-    jett_select_fg = trim_and_pad_square(jett_head, 128, pad_ratio=0.02, align_bottom=True)
-    select_bg.alpha_composite(jett_select_fg)
-    select_bg.save(CHARUI_DIR / "char_select_jett.png", "PNG")
-
-    # Locked portrait (dark desaturated silhouette)
-    locked = ImageOps.grayscale(select_bg.convert("RGB")).convert("RGB")
-    locked = ImageEnhance.Brightness(locked).enhance(0.45).convert("RGBA")
-    locked.save(CHARUI_DIR / "char_select_jett_locked.png", "PNG")
-
+    # The two vertical selection portraits are standalone assets.
     # Character icon & map marker (transparent head/shoulders crop)
     icon_crop = zoom_crop(jett_rgba, zoom=1.45, shift_x=-0.08, shift_y=-0.16)
     char_icon = trim_and_pad_square(icon_crop, 64, pad_ratio=0.04)
