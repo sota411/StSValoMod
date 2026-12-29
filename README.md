@@ -4,6 +4,14 @@
 
 『Slay the Spire 2』に『VALORANT』のジェットを追加する非公式Modです。ジェット固有のカード101枚、滞空とクナイ、戦闘ごとの武器購入、アルティメット「ブレードストーム」を追加します。
 
+**StSValoModは非営利のファンプロジェクトです。Mod本体とすべての更新版を無料で配布します。**
+
+> Riot GamesはStSValoModを公式に承認・支援していません。本Modは、Riot Gamesや『VALORANT』の制作・運営に携わる関係者の見解を示すものではありません。VALORANTおよびRiot Gamesは、Riot Games, Inc.の商標または登録商標です。VALORANT © Riot Games, Inc.
+>
+> StSValoMod was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.
+>
+> [Riot Gamesのファン向けガイドライン（日本語）](https://www.riotgames.com/ja/legal) · [Legal Jibber Jabber (English)](https://www.riotgames.com/en/legal)
+
 ## 主なシーン
 
 ### バイラウンド
