@@ -1,0 +1,90 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Texture2D" path="res://StSValoMod/images/charui/jett_full.png" id="1"]
+[ext_resource type="Shader" path="res://StSValoMod/images/charui/jett_pose.gdshader" id="2"]
+
+[sub_resource type="QuadMesh" id="Grid"]
+size = Vector2(540, 960)
+subdivide_width = 99
+subdivide_depth = 149
+
+[sub_resource type="ShaderMaterial" id="Body"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/layer = 0
+
+[sub_resource type="ShaderMaterial" id="Leg"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/layer = 2
+
+[sub_resource type="ShaderMaterial" id="Kunai"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/layer = 1
+
+[sub_resource type="QuadMesh" id="BladeQuad"]
+size = Vector2(540, 960)
+
+[sub_resource type="ShaderMaterial" id="Blade3"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/layer = 3
+
+[sub_resource type="ShaderMaterial" id="Blade4"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/layer = 4
+
+[sub_resource type="ShaderMaterial" id="Blade5"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/layer = 5
+
+[sub_resource type="Gradient" id="Shade"]
+colors = PackedColorArray(0.02, 0.04, 0.12, 0.6, 0.02, 0.04, 0.12, 0)
+
+[sub_resource type="GradientTexture2D" id="Ground"]
+gradient = SubResource("Shade")
+width = 256
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="JettRig" type="Node2D"]
+texture_filter = 2
+
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(9, -3)
+texture = SubResource("Ground")
+
+[node name="Blade3" type="MeshInstance2D" parent="."]
+material = SubResource("Blade3")
+mesh = SubResource("BladeQuad")
+texture = ExtResource("1")
+
+[node name="Blade4" type="MeshInstance2D" parent="."]
+material = SubResource("Blade4")
+mesh = SubResource("BladeQuad")
+texture = ExtResource("1")
+
+[node name="Blade5" type="MeshInstance2D" parent="."]
+material = SubResource("Blade5")
+mesh = SubResource("BladeQuad")
+texture = ExtResource("1")
+
+[node name="Body" type="MeshInstance2D" parent="."]
+material = SubResource("Body")
+mesh = SubResource("Grid")
+texture = ExtResource("1")
+
+[node name="Leg" type="MeshInstance2D" parent="."]
+material = SubResource("Leg")
+mesh = SubResource("Grid")
+texture = ExtResource("1")
+
+[node name="Kunai" type="MeshInstance2D" parent="."]
+material = SubResource("Kunai")
+mesh = SubResource("Grid")
+texture = ExtResource("1")

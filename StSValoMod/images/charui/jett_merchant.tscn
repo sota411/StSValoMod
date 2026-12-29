@@ -1,7 +1,7 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Texture2D" path="res://StSValoMod/images/charui/jett_merchant.png" id="1_merchant"]
+[ext_resource type="PackedScene" path="res://StSValoMod/images/charui/jett_rig.tscn" id="1_merchant"]
 
-[node name="MerchantVisual" type="Sprite2D" groups=["StSValoModStaticMerchant"]]
-texture = ExtResource("1_merchant")
-offset = Vector2(0, -140)
+[node name="MerchantVisual" type="Node2D" groups=["StSValoModStaticMerchant"]]
+
+[node name="Jett" parent="." instance=ExtResource("1_merchant")]

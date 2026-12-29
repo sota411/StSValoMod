@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://StSValoMod/images/charui/skyline.png" id="1_sky"]
 
-[ext_resource type="Texture2D" path="res://StSValoMod/images/charui/jett_combat.png" id="2_portrait"]
+[ext_resource type="PackedScene" path="res://StSValoMod/images/charui/jett_rig.tscn" id="2_portrait"]
 
 [node name="JettSelect" type="TextureRect"]
 anchors_preset = 15
@@ -15,12 +15,12 @@ texture = ExtResource("1_sky")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Portrait" type="TextureRect" parent="."]
-anchor_left = 0.48
-anchor_top = 0.10
-anchor_right = 0.88
+[node name="Portrait" type="Control" parent="."]
+anchor_left = 0.66
+anchor_top = 0.89
+anchor_right = 0.66
 anchor_bottom = 0.89
 mouse_filter = 2
-texture = ExtResource("2_portrait")
-expand_mode = 1
-stretch_mode = 5
+
+[node name="Jett" parent="Portrait" instance=ExtResource("2_portrait")]
+scale = Vector2(2.28, 2.28)

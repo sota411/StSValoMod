@@ -1,6 +1,19 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Texture2D" path="res://StSValoMod/images/charui/jett_rest_site.png" id="1_rest"]
+[ext_resource type="PackedScene" path="res://StSValoMod/images/charui/jett_rig.tscn" id="1_rest"]
 
-[node name="RestVisual" type="Sprite2D"]
-texture = ExtResource("1_rest")
+[node name="RestVisual" type="Node2D"]
+
+[node name="ControlRoot" type="Control" parent="."]
+mouse_filter = 2
+
+[node name="Jett" parent="ControlRoot" instance=ExtResource("1_rest")]
+position = Vector2(0, 106)
+scale = Vector2(0.86, 0.86)
+
+[node name="Hitbox" type="Control" parent="ControlRoot"]
+unique_name_in_owner = true
+offset_left = -103.0
+offset_top = -178.0
+offset_right = 103.0
+offset_bottom = 108.0
