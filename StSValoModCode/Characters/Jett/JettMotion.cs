@@ -36,13 +36,21 @@ internal sealed class JettMotion
         motion.Set("ult", 0f);
         creature.PowerApplied += motion.OnApplied;
         creature.PowerRemoved += motion.OnRemoved;
+        creature.Died += motion.OnDied;
         __instance.TreeExiting += () =>
         {
             creature.PowerApplied -= motion.OnApplied;
             creature.PowerRemoved -= motion.OnRemoved;
+            creature.Died -= motion.OnDied;
             if (Active.TryGetValue(creature, out var current) && current == motion)
                 Active.Remove(creature);
         };
+    }
+
+    private void OnDied(Creature creature)
+    {
+        if (creature.Player?.RunState.CurrentRoom?.IsVictoryRoom == true)
+            JettFall.Play(_rig);
     }
 
     internal static void Attack(Creature creature)
