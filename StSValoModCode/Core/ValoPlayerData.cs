@@ -1,0 +1,115 @@
+using BaseLib.Utils;
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Models;
+using StSValoMod.StSValoModCode.Core.Rules;
+
+namespace StSValoMod.StSValoModCode.Core;
+
+public static class ValoPlayerData
+{
+    private static readonly SavedSpireField<RelicModel, int> SavedCredsField =
+        new(() => CredsState.StartingCreds, "ValoCreds");
+
+    private static readonly SavedSpireField<RelicModel, int> SavedCarriedWeaponField =
+        new(() => (int)WeaponTier.Eco, "ValoCarriedWeapon");
+
+    private static readonly SavedSpireField<RelicModel, int> SavedVersionField =
+        new(() => 0, "ValoSaveVersion");
+
+    private static readonly SpireField<Player, int> SaveRevisions = new(() => 0);
+
+    private static readonly SpireField<Player, CredsState> CredsStates =
+        new(player =>
+        {
+            var state = new CredsState();
+            var anchor = GetLatestSaveAnchor(player);
+            if (anchor != null)
+            {
+                state.LoadFromSave(SavedCredsField[anchor], (WeaponTier)SavedCarriedWeaponField[anchor]);
+                SaveRevisions[player] = SavedVersionField[anchor];
+            }
+            return state;
+        });
+
+    private static readonly SpireField<Player, EntryFlaggerState> EntryStates = new(() => new EntryFlaggerState());
+    private static readonly SpireField<Player, UltChargeState> UltStates =
+        new(player => new UltChargeState(player.Character is IValoAgentCharacter agent ? agent.UltThreshold : 6));
+    private static readonly SpireField<Player, PendingCardReturns> PendingReturns = new(() => new PendingCardReturns());
+    private static readonly SpireField<Player, CombatTurnFlags> TurnFlags = new(() => new CombatTurnFlags());
+
+    public static CredsState GetCreds(Player player) => CredsStates[player]!;
+    public static EntryFlaggerState GetEntry(Player player) => EntryStates[player]!;
+    public static UltChargeState GetUlt(Player player) => UltStates[player]!;
+    public static PendingCardReturns GetPending(Player player) => PendingReturns[player]!;
+    public static CombatTurnFlags GetTurnFlags(Player player) => TurnFlags[player]!;
+
+    public static void PersistCreds(Player player)
+    {
+        if (player.Relics.Count == 0) return;
+        var state = GetCreds(player);
+        int nextRevision = SaveRevisions[player] + 1;
+        SaveRevisions[player] = nextRevision;
+        // Mirror across all owned relics so removing/trading any single relic (e.g. starter slot) cannot lose saved Creds/weapon.
+        foreach (var relic in player.Relics)
+        {
+            SavedCredsField[relic] = state.Creds;
+            SavedCarriedWeaponField[relic] = (int)state.CarriedWeapon;
+            SavedVersionField[relic] = nextRevision;
+        }
+    }
+
+    private static RelicModel? GetLatestSaveAnchor(Player player)
+    {
+        RelicModel? best = null;
+        int bestVersion = 0;
+        foreach (var relic in player.Relics)
+        {
+            int version = SavedVersionField[relic];
+            if (version > bestVersion)
+            {
+                bestVersion = version;
+                best = relic;
+            }
+        }
+        return best;
+    }
+}
+
+public sealed class CombatTurnFlags
+{
+    public bool PlayedSkillThisTurn { get; set; }
+    public bool DiscardedThisTurn { get; set; }
+    public bool UsedTailwindThisTurn { get; set; }
+    public bool GainedAirborneThisTurn { get; set; }
+    public int WindRidingTriggersThisTurn { get; set; }
+    public int BladeStormRefillsThisTurn { get; set; }
+    public int EcoHunterTriggersThisCombat { get; set; }
+    public bool StarterRelicTriggeredThisCombat { get; set; }
+    public bool UnleashedGaleDrawUsedThisTurn { get; set; }
+    public bool NextAttackBuffActive { get; set; }
+    public int FreeCardsRemainingThisTurn { get; set; }
+    public CardModel? FreeCardSource { get; set; }
+    public int PendingOperatorReloadTurn { get; set; }
+
+    public void ResetCombat()
+    {
+        ResetTurn();
+        EcoHunterTriggersThisCombat = 0;
+        StarterRelicTriggeredThisCombat = false;
+        PendingOperatorReloadTurn = 0;
+    }
+
+    public void ResetTurn()
+    {
+        PlayedSkillThisTurn = false;
+        DiscardedThisTurn = false;
+        UsedTailwindThisTurn = false;
+        GainedAirborneThisTurn = false;
+        WindRidingTriggersThisTurn = 0;
+        BladeStormRefillsThisTurn = 0;
+        UnleashedGaleDrawUsedThisTurn = false;
+        NextAttackBuffActive = false;
+        FreeCardsRemainingThisTurn = 0;
+        FreeCardSource = null;
+    }
+}
