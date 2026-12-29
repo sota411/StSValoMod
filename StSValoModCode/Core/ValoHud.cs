@@ -21,7 +21,8 @@ internal static class ValoHud
         if (player.Character is not IValoAgentCharacter) return;
 
         var bar = __instance.GetParent();
-        var counter = Counter("valo_economy_power", 40, 26, "ffe69e");
+        var label = (Label)__instance.GetNode<Label>("%GoldLabel").Duplicate(0);
+        var counter = Counter("valo_economy_power", 40, label);
         bar.AddChild(counter);
         bar.MoveChild(counter, __instance.GetIndex() + 1);
         var credits = ValoPlayerData.GetCreds(player);
@@ -34,7 +35,12 @@ internal static class ValoHud
         if (creature.Player is not { Character: IValoAgentCharacter } player) return;
 
         var ult = ValoPlayerData.GetUlt(player);
-        var counter = Counter("ult_charge_power", 32, 20, "e3d1ff");
+        var label = new Label();
+        label.AddThemeFontSizeOverride("font_size", 20);
+        label.AddThemeColorOverride("font_color", new Color("e3d1ff"));
+        label.AddThemeConstantOverride("outline_size", 5);
+        label.AddThemeColorOverride("font_outline_color", new Color("081525"));
+        var counter = Counter("ult_charge_power", 32, label);
         var powers = __instance.GetNode<Control>("%PowerContainer");
         powers.AddChild(counter);
         counter.Position = new Vector2(-90, 2);
@@ -57,7 +63,7 @@ internal static class ValoHud
         }
     }
 
-    private static HBoxContainer Counter(string icon, int size, int fontSize, string color)
+    private static HBoxContainer Counter(string icon, int size, Label label)
     {
         var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass };
         var key = $"STSVALOMOD-{icon.ToUpperInvariant()}";
@@ -76,11 +82,8 @@ internal static class ValoHud
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
             MouseFilter = Control.MouseFilterEnum.Ignore
         });
-        var label = new Label { Name = "Value", MouseFilter = Control.MouseFilterEnum.Ignore };
-        label.AddThemeFontSizeOverride("font_size", fontSize);
-        label.AddThemeColorOverride("font_color", new Color(color));
-        label.AddThemeConstantOverride("outline_size", 5);
-        label.AddThemeColorOverride("font_outline_color", new Color("081525"));
+        label.Name = "Value";
+        label.MouseFilter = Control.MouseFilterEnum.Ignore;
         row.AddChild(label);
         return row;
     }
