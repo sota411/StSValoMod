@@ -7,7 +7,7 @@ from PIL import Image
 MOD = Path(__file__).resolve().parents[1] / "StSValoMod"
 errors = []
 for kind, folder, count, small, big in (
-    ("cards", "card_portraits", 96, (250, 190), (500, 380)),
+    ("cards", "card_portraits", 98, (250, 190), (500, 380)),
     ("relics", "relics", 6, (128, 128), (256, 256)),
     ("powers", "powers", 29, (64, 64), (256, 256)),
 ):

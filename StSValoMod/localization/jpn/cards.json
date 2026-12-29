@@ -17,6 +17,11 @@
   "STSVALOMOD-TAILWIND.description": "{Block:diff()}[gold]ブロック[/gold]を得る。\nこのターン、次にプレイするアタックのダメージが{Bonus:diff()}増加する。\n[gold]エントリー数[/gold]が[blue]2[/blue]になると、このカードは[gold]手札[/gold]に戻る。",
   "STSVALOMOD-CLOUDBURST.title": "クラウドバースト",
   "STSVALOMOD-CLOUDBURST.description": "{Block:diff()}[gold]ブロック[/gold]を得る。\n[gold]脱力[/gold]{WeakPower:diff()}を付与する。",
+  "STSVALOMOD-SKYVEIL.title": "天穹の帳",
+  "STSVALOMOD-SKYVEIL.description": "{Block:diff()}[gold]ブロック[/gold]を得る。\nすべての敵に[gold]脱力[/gold]{WeakPower:diff()}を付与する。\n[gold]滞空[/gold]{AirbornePower:diff()}を得る。",
+  "STSVALOMOD-CELESTIAL_BLADE_DANCE.title": "天刃輪舞",
+  "STSVALOMOD-CELESTIAL_BLADE_DANCE.description": "[gold]クナイ[/gold]を[blue]1[/blue]枚手札に加える。\nすべての敵に{Damage:diff()}ダメージを与える。手札の[gold]クナイ[/gold]1枚につき、この攻撃をもう1回行う。",
+
   "STSVALOMOD-KUNAI.title": "クナイ",
   "STSVALOMOD-KUNAI.description": "{Damage:diff()}ダメージを与える。\nこのカードでミニオンでない敵を倒した時、このターンにプレイした[gold]クナイ[/gold]をすべて[gold]手札[/gold]に戻す。",
   "STSVALOMOD-BLADE_STORM.title": "ブレードストーム",

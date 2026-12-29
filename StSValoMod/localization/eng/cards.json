@@ -17,6 +17,11 @@
   "STSVALOMOD-TAILWIND.description": "Gain {Block:diff()} [gold]Block[/gold].\nYour next Attack this turn deals {Bonus:diff()} additional damage.\nReturns to your [gold]Hand[/gold] when your [gold]Entry Count[/gold] reaches [blue]2[/blue].",
   "STSVALOMOD-CLOUDBURST.title": "Cloudburst",
   "STSVALOMOD-CLOUDBURST.description": "Gain {Block:diff()} [gold]Block[/gold].\nApply {WeakPower:diff()} [gold]Weak[/gold].",
+  "STSVALOMOD-SKYVEIL.title": "Skyveil",
+  "STSVALOMOD-SKYVEIL.description": "Gain {Block:diff()} [gold]Block[/gold].\nApply {WeakPower:diff()} [gold]Weak[/gold] to ALL enemies.\nGain {AirbornePower:diff()} [gold]Airborne[/gold].",
+  "STSVALOMOD-CELESTIAL_BLADE_DANCE.title": "Celestial Blade Dance",
+  "STSVALOMOD-CELESTIAL_BLADE_DANCE.description": "Add [blue]1[/blue] [gold]Kunai[/gold] to your hand.\nDeal {Damage:diff()} damage to ALL enemies. Repeat once for each [gold]Kunai[/gold] in your hand.",
+
   "STSVALOMOD-KUNAI.title": "Kunai",
   "STSVALOMOD-KUNAI.description": "Deal {Damage:diff()} damage.\nIf this defeats a non-Minion enemy, return all [gold]Kunai[/gold] you played this turn to your [gold]Hand[/gold].",
   "STSVALOMOD-BLADE_STORM.title": "Blade Storm",

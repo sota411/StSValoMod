@@ -565,6 +565,9 @@ def main() -> None:
     save_relic("relic", icons[(0, 0)])
 
     slice_expansion()
+    for slug in ("skyveil", "celestial_blade_dance"):
+        with Image.open(RAW_DIR / f"{slug}.png") as art:
+            save_card(slug, art)
 
     # 5. Completeness assertions against localization keys
     def loc_slugs(kind: str) -> set[str]:
