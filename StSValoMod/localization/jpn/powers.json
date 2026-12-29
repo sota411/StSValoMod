@@ -1,6 +1,6 @@
 {
   "STSVALOMOD-VALO_ECONOMY_POWER.title": "クレジット",
-  "STSVALOMOD-VALO_ECONOMY_POWER.description": "戦闘開始時に装備を買うための通貨。通常戦に勝つと3000、エリート戦で4000、ボス戦で5000を得る。上限は9000。",
+  "STSVALOMOD-VALO_ECONOMY_POWER.description": "最初のターンに装備を買うための通貨。ミニオン以外の敵を倒すと1体につき200を得る（1戦で最大1000）。勝利時に通常戦で3000、エリート戦で4000、ボス戦で5000を得る。所持上限は9000。",
   "STSVALOMOD-VALO_ECONOMY_POWER.smartDescription": "所持金は[blue]{Amount}[/blue]クレジット。戦闘開始時に装備を買える。上限は9000。",
   "STSVALOMOD-ULT_CHARGE_POWER.title": "ウルトポイント",
   "STSVALOMOD-ULT_CHARGE_POWER.description": "6点でコスト0の「ブレードストーム」が手札に加わる。ミニオン以外の敵を倒すと2点。敵のブロックを壊すか、一撃で敵のHPを10以上減らすと、毎ターン1回まで1点を得る。戦闘ごとに0点から始まる。",
