@@ -87,11 +87,11 @@ def find_grid_spans(arr: np.ndarray, count: int, axis: int, threshold: float = 4
     return spans
 
 
-def slice_card_sheet(path: Path, rows: int = 3, cols: int = 4) -> dict[tuple[int, int], Image.Image]:
+def slice_card_sheet(path: Path, rows: int = 3, cols: int = 4, threshold: float = 48.0) -> dict[tuple[int, int], Image.Image]:
     im = Image.open(path).convert("RGB")
     arr = np.array(im)
-    row_spans = find_grid_spans(arr, rows, axis=0)
-    col_spans = find_grid_spans(arr, cols, axis=1)
+    row_spans = find_grid_spans(arr, rows, axis=0, threshold=threshold)
+    col_spans = find_grid_spans(arr, cols, axis=1, threshold=threshold)
     cells: dict[tuple[int, int], Image.Image] = {}
     for r, (y0, y1) in enumerate(row_spans):
         for c, (x0, x1) in enumerate(col_spans):
@@ -351,6 +351,80 @@ def slice_icons_sheet(path: Path) -> dict[tuple[int, int], Image.Image]:
     return cells
 
 
+def slice_expansion() -> None:
+    # Dashes skip draft portraits replaced by the two character sheets.
+    sheets = [
+        (3, 4, """
+            suppressing_shot - delayed_kunai -
+            crossfire_sweep quick_reload mist_screen tactical_spend
+            follow_through_blade - thick_smoke thrifty_mindset
+        """),
+        (3, 4, """
+            twin_fang - wind_cut blade_toss
+            - - credit_spike airborne_reload
+            shatter_shot - blade_barrage -
+        """),
+        (3, 4, """
+            - long_range_sight - -
+            - - gale_momentum focus_sight
+            veil_of_mist - piercing_round wind_echo
+        """),
+        (3, 4, """
+            executioners_edge - full_buy_blitz -
+            - knife_tempest zero_delay -
+            - - bounty_contract heavy_impact
+        """),
+        (2, 3, """
+            - - -
+            final_spark - operator_shot
+        """),
+        (2, 2, """
+            buy_eco_card buy_sheriff_card
+            buy_vandal_card buy_operator_card
+        """),
+        (3, 4, """
+            breach_strike stepping_up focused_aim high_ground_shot
+            smoke_feint entry_signal silent_glide ult_focus
+            vandal_burst tailwind_prep gale_push sharp_recovery
+        """),
+        (3, 4, """
+            spare_blade_stance gale_flurry cloud_cover deadly_precision
+            storm_dive perfect_angle drop_the_guard all_or_nothing
+            breach_tempo phantom_step storm_ascension gale_overdrive
+        """),
+    ]
+    for number, (rows, cols, names) in enumerate(sheets, start=1):
+        cells = slice_card_sheet(RAW_DIR / f"expansion_{number}.png", rows, cols, threshold=24)
+        for slug, cell in zip(names.split(), cells.values(), strict=True):
+            if slug == "-":
+                continue
+            # Most faces on the square character sheets are near the top edge.
+            if number in (7, 8) and slug not in {
+                "focused_aim", "gale_flurry", "storm_dive", "perfect_angle", "gale_overdrive"
+            }:
+                cell = cell.crop((0, 0, cell.width, round(cell.width * 380 / 500)))
+            save_card(slug, cell)
+
+    icons = Image.open(RAW_DIR / "expansion_icons.png")
+    if icons.size != (1448, 1086) or icons.mode != "RGBA":
+        raise ValueError("Expected a 1448x1086 RGBA expansion icon sheet")
+    # Transparent gutters on this sheet sit slightly above the nominal row boundaries.
+    xs = (0, 362, 716, 1075, icons.width)
+    ys = (0, 356, 704, icons.height)
+    names = (
+        "galewalkers_crest", "delayed_kunai_power", "spare_blade_power", "gale_momentum_power",
+        "focus_sight_power", "veil_of_mist_power", "all_or_nothing_power", "bounty_contract_power",
+        "heavy_impact_power", "breach_tempo_power", "phantom_step_power", "storm_ascension_power",
+    )
+    for index, slug in enumerate(names):
+        row, col = divmod(index, 4)
+        icon = icons.crop((xs[col], ys[row], xs[col + 1], ys[row + 1]))
+        if index == 0:
+            save_relic(slug, icon)
+        else:
+            save_power(slug, icon)
+
+
 def main() -> None:
     ensure_dirs()
 
@@ -401,10 +475,9 @@ def main() -> None:
         "jett_defend": s2[(2, 3)],
         "tailwind": s1[(0, 0)],
         "cloudburst": s1[(0, 1)],
-        # Tokens (3)
+        # Tokens (Operator Shot is on the expansion sheet)
         "kunai": s2[(0, 0)],
         "blade_storm": s2[(0, 1)],
-        "operator_shot": tint_image(zoom_crop(s3[(1, 1)], zoom=1.28, shift_x=0.06, shift_y=-0.04), (56, 189, 248), 0.16),
         # Common (12)
         "updraft": s1[(0, 2)],
         "quick_kunai": s2[(0, 2)],
@@ -440,15 +513,6 @@ def main() -> None:
         "jett_diff": s3[(2, 1)],
         "sky_high": s1[(2, 3)],
         "buy_for_team": s3[(2, 3)],
-        # Buy Option Cards (8)
-        "buy_eco_card": tint_image(s3[(1, 3)], (52, 211, 153), 0.22),
-        "buy_sheriff_card": tint_image(s3[(0, 2)], (251, 191, 36), 0.20),
-        "buy_spectre_card": tint_image(s3[(0, 3)], (56, 189, 248), 0.20),
-        "buy_vandal_card": make_buy_card_from_icon(icons[(3, 2)], (28, 18, 14), (249, 115, 22), mirror=False),
-        "buy_phantom_card": make_buy_card_from_icon(icons[(3, 2)], (18, 22, 34), (168, 85, 247), mirror=True),
-        "buy_operator_card": tint_image(zoom_crop(s3[(1, 1)], zoom=1.35, shift_x=0.05), (59, 130, 246), 0.22),
-        "buy_keep_repair_card": make_buy_card_from_icon(icons[(2, 2)], (12, 26, 36), (56, 189, 248), mirror=False),
-        "buy_keep_no_repair_card": make_buy_card_from_icon(icons[(3, 2)], (18, 24, 34), (148, 163, 184), mirror=False),
         # Fallback
         "card": s1[(1, 1)],
     }
@@ -499,6 +563,8 @@ def main() -> None:
     # Also update fallback power.png and relic.png so nothing falls back to blank template art
     save_power("power", icons[(1, 1)])
     save_relic("relic", icons[(0, 0)])
+
+    slice_expansion()
 
     # 5. Completeness assertions against localization keys
     def loc_slugs(kind: str) -> set[str]:

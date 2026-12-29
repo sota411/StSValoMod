@@ -51,17 +51,24 @@
 > Row 3: (1) two crossed silver kunai inside a glowing cyan ring, (2) close-up gleaming kunai blade tip with bright star glint, (3) sleek silver shield wrapped in cyan wind ribbons, (4) curving cyan wind slash with tiny amber sparks.
 > Row 4: (1) swirling bright cyan cyclone vortex icon, (2) small gold crown hovering above a cyan lightning-wind emblem with silver wings, (3) sleek dark-and-gold futuristic tactical rifle silhouette wrapped in faint cyan streaks, (4) curved glowing cyan upward drift arrow.
 
+## 拡張カードと強化レリックの原画
+
+内蔵の画像生成ツールで作成したシートを `raw_assets/` に置く。追加カード53枚、オペレーター射撃、購入用カード4枚には `expansion_1.png` から `expansion_8.png` を使う。人物を描いた24枚には既存のジェットの立ち絵とカードを参照した7・8番のシートを使い、1〜5番のシートで対応する旧案は読み飛ばす。
+
+`expansion_icons.png` は透過PNGで、左上が『蒼風の羽根刃』、残りの11枠がパワーアイコン。各セルとファイル名の対応は `scripts/slice_assets.py` の `slice_expansion()` に記載している。
+
 ## 切り出し・加工手順
 
-原画シートからゲーム用アセット一式（カード通常/拡大版 47 種＋fallback、レリック通常/アウトライン/拡大版 5 種、パワー通常/拡大版 20 種、キャラ UI 7 種、`mod_image.png`）を生成する際は、リポジトリルートで次を実行する。
+原画シートからゲーム用画像を生成し、ゲーム内で参照するカード96枚・レリック6種・パワー29種の画像と日英の翻訳キーを検査する。リポジトリのルートで次のコマンドを実行する。
 
 ```bash
 python3 scripts/slice_assets.py
+python3 tests/check_assets.py
 ```
 
 ### 主な処理内容
 
 - **罫線自動検出**: 各カードシートの暗輝度バンド（特に `cards_sheet_3.png` の下段境界は y=690..694 付近）を実測検出し、罫線を数 px 内側から除去したうえで `500:380` 比率で中央クロップする。
 - **背景透過（外周フラッドフィル）**: 立ち絵とアイコンはセル外周ピクセルのみから Euclidean RGB 距離で背景を透過し、エッジに 1px 相当のソフトアルファを掛ける。キャラクター内部の暗色（髪飾り・衣服の影）は保持する。
-- **派生物生成**: 武器パワー 6 種は `icons_sheet.png` のライフルアイコンに色味とアクセントを付与して生成する。`buy_*_card` 8 種、`operator_shot`、`curve_smoke`、`smoke_and_dash` は既存セルのトリミング・合成・色調調整で識別可能に仕上げる。
-- **欠損検査**: スクリプト末尾で、ローカライズ JSON が参照する全 47 カード・5 レリック・20 パワーに対応する出力ファイルの存在をアサートする。
+- **派生画像**　武器パワーのアイコンは元のライフルの色を変えて生成する。購入時のカードとオペレーター射撃には、それぞれ専用の絵を使う。
+- **欠損検査**　通常版と拡大版に加え、レリックの輪郭画像も検査する。原画がない環境でも `python3 tests/check_assets.py` は単独で実行できる。
