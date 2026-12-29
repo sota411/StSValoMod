@@ -387,7 +387,8 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
             return;
         }
         bool added = await agent.TryCreateUltCardInHandAsync(player, choiceContext);
-        ValoPlayerData.GetUlt(player).ConfirmUltAddedToHand(added);
+        if (ult.ConfirmUltAddedToHand(added))
+            ValoUltimateFx.PlayCardArrived();
     }
 
     public static async Task QueueOrRechargeSignatureAsync(Player player, IValoAgentCharacter agent, PlayerChoiceContext choiceContext)
@@ -452,7 +453,8 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
                     bool added = await agent.TryCreateUltCardInHandAsync(player, choiceContext);
                     if (added)
                     {
-                        ValoPlayerData.GetUlt(player).ConfirmUltAddedToHand(true);
+                        if (ValoPlayerData.GetUlt(player).ConfirmUltAddedToHand(true))
+                            ValoUltimateFx.PlayCardArrived();
                     }
                     else
                     {

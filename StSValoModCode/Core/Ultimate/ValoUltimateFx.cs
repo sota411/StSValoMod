@@ -35,4 +35,9 @@ internal static class ValoUltimateFx
             SfxCmd.Play("event:/sfx/characters/silent/silent_dagger_spray", 0.7f);
         }
     }
+
+    public static void PlayCardArrived()
+    {
+        SfxCmd.Play("event:/sfx/ui/enchant_shimmer", 0.9f);
+    }
 }

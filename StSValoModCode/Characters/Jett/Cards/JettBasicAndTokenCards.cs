@@ -1,3 +1,4 @@
+using Godot;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -7,6 +8,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Nodes.Vfx;
+using MegaCrit.Sts2.Core.Nodes.Vfx.Cards;
 using MegaCrit.Sts2.Core.ValueProps;
 using StSValoMod.StSValoModCode.Characters.Jett.Powers;
 using StSValoMod.StSValoModCode.Core;
@@ -129,9 +131,14 @@ public sealed class BladeStorm() : JettCardBase(0, CardType.Skill, CardRarity.To
         ..NGrandFinaleVfx.AssetPaths,
         ..NLineBurstVfx.AssetPaths,
         SceneHelper.GetScenePath("vfx/additive_overlay_vfx"),
+        ..NCardRareGlow.AssetPaths,
         BladeStormCutIn.TexturePath,
         BladeStormCutIn.ShaderPath
     ];
+    public override Material? CreateCustomFrameMaterial => new ShaderMaterial
+    {
+        Shader = ResourceLoader.Load<Shader>("res://StSValoMod/shaders/ultimate_card_frame.gdshader")
+    };
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
     [
         HoverTipFactory.FromCard<Kunai>(),
