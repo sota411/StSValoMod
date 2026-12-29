@@ -6,6 +6,7 @@ using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Nodes.Vfx;
 using MegaCrit.Sts2.Core.Nodes.Vfx.Utilities;
 using StSValoMod.StSValoModCode.Characters.Jett;
+using StSValoMod.StSValoModCode.Characters.Chamber;
 
 namespace StSValoMod.StSValoModCode.Core.Ultimate;
 
@@ -15,7 +16,7 @@ internal static class ValoUltimateFx
     {
         SfxCmd.Play("event:/sfx/buff", 1f);
         NGame.Instance?.ScreenShake(ShakeStrength.Medium, ShakeDuration.Short);
-        JettMotion.Ultimate(player.Creature);
+        AgentMotion.Ultimate(player.Creature);
         VfxCmd.PlayOnCreatureCenter(player.Creature, "vfx/vfx_line_burst");
 
         if (NCombatRoom.Instance != null)
@@ -29,9 +30,12 @@ internal static class ValoUltimateFx
         if (overlay != null)
             NGame.Instance?.AddChildSafely(overlay);
 
-        if (NGame.Instance is { } game && player.Character is JettCharacter)
+        if (NGame.Instance is not { } game) return;
+        if (player.Character is ChamberCharacter)
+            AgentCutIn.Play(game, chamber: true);
+        else if (player.Character is JettCharacter)
         {
-            BladeStormCutIn.Play(game);
+            AgentCutIn.Play(game, chamber: false);
             SfxCmd.Play("event:/sfx/characters/silent/silent_dagger_spray", 0.7f);
         }
     }

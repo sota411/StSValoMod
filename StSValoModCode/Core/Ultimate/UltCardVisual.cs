@@ -1,3 +1,4 @@
+using StSValoMod.StSValoModCode.Characters.Chamber;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Nodes.Cards;
@@ -17,7 +18,7 @@ internal static class UltCardVisual
     {
         if (!__instance.IsNodeReady() || __instance.Model == null || __instance.Body == null) return;
 
-        bool isUlt = __instance.Model is BladeStorm;
+        bool isUlt = __instance.Model is BladeStorm or TourDeForce;
         var body = __instance.Body;
         var glow = body.GetNodeOrNull<NCardRareGlow>("UltGlow");
 
@@ -53,7 +54,7 @@ internal static class UltCardVisual
     [HarmonyPostfix, HarmonyPatch(typeof(NCard), "UpdateTitleLabel")]
     private static void AfterUpdateTitle(NCard __instance)
     {
-        if (!__instance.IsNodeReady() || __instance.Model is not BladeStorm) return;
+        if (!__instance.IsNodeReady() || __instance.Model is not (BladeStorm or TourDeForce)) return;
         var label = __instance.GetNode<Label>("%TitleLabel");
         label.AddThemeColorOverride("font_color", UltTitleColor);
         label.AddThemeColorOverride("font_outline_color", UltOutlineColor);

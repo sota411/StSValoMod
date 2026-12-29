@@ -1,0 +1,37 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Texture2D" path="res://StSValoMod/images/charui/chamber_full.png" id="1"]
+[ext_resource type="Shader" path="res://StSValoMod/images/charui/chamber_pose.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://StSValoMod/images/charui/chamber_fire.png" id="3"]
+
+[sub_resource type="QuadMesh" id="Grid"]
+size = Vector2(360, 360)
+subdivide_width = 48
+subdivide_depth = 72
+
+[sub_resource type="ShaderMaterial" id="Body"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/fire = ExtResource("3")
+
+[sub_resource type="Gradient" id="Shade"]
+colors = PackedColorArray(0.02, 0.04, 0.12, 0.6, 0.02, 0.04, 0.12, 0)
+
+[sub_resource type="GradientTexture2D" id="Ground"]
+gradient = SubResource("Shade")
+width = 256
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="ChamberRig" type="Node2D"]
+texture_filter = 2
+
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(9, -3)
+texture = SubResource("Ground")
+[node name="Body" type="MeshInstance2D" parent="."]
+material = SubResource("Body")
+mesh = SubResource("Grid")
+texture = ExtResource("1")

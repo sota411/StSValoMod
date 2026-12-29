@@ -13,5 +13,21 @@
   "STSVALOMOD-JETT_CHARACTER.cardsModifierTitle": "ジェットのカード",
   "STSVALOMOD-JETT_CHARACTER.cardsModifierDescription": "ジェットの風・クナイ・戦術カードを報酬プールに追加する。",
   "STSVALOMOD-JETT_CHARACTER.banter.alive.endTurnPing": "もう飽きたよ、行こう。",
-  "STSVALOMOD-JETT_CHARACTER.banter.dead.endTurnPing": "武器だけ回収して、ラウンド取って！"
+  "STSVALOMOD-JETT_CHARACTER.banter.dead.endTurnPing": "武器だけ回収して、ラウンド取って！",
+
+  "STSVALOMOD-CHAMBER_CHARACTER.title": "チェンバー",
+  "STSVALOMOD-CHAMBER_CHARACTER.titleObject": "チェンバー",
+  "STSVALOMOD-CHAMBER_CHARACTER.shortTitle": "チェンバー",
+  "STSVALOMOD-CHAMBER_CHARACTER.description": "フランス出身の武器デザイナー。特注武器を保留すると、次のターンの開始時にコストを支払わずにプレイする。罠と迎撃で敵の攻撃を阻み、アルティメットポイントを7ためて「ツール・ド・フォース」を手に入れよう。",
+  "STSVALOMOD-CHAMBER_CHARACTER.pronounObject": "彼",
+  "STSVALOMOD-CHAMBER_CHARACTER.possessiveAdjective": "彼の",
+  "STSVALOMOD-CHAMBER_CHARACTER.pronounPossessive": "彼のもの",
+  "STSVALOMOD-CHAMBER_CHARACTER.pronounSubject": "彼",
+  "STSVALOMOD-CHAMBER_CHARACTER.goldMonologue": "金なら、私の工房でも重宝するよ。",
+  "STSVALOMOD-CHAMBER_CHARACTER.eventDeathPrevention": "まだだ。仕上げが残っている。",
+  "STSVALOMOD-CHAMBER_CHARACTER.aromaPrinciple": "磨き上げた革と、かすかな火薬の香り。",
+  "STSVALOMOD-CHAMBER_CHARACTER.cardsModifierTitle": "チェンバーのカード",
+  "STSVALOMOD-CHAMBER_CHARACTER.cardsModifierDescription": "チェンバーの特注武器や罠を扱うカードを報酬に追加する。",
+  "STSVALOMOD-CHAMBER_CHARACTER.banter.alive.endTurnPing": "準備はいいかい？　私のほうはいつでも。",
+  "STSVALOMOD-CHAMBER_CHARACTER.banter.dead.endTurnPing": "私の銃を頼むよ。高いんだ。"
 }

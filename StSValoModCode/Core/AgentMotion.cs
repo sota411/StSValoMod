@@ -6,18 +6,21 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using StSValoMod.StSValoModCode.Characters.Jett.Powers;
 
-namespace StSValoMod.StSValoModCode.Characters.Jett;
+using StSValoMod.StSValoModCode.Characters.Chamber;
+using StSValoMod.StSValoModCode.Characters.Jett;
+
+namespace StSValoMod.StSValoModCode.Core;
 
 [HarmonyPatch]
-internal sealed class JettMotion
+internal sealed class AgentMotion
 {
-    private static readonly ConditionalWeakTable<Creature, JettMotion> Active = new();
+    private static readonly ConditionalWeakTable<Creature, AgentMotion> Active = new();
     private readonly Node2D _rig;
     private readonly ShaderMaterial[] _parts;
     private readonly Dictionary<string, Tween> _tracks = [];
     private Action? _restorePose;
 
-    private JettMotion(Node2D rig)
+    private AgentMotion(Node2D rig)
     {
         _rig = rig;
         _parts = rig.GetChildren().OfType<MeshInstance2D>()
@@ -28,19 +31,22 @@ internal sealed class JettMotion
     private static void Attach(NCreature __instance)
     {
         var creature = __instance.Entity;
-        if (creature.Player?.Character is not JettCharacter) return;
+        if (creature.Player?.Character is not (JettCharacter or ChamberCharacter)) return;
 
-        var motion = new JettMotion(__instance.Visuals.GetNode<Node2D>("%Visuals"));
+        var motion = new AgentMotion(__instance.Visuals.GetNode<Node2D>("%Visuals"));
         Active.AddOrUpdate(creature, motion);
-        motion.Set("airborne", creature.HasPower<AirbornePower>() ? 1f : 0f);
-        motion.Set("blades", creature.HasPower<BladeStormStancePower>() ? 1f : 0f);
+        if (creature.Player.Character is JettCharacter)
+        {
+            creature.PowerApplied += motion.OnApplied;
+            creature.PowerRemoved += motion.OnRemoved;
+            motion.Set("airborne", creature.HasPower<AirbornePower>() ? 1f : 0f);
+            motion.Set("blades", creature.HasPower<BladeStormStancePower>() ? 1f : 0f);
+        }
         motion.Set("ult", 0f);
-        creature.PowerApplied += motion.OnApplied;
-        creature.PowerRemoved += motion.OnRemoved;
         creature.Died += motion.OnDied;
         creature.CurrentHpChanged += motion.OnHpChanged;
         if (creature.IsDead && creature.Player.RunState.Players.Count > 1)
-            motion._restorePose = JettFall.Play(motion._rig, immediate: true);
+            motion._restorePose = AgentFall.Play(motion._rig, creature.Player.Character is ChamberCharacter, immediate: true);
         __instance.TreeExiting += () =>
         {
             creature.PowerApplied -= motion.OnApplied;
@@ -55,7 +61,7 @@ internal sealed class JettMotion
     private void OnDied(Creature creature)
     {
         if (creature.Player?.RunState is { Players.Count: > 1 } or { CurrentRoom.IsVictoryRoom: true })
-            _restorePose ??= JettFall.Play(_rig);
+            _restorePose ??= AgentFall.Play(_rig, creature.Player.Character is ChamberCharacter);
     }
 
     private void OnHpChanged(int previous, int current)

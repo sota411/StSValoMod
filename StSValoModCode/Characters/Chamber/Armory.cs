@@ -1,0 +1,62 @@
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Extensions;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Models;
+using StSValoMod.StSValoModCode.Core.Rules;
+
+namespace StSValoMod.StSValoModCode.Characters.Chamber;
+
+internal static class Armory
+{
+    internal static BespokeWeapon[] Standard(int min, int max)
+    {
+        BespokeWeapon[] weapons =
+        [
+            ModelDb.Card<FinesseClassic>(), ModelDb.Card<NeoFrontierSheriff>(),
+            ModelDb.Card<MagepunkGuardian>(), ModelDb.Card<ReconPhantom>(),
+            ModelDb.Card<RgxOutlaw>(), ModelDb.Card<ProtocolBulldog>(),
+            ModelDb.Card<OriginOperator>(), ModelDb.Card<PrimeOdin>()
+        ];
+        return weapons.Where(w => w.Tier >= min && w.Tier <= max).ToArray();
+    }
+
+    internal static BespokeWeapon RandomWeapon(Player player, int min, int max)
+    {
+        var options = Standard(min, max);
+        return options[player.RunState.Rng.CombatCardGeneration.NextInt(options.Length)];
+    }
+
+    internal static async Task<CardModel?> Add(Player player, CardModel template, bool upgraded = false, int count = 1)
+    {
+        CardModel? last = null;
+        var hand = PileType.Hand.GetPile(player);
+        for (int i = 0; i < count && hand.Cards.Count < HandSpaceRules.MaxHandSize; i++)
+        {
+            var card = player.Creature.CombatState!.CreateCard(template, player);
+            if (upgraded) CardCmd.Upgrade(card);
+            var result = await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, player);
+            if (result.success && result.cardAdded.Pile == hand) last = result.cardAdded;
+        }
+        return last;
+    }
+
+    internal static async Task Choose(PlayerChoiceContext context, Player player, BespokeWeapon[] pool, bool upgraded, bool keep)
+    {
+        if (PileType.Hand.GetPile(player).Cards.Count >= HandSpaceRules.MaxHandSize) return;
+        var options = new List<CardModel>();
+        var available = pool.Length <= 3 ? pool : pool.TakeRandom(3, player.RunState.Rng.CombatCardGeneration);
+        foreach (var template in available)
+        {
+            var card = player.Creature.CombatState!.CreateCard(template, player);
+            if (upgraded) CardCmd.Upgrade(card);
+            if (keep) CardCmd.ApplySingleTurnRetain(card);
+            options.Add(card);
+        }
+        var selected = await CardSelectCmd.FromChooseACardScreen(context, options, player, canSkip: false);
+        if (selected == null) return;
+        var result = await CardPileCmd.AddGeneratedCardToCombat(selected, PileType.Hand, player);
+        if (keep && result.success) await ChamberCombat.Retain(context, result.cardAdded);
+    }
+}

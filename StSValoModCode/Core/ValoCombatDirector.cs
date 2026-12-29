@@ -9,7 +9,7 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.ValueProps;
-using StSValoMod.StSValoModCode.Characters.Jett;
+using StSValoMod.StSValoModCode.Characters.Chamber;
 using StSValoMod.StSValoModCode.Characters.Jett.Cards;
 using StSValoMod.StSValoModCode.Characters.Jett.Powers;
 using StSValoMod.StSValoModCode.Characters.Jett.Relics;
@@ -30,7 +30,8 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
     {
         return creature != null &&
                creature.Side == CombatSide.Enemy &&
-               !creature.HasPower<MinionPower>();
+               !creature.HasPower<MinionPower>() &&
+               creature.Powers.All(p => p.ShouldOwnerDeathTriggerFatal());
     }
 
     public override Task BeforeCombatStart()
@@ -54,14 +55,24 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         return Task.CompletedTask;
     }
 
+    public override async Task BeforeHandDraw(Player player, PlayerChoiceContext choiceContext, ICombatState combatState)
+    {
+        if (player.Character is not ChamberCharacter) return;
+        ResetTurn(player);
+        await ChamberCombat.StartTurn(player, choiceContext);
+    }
+
     public override Task AfterPlayerTurnStartEarly(PlayerChoiceContext choiceContext, Player player)
     {
-        if (player.Character is not IValoAgentCharacter) return Task.CompletedTask;
+        if (player.Character is IValoAgentCharacter and not ChamberCharacter) ResetTurn(player);
+        return Task.CompletedTask;
+    }
 
+    private static void ResetTurn(Player player)
+    {
         ValoPlayerData.GetTurnFlags(player).ResetTurn();
         ValoPlayerData.GetEntry(player).ResetTurn();
         ValoPlayerData.GetUlt(player).ResetTurn();
-        return Task.CompletedTask;
     }
 
     public override async Task AfterPlayerTurnStartLate(PlayerChoiceContext choiceContext, Player player)
@@ -78,10 +89,12 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         }
         else if (player.Creature.HasPower<OperatorWeaponPower>())
         {
-            await AddOrQueueOperatorShotAsync(player, purchase: false);
+            ValoPlayerData.GetPending(player).Operator = true;
         }
 
         await FlushPendingReturnsAsync(player, choiceContext);
+        if (player.Character is ChamberCharacter)
+            await ChamberCombat.AfterDraw(player, choiceContext);
         await SyncHudPowersAsync(player, choiceContext);
     }
 
@@ -89,12 +102,14 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
     {
         var player = dealer?.Player;
         if (player == null || player.Character is not IValoAgentCharacter) return;
-        if (!IsEligibleEnemy(target) && !target.IsEnemy) return;
         if (target.Side != CombatSide.Enemy) return;
 
         bool isMine = dealer == player.Creature;
         bool brokeBlock = result.WasBlockBroken;
         int hpLost = result.UnblockedDamage;
+
+        if (player.Character is ChamberCharacter && target.CombatState?.CurrentSide == CombatSide.Enemy &&
+            !ValoPlayerData.GetTurnFlags(player).Intercepting) return;
 
         if (brokeBlock || hpLost >= EntryFlaggerState.SingleHitHpThreshold)
         {
@@ -186,17 +201,21 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
     public override Task AfterDamageReceived(PlayerChoiceContext choiceContext, Creature target, DamageResult result,
         ValueProp props, Creature? dealer, CardModel? cardSource)
     {
-        if (target.Player?.Character is JettCharacter && dealer?.IsEnemy == true &&
+        if (target.Player?.Character is IValoAgentCharacter && dealer?.IsEnemy == true &&
             props.HasFlag(ValueProp.Move) && result.TotalDamage > 0)
-            JettMotion.Hit(target, result.UnblockedDamage == 0);
+            AgentMotion.Hit(target, result.UnblockedDamage == 0);
         return Task.CompletedTask;
     }
 
     public override Task BeforeCardPlayed(CardPlay cardPlay)
     {
-        if (cardPlay.Card.Type == CardType.Attack && cardPlay.Card.Owner.Character is JettCharacter)
-            JettMotion.Attack(cardPlay.Card.Owner.Creature);
-        return Task.CompletedTask;
+        var player = cardPlay.Card.Owner;
+        if (cardPlay.Card.Type == CardType.Attack && player.Character is IValoAgentCharacter)
+            AgentMotion.Attack(player.Creature);
+        // Use the slot freed by this play before its effect generates a new card.
+        return player.Character is ChamberCharacter
+            ? FlushPendingReturnsAsync(player, new BlockingPlayerChoiceContext())
+            : Task.CompletedTask;
     }
 
     public override async Task AfterCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)
@@ -205,6 +224,8 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         if (player == null || player.Character is not IValoAgentCharacter) return;
 
         var flags = ValoPlayerData.GetTurnFlags(player);
+        if (flags.ResolvingKeptWeapons && cardPlay.Card is BespokeWeapon)
+            await ChamberCombat.WeaponFired(player, choiceContext);
         if (cardPlay.Card is not ValoBuyOptionCard)
         {
             flags.CardsPlayedThisTurn++;
@@ -381,12 +402,13 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
 
         var hand = player.PlayerCombatState?.Hand;
         if (hand == null) return;
-        if (hand.Cards.Count >= HandSpaceRules.MaxHandSize)
+        if (ValoPlayerData.GetTurnFlags(player).ResolvingKeptWeapons || hand.Cards.Count >= HandSpaceRules.MaxHandSize)
         {
             ValoPlayerData.GetPending(player).Ult = true;
             return;
         }
         bool added = await agent.TryCreateUltCardInHandAsync(player, choiceContext);
+        ValoPlayerData.GetPending(player).Ult = !added;
         if (ult.ConfirmUltAddedToHand(added))
             ValoUltimateFx.PlayCardArrived();
     }
@@ -396,7 +418,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         if (agent.HasSignatureCardInHandOrPlay(player)) return;
         var hand = player.PlayerCombatState?.Hand;
         if (hand == null) return;
-        if (hand.Cards.Count >= HandSpaceRules.MaxHandSize)
+        if (ValoPlayerData.GetTurnFlags(player).ResolvingKeptWeapons || hand.Cards.Count >= HandSpaceRules.MaxHandSize)
         {
             ValoPlayerData.GetPending(player).Tailwind = true;
             return;
@@ -441,6 +463,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         var pcs = player.PlayerCombatState;
         if (pcs == null) return;
 
+        if (ValoPlayerData.GetTurnFlags(player).ResolvingKeptWeapons) return;
         var pending = ValoPlayerData.GetPending(player);
         while (pcs.Hand.Cards.Count < HandSpaceRules.MaxHandSize)
         {
@@ -519,6 +542,11 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
 
         var rng = player.RunState.Rng.CombatTargets;
         var target = aliveEnemies[rng.NextInt(aliveEnemies.Count)];
+        await DamageEnemyFromPowerAsync(player, target, damage, choiceContext);
+    }
+
+    internal static async Task DamageEnemyFromPowerAsync(Player player, Creature target, decimal damage, PlayerChoiceContext choiceContext)
+    {
         bool hadPrev = ActiveDirectDamageDealers.TryGetValue(target, out var prevDealer);
         ActiveDirectDamageDealers[target] = player;
         try
@@ -542,17 +570,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         foreach (var target in aliveEnemies)
         {
             if (!target.IsAlive) continue;
-            bool hadPrev = ActiveDirectDamageDealers.TryGetValue(target, out var prevDealer);
-            ActiveDirectDamageDealers[target] = player;
-            try
-            {
-                await CreatureCmd.Damage(choiceContext, target, damage, ValueProp.Unpowered, player.Creature, null, null);
-            }
-            finally
-            {
-                if (hadPrev) ActiveDirectDamageDealers[target] = prevDealer!;
-                else ActiveDirectDamageDealers.Remove(target);
-            }
+            await DamageEnemyFromPowerAsync(player, target, damage, choiceContext);
         }
     }
 

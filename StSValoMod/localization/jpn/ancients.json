@@ -2,5 +2,10 @@
   "THE_ARCHITECT.talk.STSVALOMOD-JETT_CHARACTER.0-0r.char": "いい塔じゃん。このまま一気に駆け上がっていい？",
   "THE_ARCHITECT.talk.STSVALOMOD-JETT_CHARACTER.0-0r.next": "ここでは風すら重力に従う。",
   "THE_ARCHITECT.talk.STSVALOMOD-JETT_CHARACTER.0-1r.ancient": "落ちる前に、私を止めてみせな。",
-  "THE_ARCHITECT.talk.STSVALOMOD-JETT_CHARACTER.0-attack": "見てて！"
+  "THE_ARCHITECT.talk.STSVALOMOD-JETT_CHARACTER.0-attack": "見てて！",
+
+  "THE_ARCHITECT.talk.STSVALOMOD-CHAMBER_CHARACTER.0-0r.char": "見事な設計だね。ひとつだけ、隙がある。",
+  "THE_ARCHITECT.talk.STSVALOMOD-CHAMBER_CHARACTER.0-0r.next": "その目で、己の死角も見えるか。",
+  "THE_ARCHITECT.talk.STSVALOMOD-CHAMBER_CHARACTER.0-1r.ancient": "では、そこを試してみよう。",
+  "THE_ARCHITECT.talk.STSVALOMOD-CHAMBER_CHARACTER.0-attack": "相手になろう。"
 }

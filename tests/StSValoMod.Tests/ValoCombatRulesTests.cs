@@ -6,6 +6,22 @@ namespace StSValoMod.Tests;
 public class ValoCombatRulesTests
 {
     [Fact]
+    public void Defense_SharesTwoReturnsAndKeepsProgressBetweenTurns()
+    {
+        var defense = new DefenseState();
+        Assert.False(defense.Trigger());
+        defense.ResetTurn();
+        Assert.True(defense.Trigger());
+        Assert.True(defense.TryRecharge());
+        Assert.False(defense.Trigger());
+        Assert.False(defense.Trigger());
+        Assert.False(defense.TryRecharge());
+        Assert.Equal(0, defense.Count);
+        defense.ResetTurn();
+        Assert.True(defense.TryRecharge());
+    }
+
+    [Fact]
     public void Creds_InitialAndVictoryRewards_RespectCaps()
     {
         var state = new CredsState();

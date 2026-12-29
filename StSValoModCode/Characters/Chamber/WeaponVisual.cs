@@ -1,0 +1,47 @@
+using Godot;
+using HarmonyLib;
+using MegaCrit.Sts2.Core.Assets;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.UI;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Nodes.Cards;
+
+namespace StSValoMod.StSValoModCode.Characters.Chamber;
+
+[HarmonyPatch(typeof(NCard))]
+internal static class WeaponVisual
+{
+    // Preserve Token rarity for rewards and combat. Only the view uses the Ancient layout.
+    [HarmonyPostfix, HarmonyPatch("Reload")]
+    private static void ShowFullArt(NCard __instance)
+    {
+        var card = __instance;
+        if (!card.IsNodeReady() || card.Body == null || card.Model is not (BespokeWeapon or TourDeForce)) return;
+
+        card.GetNode<Control>("%PortraitBorder").Hide();
+        card.GetNode<Control>("%Portrait").Hide();
+        card.GetNode<Control>("%Frame").Hide();
+        card.GetNode<Control>("%TitleBanner").Hide();
+        card.GetNode<Control>("%AncientBanner").Show();
+        var text = card.GetNode<TextureRect>("%AncientTextBg");
+        var border = card.GetNode<TextureRect>("%AncientBorder");
+        var portrait = card.GetNode<TextureRect>("%AncientPortrait");
+        CardModel template = card.Model.Type == CardType.Skill ? ModelDb.Card<GoldenPerimeter>() : ModelDb.Card<RoyalSalvo>();
+        text.Texture = template.AncientTextBg;
+        border.Texture = template.AncientBorder;
+        portrait.Texture = card.Model.Portrait;
+        text.Show();
+        border.Show();
+        portrait.Show();
+        var mask = card.Visibility == ModelVisibility.Visible ? "mask" : "mask_blur";
+        card.GetNode<CanvasGroup>("%PortraitCanvasGroup").Material =
+            PreloadManager.Cache.GetMaterial($"res://scenes/cards/card_canvas_group_{mask}_material.tres");
+    }
+
+    [HarmonyPostfix, HarmonyPatch(nameof(NCard.SetPortraitTexture))]
+    private static void ShowInspectedArt(NCard __instance, Texture2D texture)
+    {
+        if (!__instance.IsNodeReady() || __instance.Body == null || __instance.Model is not (BespokeWeapon or TourDeForce)) return;
+        __instance.GetNode<TextureRect>("%AncientPortrait").Texture = texture;
+    }
+}

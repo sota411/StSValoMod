@@ -1,0 +1,15 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://StSValoMod/images/charui/chamber_rig.tscn" id="1"]
+
+[node name="ChamberCombat" type="Node2D"]
+
+[node name="Visuals" parent="." instance=ExtResource("1")]
+unique_name_in_owner = true
+
+[node name="Bounds" type="Control" parent="."]
+unique_name_in_owner = true
+offset_left = -126.0
+offset_top = -340.0
+offset_right = 126.0
+mouse_filter = 2

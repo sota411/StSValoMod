@@ -13,5 +13,21 @@
   "STSVALOMOD-JETT_CHARACTER.cardsModifierTitle": "Jett Cards",
   "STSVALOMOD-JETT_CHARACTER.cardsModifierDescription": "Add Jett's tactical wind cards to the reward pool.",
   "STSVALOMOD-JETT_CHARACTER.banter.alive.endTurnPing": "Hurry up, let's peek!",
-  "STSVALOMOD-JETT_CHARACTER.banter.dead.endTurnPing": "Save my gun, win the round!"
+  "STSVALOMOD-JETT_CHARACTER.banter.dead.endTurnPing": "Save my gun, win the round!",
+
+  "STSVALOMOD-CHAMBER_CHARACTER.title": "Chamber",
+  "STSVALOMOD-CHAMBER_CHARACTER.titleObject": "Chamber",
+  "STSVALOMOD-CHAMBER_CHARACTER.shortTitle": "Chamber",
+  "STSVALOMOD-CHAMBER_CHARACTER.description": "A weapons designer from France. Retain Bespoke Weapons to play them for free next turn. Set traps, intercept attacks and earn 7 Ultimate Points to unleash Tour de Force.",
+  "STSVALOMOD-CHAMBER_CHARACTER.pronounObject": "him",
+  "STSVALOMOD-CHAMBER_CHARACTER.possessiveAdjective": "his",
+  "STSVALOMOD-CHAMBER_CHARACTER.pronounPossessive": "his",
+  "STSVALOMOD-CHAMBER_CHARACTER.pronounSubject": "he",
+  "STSVALOMOD-CHAMBER_CHARACTER.goldMonologue": "Gold? My atelier could use a little more.",
+  "STSVALOMOD-CHAMBER_CHARACTER.eventDeathPrevention": "One moment. I have yet to put on the finishing touches.",
+  "STSVALOMOD-CHAMBER_CHARACTER.aromaPrinciple": "Polished leather and a hint of gunpowder.",
+  "STSVALOMOD-CHAMBER_CHARACTER.cardsModifierTitle": "Chamber Cards",
+  "STSVALOMOD-CHAMBER_CHARACTER.cardsModifierDescription": "Add cards featuring bespoke weapons and traps to the reward pool.",
+  "STSVALOMOD-CHAMBER_CHARACTER.banter.alive.endTurnPing": "Ready, my friend? I have all the angles covered.",
+  "STSVALOMOD-CHAMBER_CHARACTER.banter.dead.endTurnPing": "Mind the rifle, please. It was expensive."
 }

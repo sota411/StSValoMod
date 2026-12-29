@@ -16,5 +16,24 @@
   "STSVALOMOD-RADIANT_GUN_BUDDY.flavor": "It glows faintly whenever someone calls a full buy.",
   "STSVALOMOD-UNLEASHED_GALE.title": "Unleashed Gale",
   "STSVALOMOD-UNLEASHED_GALE.description": "At the start of your turn, gain [blue]1[/blue] Energy.\nThe first time you play a 0-cost card each turn, draw [blue]1[/blue] card.",
-  "STSVALOMOD-UNLEASHED_GALE.flavor": "No more holding back."
+  "STSVALOMOD-UNLEASHED_GALE.flavor": "No more holding back.",
+
+  "STSVALOMOD-BESPOKE_POCKET_WATCH.title": "Bespoke Pocket Watch",
+  "STSVALOMOD-BESPOKE_POCKET_WATCH.description": "At the start of combat, gain 1 Trademark and add a Headhunter Round to your hand.",
+  "STSVALOMOD-BESPOKE_POCKET_WATCH.flavor": "A second late is a second too late.",
+  "STSVALOMOD-GOLDEN_TOURBILLON.title": "Golden Tourbillon",
+  "STSVALOMOD-GOLDEN_TOURBILLON.description": "At combat start, gain 1 Trademark, 6 Intercept and a random 1 or 2-cost Bespoke Weapon. You can buy the Operator.",
+  "STSVALOMOD-GOLDEN_TOURBILLON.flavor": "Even gravity has been accounted for.",
+  "STSVALOMOD-WEAPON_KEEP_CASE.title": "Weapon Keep Case",
+  "STSVALOMOD-WEAPON_KEEP_CASE.description": "At the end of your first turn, Retain all Bespoke Weapons in hand.",
+  "STSVALOMOD-WEAPON_KEEP_CASE.flavor": "For the shot tomorrow.",
+  "STSVALOMOD-TRADEMARK_SENSOR.title": "Trademark Sensor",
+  "STSVALOMOD-TRADEMARK_SENSOR.description": "When Trademark triggers, deal 6 damage to that enemy.",
+  "STSVALOMOD-TRADEMARK_SENSOR.flavor": "One footstep will do.",
+  "STSVALOMOD-KINGDOM_VIP_PASS.title": "Kingdom VIP Pass",
+  "STSVALOMOD-KINGDOM_VIP_PASS.description": "Whenever a Bespoke Weapon fires at turn start, gain 4 Block and draw 1 card (twice per turn).",
+  "STSVALOMOD-KINGDOM_VIP_PASS.flavor": "A private entrance for a preferred client.",
+  "STSVALOMOD-RADIANITE_CORE.title": "Radianite Core",
+  "STSVALOMOD-RADIANITE_CORE.description": "Gain 1 Energy at turn start. The first time you Retain a card each turn, gain 4 Intercept.",
+  "STSVALOMOD-RADIANITE_CORE.flavor": "A workshop’s worth of power in a single crystal."
 }

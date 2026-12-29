@@ -73,6 +73,15 @@ public static class ValoPlayerData
 
 public sealed class CombatTurnFlags
 {
+    public DefenseState Defense { get; private set; } = new();
+    public bool ResolvingKeptWeapons { get; set; }
+    public bool Intercepting { get; set; }
+    public int VipDraws { get; set; }
+    public bool Retained { get; set; }
+    public bool PlayedRendezvous { get; set; }
+    public bool FirstBloodUsed { get; set; }
+    public int SlowTriggers { get; set; }
+    public int DebuffsStopped { get; set; }
     public bool PlayedSkillThisTurn { get; set; }
     public bool DiscardedThisTurn { get; set; }
     public bool UsedTailwindThisTurn { get; set; }
@@ -93,12 +102,16 @@ public sealed class CombatTurnFlags
 
     public void ResetCombat()
     {
+        Defense = new();
         ResetTurn();
         PendingOperatorReloadTurn = 0;
     }
 
     public void ResetTurn()
     {
+        Defense.ResetTurn();
+        ResolvingKeptWeapons = Intercepting = Retained = PlayedRendezvous = FirstBloodUsed = false;
+        VipDraws = SlowTriggers = DebuffsStopped = 0;
         PlayedSkillThisTurn = false;
         DiscardedThisTurn = false;
         UsedTailwindThisTurn = false;

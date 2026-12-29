@@ -132,8 +132,8 @@ public sealed class BladeStorm() : JettCardBase(0, CardType.Skill, CardRarity.To
         ..NLineBurstVfx.AssetPaths,
         SceneHelper.GetScenePath("vfx/additive_overlay_vfx"),
         ..NCardRareGlow.AssetPaths,
-        BladeStormCutIn.TexturePath,
-        BladeStormCutIn.ShaderPath
+        AgentCutIn.TexturePath,
+        AgentCutIn.ShaderPath
     ];
     public override Material? CreateCustomFrameMaterial => new ShaderMaterial
     {

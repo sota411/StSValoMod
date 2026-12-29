@@ -16,5 +16,24 @@
   "STSVALOMOD-RADIANT_GUN_BUDDY.flavor": "フルバイの合図に合わせて淡く輝く。",
   "STSVALOMOD-UNLEASHED_GALE.title": "解き放たれし疾風",
   "STSVALOMOD-UNLEASHED_GALE.description": "自分のターン開始時、[gold]エナジー[/gold]を[blue]1[/blue]得る。\n各ターン、最初にコスト0のカードをプレイした時、カードを[blue]1[/blue]枚引く。",
-  "STSVALOMOD-UNLEASHED_GALE.flavor": "もう手加減はしない。"
+  "STSVALOMOD-UNLEASHED_GALE.flavor": "もう手加減はしない。",
+
+  "STSVALOMOD-BESPOKE_POCKET_WATCH.title": "特注の金時計",
+  "STSVALOMOD-BESPOKE_POCKET_WATCH.description": "戦闘開始時、トレードマーク1を得て、ヘッドハンター弾を1枚手札に加える。",
+  "STSVALOMOD-BESPOKE_POCKET_WATCH.flavor": "一秒の遅れも、私の辞書にはない。",
+  "STSVALOMOD-GOLDEN_TOURBILLON.title": "黄金のトゥールビヨン",
+  "STSVALOMOD-GOLDEN_TOURBILLON.description": "戦闘開始時、トレードマーク1と迎撃6を得て、コストが1か2の特注武器をランダムに1枚手札に加える。オペレーターを購入できる。",
+  "STSVALOMOD-GOLDEN_TOURBILLON.flavor": "重力さえも計算のうちだ。",
+  "STSVALOMOD-WEAPON_KEEP_CASE.title": "キープ用ガンケース",
+  "STSVALOMOD-WEAPON_KEEP_CASE.description": "最初のターンの終了時、手札のすべての特注武器を保留する。",
+  "STSVALOMOD-WEAPON_KEEP_CASE.flavor": "明日の一発のために。",
+  "STSVALOMOD-TRADEMARK_SENSOR.title": "トレードマーク拡張センサー",
+  "STSVALOMOD-TRADEMARK_SENSOR.description": "トレードマークが作動すると、その敵に6ダメージを与える。",
+  "STSVALOMOD-TRADEMARK_SENSOR.flavor": "足音ひとつで十分だ。",
+  "STSVALOMOD-KINGDOM_VIP_PASS.title": "キングダムVIPパス",
+  "STSVALOMOD-KINGDOM_VIP_PASS.description": "ターン開始時に特注武器を使うたび、4ブロックを得てカードを1枚引く（毎ターン2回まで）。",
+  "STSVALOMOD-KINGDOM_VIP_PASS.flavor": "お得意様には、特別な入口がある。",
+  "STSVALOMOD-RADIANITE_CORE.title": "レディアナイト・コア",
+  "STSVALOMOD-RADIANITE_CORE.description": "ターン開始時にエナジーを1得る。毎ターン、最初にカードを保留したとき、迎撃4を得る。",
+  "STSVALOMOD-RADIANITE_CORE.flavor": "小さな結晶に、工房ひとつ分の力が眠る。"
 }

@@ -1,30 +1,39 @@
 using Godot;
 
-namespace StSValoMod.StSValoModCode.Characters.Jett;
+namespace StSValoMod.StSValoModCode.Core;
 
-internal static class JettFall
+internal static class AgentFall
 {
-    // Ground anchors in each 418px cell keep the boots, then the knees, planted.
-    private static readonly (double Time, int X, int Y)[] Poses =
+    // Ground anchors keep the boots, then the knees, planted.
+    private static readonly (double Time, int X, int Y)[] JettPoses =
     [
         (0.00, 201, 409), (0.10, 182, 409), (0.19, 156, 410),
         (0.26, 163, 401), (0.39, 139, 400), (0.47, 119, 395),
         (0.55, 119, 369), (0.62, 104, 369), (0.75, 102, 368)
     ];
 
-    public static Action? Play(Node2D rig, bool immediate = false)
+    private static readonly (double Time, int X, int Y)[] ChamberPoses =
+    [
+        (0.00, 251, 464), (0.10, 226, 464), (0.19, 209, 464),
+        (0.26, 224, 463), (0.39, 200, 461), (0.47, 161, 459),
+        (0.55, 160, 422), (0.62, 143, 414), (0.75, 126, 412)
+    ];
+
+    public static Action? Play(Node2D rig, bool chamber, bool immediate = false)
     {
-        var sheet = ResourceLoader.Load<Texture2D>("res://StSValoMod/images/charui/jett_fall.png");
+        var poses = chamber ? ChamberPoses : JettPoses;
+        var file = chamber ? "chamber_fall.png" : "jett_fall.png";
+        var sheet = ResourceLoader.Load<Texture2D>($"res://StSValoMod/images/charui/{file}");
         if (sheet == null)
         {
-            GD.PushError("Could not load the Jett fall animation.");
+            GD.PushError($"Could not load {file}.");
             return null;
         }
 
         var sprite = new Sprite2D
         {
             Texture = sheet, Hframes = 3, Vframes = 3, Centered = false,
-            Scale = Vector2.One * 0.8f
+            Scale = Vector2.One * (chamber ? 0.74f : 0.8f)
         };
         rig.AddChild(sprite);
         var parts = rig.GetChildren().OfType<MeshInstance2D>().Where(part => part.Visible).ToArray();
@@ -36,17 +45,17 @@ internal static class JettFall
         var tween = rig.CreateTween().SetParallel();
         tween.TweenProperty(shadow, "position:x", 72f, 0.36).SetDelay(0.26);
         tween.TweenProperty(shadow, "scale:x", 1.55f, 0.36).SetDelay(0.26);
-        for (int i = 0; i < Poses.Length; i++)
+        for (int i = 0; i < poses.Length; i++)
         {
             int frame = i;
-            var pose = Poses[i];
+            var pose = poses[i];
             tween.TweenCallback(Callable.From(() =>
             {
                 sprite.Frame = frame;
                 sprite.Offset = new Vector2(-pose.X, -pose.Y);
             })).SetDelay(pose.Time);
         }
-        if (immediate) tween.CustomStep(Poses[^1].Time + 0.01);
+        if (immediate) tween.CustomStep(poses[^1].Time + 0.01);
 
         return () =>
         {

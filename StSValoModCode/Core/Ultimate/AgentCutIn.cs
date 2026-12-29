@@ -1,26 +1,29 @@
 using Godot;
 
-namespace StSValoMod.StSValoModCode.Characters.Jett;
+namespace StSValoMod.StSValoModCode.Core.Ultimate;
 
-internal static class BladeStormCutIn
+internal static class AgentCutIn
 {
     public const string TexturePath = "res://StSValoMod/images/charui/ult_cutin.png";
     public const string ShaderPath = "res://StSValoMod/shaders/ult_cutin.gdshader";
 
-    public static void Play(CanvasItem game)
+    public const string ChamberTexture = "res://StSValoMod/images/charui/chamber_cutin.png";
+    public const string ChamberShader = "res://StSValoMod/shaders/chamber_cutin.gdshader";
+
+    public static void Play(CanvasItem game, bool chamber)
     {
-        var texture = ResourceLoader.Load<Texture2D>(TexturePath);
-        var jett = ResourceLoader.Load<Texture2D>("res://StSValoMod/images/charui/jett_full.png");
-        var shader = ResourceLoader.Load<Shader>(ShaderPath);
-        if (texture == null || jett == null || shader == null)
+        var texture = ResourceLoader.Load<Texture2D>(chamber ? ChamberTexture : TexturePath);
+        var jett = chamber ? null : ResourceLoader.Load<Texture2D>("res://StSValoMod/images/charui/jett_full.png");
+        var shader = ResourceLoader.Load<Shader>(chamber ? ChamberShader : ShaderPath);
+        if (texture == null || (!chamber && jett == null) || shader == null)
         {
-            GD.PushError("Could not load the Blade Storm cut-in.");
+            GD.PushError("Could not load the ultimate cut-in.");
             return;
         }
 
         var layer = new CanvasLayer { Layer = 100 };
         var material = new ShaderMaterial { Shader = shader };
-        material.SetShaderParameter("jett", jett);
+        if (jett != null) material.SetShaderParameter("jett", jett);
         layer.AddChild(new TextureRect
         {
             Texture = texture,
@@ -30,7 +33,7 @@ internal static class BladeStormCutIn
             MouseFilter = Control.MouseFilterEnum.Ignore
         });
         game.AddChild(layer);
-        PlayVoice(game);
+        if (!chamber) PlayVoice(game);
 
         const float duration = 0.88f;
         var tween = layer.CreateTween();

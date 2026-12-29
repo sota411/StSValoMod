@@ -352,3 +352,25 @@ public static class KunaiReloadRules
         return Math.Max(0, kunaiPlayedThisTurn + 1 - kunaiReloadedThisTurn);
     }
 }
+
+public sealed class DefenseState
+{
+    public int Count { get; private set; }
+    private int _returns;
+
+    public void ResetTurn() => _returns = 0;
+
+    public bool Trigger()
+    {
+        if (++Count < 2) return false;
+        Count = 0;
+        return TryRecharge();
+    }
+
+    public bool TryRecharge()
+    {
+        if (_returns >= 2) return false;
+        _returns++;
+        return true;
+    }
+}

@@ -2,5 +2,10 @@
   "THE_ARCHITECT.talk.STSVALOMOD-JETT_CHARACTER.0-0r.char": "Nice spire. Mind if I dash right to the top?",
   "THE_ARCHITECT.talk.STSVALOMOD-JETT_CHARACTER.0-0r.next": "The wind obeys gravity here.",
   "THE_ARCHITECT.talk.STSVALOMOD-JETT_CHARACTER.0-1r.ancient": "Then break it before you fall.",
-  "THE_ARCHITECT.talk.STSVALOMOD-JETT_CHARACTER.0-attack": "Watch this!"
+  "THE_ARCHITECT.talk.STSVALOMOD-JETT_CHARACTER.0-attack": "Watch this!",
+
+  "THE_ARCHITECT.talk.STSVALOMOD-CHAMBER_CHARACTER.0-0r.char": "Impressive design. I see just one opening.",
+  "THE_ARCHITECT.talk.STSVALOMOD-CHAMBER_CHARACTER.0-0r.next": "Can you see your own blind spot?",
+  "THE_ARCHITECT.talk.STSVALOMOD-CHAMBER_CHARACTER.0-1r.ancient": "Let us put it to the test.",
+  "THE_ARCHITECT.talk.STSVALOMOD-CHAMBER_CHARACTER.0-attack": "You want to play?"
 }
