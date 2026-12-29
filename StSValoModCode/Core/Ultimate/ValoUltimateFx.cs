@@ -26,7 +26,8 @@ internal static class ValoUltimateFx
                 NCombatRoom.Instance.CombatVfxContainer.AddChildSafely(finale);
         }
 
-        var overlay = NAdditiveOverlayVfx.Create(VfxColor.Cyan);
+        var overlayColor = player.Character is ChamberCharacter ? VfxColor.Gold : VfxColor.Cyan;
+        var overlay = NAdditiveOverlayVfx.Create(overlayColor);
         if (overlay != null)
             NGame.Instance?.AddChildSafely(overlay);
 

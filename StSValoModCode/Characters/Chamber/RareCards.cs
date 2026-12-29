@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
 using StSValoMod.StSValoModCode.Core;
+using StSValoMod.StSValoModCode.Core.Ultimate;
 
 namespace StSValoMod.StSValoModCode.Characters.Chamber;
 
@@ -107,6 +108,8 @@ public sealed class WeaponRequest() : ChamberCard(0, CardType.Skill, CardRarity.
 
 public sealed class TheyAreSoDead() : ChamberCard(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [HoverTipFactory.FromPower<UltChargePower>()];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new DamageVar(24, ValueProp.Move | ValueProp.Unblockable)];
 

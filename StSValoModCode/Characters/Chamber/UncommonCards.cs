@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
 using StSValoMod.StSValoModCode.Core;
+using StSValoMod.StSValoModCode.Core.Ultimate;
 
 namespace StSValoMod.StSValoModCode.Characters.Chamber;
 
@@ -138,7 +139,8 @@ public sealed class FirstClass() : ChamberCard(1, CardType.Power, CardRarity.Unc
 
 public sealed class BestGun() : ChamberCard(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
 {
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => [BespokeWeapon.RuleTip];
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [BespokeWeapon.RuleTip, HoverTipFactory.FromPower<UltChargePower>()];
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new IntVar("Reduction", 2)];

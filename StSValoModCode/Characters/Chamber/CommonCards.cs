@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
 using StSValoMod.StSValoModCode.Core;
+using StSValoMod.StSValoModCode.Core.Ultimate;
 
 namespace StSValoMod.StSValoModCode.Characters.Chamber;
 
@@ -110,7 +111,7 @@ public sealed class FirstBlood() : ChamberCard(1, CardType.Attack, CardRarity.Co
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new DamageVar(8, ValueProp.Move), new IntVar("Weak", 1), new EnergyVar(1)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [HoverTipFactory.FromPower<TrademarkPower>()];
+        [HoverTipFactory.FromPower<TrademarkPower>(), HoverTipFactory.FromPower<UltChargePower>()];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -222,7 +223,7 @@ public sealed class UltOrbPickupChamber() : ChamberCard(1, CardType.Skill, CardR
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [HoverTipFactory.FromCard<HeadhunterRound>()];
+        [HoverTipFactory.FromPower<UltChargePower>(), HoverTipFactory.FromCard<HeadhunterRound>()];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {

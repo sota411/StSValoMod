@@ -10,6 +10,15 @@ internal static class AgentCutIn
     public const string ChamberTexture = "res://StSValoMod/images/charui/chamber_cutin.png";
     public const string ChamberShader = "res://StSValoMod/shaders/chamber_cutin.gdshader";
 
+    // Add user-provided official Chamber JP/EN MP3 clips here with loudness-matched gainDb.
+    private static readonly (string Clip, float GainDb)[] JettVoices =
+    [
+        ("mitenayo.mp3", 4.6f), // Match the English clip's loudness.
+        ("watch_this.mp3", 0f)
+    ];
+
+    private static readonly (string Clip, float GainDb)[] ChamberVoices = [];
+
     public static void Play(CanvasItem game, bool chamber)
     {
         var texture = ResourceLoader.Load<Texture2D>(chamber ? ChamberTexture : TexturePath);
@@ -33,7 +42,7 @@ internal static class AgentCutIn
             MouseFilter = Control.MouseFilterEnum.Ignore
         });
         game.AddChild(layer);
-        if (!chamber) PlayVoice(game);
+        PlayVoice(game, chamber ? ChamberVoices : JettVoices);
 
         const float duration = 0.88f;
         var tween = layer.CreateTween();
@@ -41,20 +50,19 @@ internal static class AgentCutIn
         tween.TweenCallback(Callable.From(layer.QueueFree));
     }
 
-    private static void PlayVoice(CanvasItem game)
+    private static void PlayVoice(CanvasItem game, ReadOnlySpan<(string Clip, float GainDb)> clips)
     {
-        var (clip, gainDb) = Random.Shared.Next(2) == 0
-            ? ("mitenayo.mp3", 4.6f) // Match the English clip's loudness.
-            : ("watch_this.mp3", 0f);
+        if (clips.IsEmpty) return;
+        var (clip, gainDb) = clips[Random.Shared.Next(clips.Length)];
         var path = $"res://StSValoMod/audio/{clip}";
         var stream = AudioStreamMP3.LoadFromBuffer(Godot.FileAccess.GetFileAsBytes(path));
         if (stream == null)
         {
-            GD.PushError($"Could not load the Blade Storm voice line: {path}");
+            GD.PushError($"Could not load the ultimate voice line: {path}");
             return;
         }
 
-        // The Japanese line outlasts the cut-in layer.
+        // Attach to game root so lines outlast the 0.88s cut-in layer.
         var voice = new AudioStreamPlayer { Stream = stream, Bus = "SFX", VolumeDb = gainDb };
         voice.Finished += voice.QueueFree;
         game.AddChild(voice);

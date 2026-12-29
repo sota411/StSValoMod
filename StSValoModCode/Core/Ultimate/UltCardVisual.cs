@@ -11,14 +11,16 @@ namespace StSValoMod.StSValoModCode.Core.Ultimate;
 internal static class UltCardVisual
 {
     private static readonly Color UltTitleColor = new("ffe9a8");
-    private static readonly Color UltOutlineColor = new("0a6aa3");
+    private static readonly Color JettOutlineColor = new("0a6aa3");
+    private static readonly Color ChamberOutlineColor = new("6e3f05");
 
     [HarmonyPostfix, HarmonyPatch(typeof(NCard), "Reload")]
     private static void AfterReload(NCard __instance)
     {
         if (!__instance.IsNodeReady() || __instance.Model == null || __instance.Body == null) return;
 
-        bool isUlt = __instance.Model is BladeStorm or TourDeForce;
+        bool isChamberUlt = __instance.Model is TourDeForce;
+        bool isUlt = __instance.Model is BladeStorm || isChamberUlt;
         var body = __instance.Body;
         var glow = body.GetNodeOrNull<NCardRareGlow>("UltGlow");
 
@@ -45,9 +47,11 @@ internal static class UltCardVisual
         if (sparkles != null)
         {
             sparkles.Visible = isUlt;
-            sparkles.Modulate = isUlt
-                ? new Color(0.82f, 0.96f, 1f, 0.9f)
-                : new Color(1f, 1f, 1f, 0.752941f);
+            sparkles.Modulate = !isUlt
+                ? new Color(1f, 1f, 1f, 0.752941f)
+                : isChamberUlt
+                    ? new Color(1f, 0.88f, 0.55f, 0.9f)
+                    : new Color(0.82f, 0.96f, 1f, 0.9f);
         }
     }
 
@@ -57,6 +61,6 @@ internal static class UltCardVisual
         if (!__instance.IsNodeReady() || __instance.Model is not (BladeStorm or TourDeForce)) return;
         var label = __instance.GetNode<Label>("%TitleLabel");
         label.AddThemeColorOverride("font_color", UltTitleColor);
-        label.AddThemeColorOverride("font_outline_color", UltOutlineColor);
+        label.AddThemeColorOverride("font_outline_color", __instance.Model is TourDeForce ? ChamberOutlineColor : JettOutlineColor);
     }
 }
