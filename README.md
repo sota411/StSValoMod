@@ -6,20 +6,15 @@
 
 ## 主なシーン
 
-### 戦闘
-![戦闘シーン](docs/media/combat.gif)
+### バイラウンド
+![バイラウンド](docs/media/buy-round.gif)
 
-戦闘開始から手札が揃うまで。滞空、クナイ、武器固有のカードが戦闘を変えます。
+クレジットでエコ、シェリフ、ヴァンダル、オペレーターから武器を購入します。
 
 ### ブレードストーム
 ![ブレードストーム発動](docs/media/blade-storm.gif)
 
 アルティメットポイントが7貯まると、専用カットインとともに「ブレードストーム」が手札に加わります。
-
-### 武器購入
-![武器購入](docs/media/weapon-buy.gif)
-
-クレジットでエコ、シェリフ、ヴァンダル、オペレーターから武器を購入します。
 
 ## 特徴
 
@@ -75,7 +70,7 @@ python scripts/package_release.py --output dist/StSValoMod.zip
 
 ## カード一覧
 
-画像にはカード絵とカード名、種類、コストを載せています。効果の詳細は [docs/DESIGN.md](docs/DESIGN.md) を参照してください。全101枚です。
+ゲーム内と同じカード形式で掲載しています。効果の詳細は [docs/DESIGN.md](docs/DESIGN.md) を参照してください。全101枚です。
 
 ### 基本カード（4枚）
 ![基本カード](docs/media/cards-basic.jpg)
