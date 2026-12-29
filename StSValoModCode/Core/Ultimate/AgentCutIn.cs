@@ -10,14 +10,17 @@ internal static class AgentCutIn
     public const string ChamberTexture = "res://StSValoMod/images/charui/chamber_cutin.png";
     public const string ChamberShader = "res://StSValoMod/shaders/chamber_cutin.gdshader";
 
-    // Add user-provided official Chamber JP/EN MP3 clips here with loudness-matched gainDb.
     private static readonly (string Clip, float GainDb)[] JettVoices =
     [
         ("mitenayo.mp3", 4.6f), // Match the English clip's loudness.
         ("watch_this.mp3", 0f)
     ];
 
-    private static readonly (string Clip, float GainDb)[] ChamberVoices = [];
+    private static readonly (string Clip, float GainDb)[] ChamberVoices =
+    [
+        ("kiete_moraouka.mp3", 11.6f), // Match Jett's -19.0 LUFS target (from -30.6 LUFS, peak -20.8 -> -9.2 dBFS).
+        ("they_are_so_dead.mp3", 1.5f) // Match Jett's -19.0 LUFS target (from -20.5 LUFS, peak -8.1 -> -6.6 dBFS).
+    ];
 
     public static void Play(CanvasItem game, bool chamber)
     {
