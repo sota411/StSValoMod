@@ -1,3 +1,4 @@
+using Godot;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -31,6 +32,7 @@ public sealed class HeadhunterRound() : ChamberCard(0, CardType.Attack, CardRari
 
 public sealed class TourDeForce() : ChamberCard(0, CardType.Skill, CardRarity.Token, TargetType.Self)
 {
+    public override Material CreateCustomFrameMaterial => UltCardVisual.CreateFoil(chamber: true);
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain, CardKeyword.Exhaust];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new IntVar("Rounds", 2), new IntVar("Counter", 10)];

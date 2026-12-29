@@ -135,10 +135,8 @@ public sealed class BladeStorm() : JettCardBase(0, CardType.Skill, CardRarity.To
         AgentCutIn.TexturePath,
         AgentCutIn.ShaderPath
     ];
-    public override Material? CreateCustomFrameMaterial => new ShaderMaterial
-    {
-        Shader = ResourceLoader.Load<Shader>("res://StSValoMod/shaders/ultimate_card_frame.gdshader")
-    };
+    public override Material CreateCustomFrameMaterial => UltCardVisual.CreateFoil(chamber: false);
+    public override Material? CreateCustomBannerMaterial => CustomFrameMaterial;
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
     [
         HoverTipFactory.FromCard<Kunai>(),

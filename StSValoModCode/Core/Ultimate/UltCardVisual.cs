@@ -1,9 +1,11 @@
-using StSValoMod.StSValoModCode.Characters.Chamber;
+using System.Runtime.CompilerServices;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.UI;
 using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.Nodes.Vfx.Cards;
+using StSValoMod.StSValoModCode.Characters.Chamber;
 using StSValoMod.StSValoModCode.Characters.Jett.Cards;
 
 namespace StSValoMod.StSValoModCode.Core.Ultimate;
@@ -14,6 +16,21 @@ internal static class UltCardVisual
     private static readonly Color UltTitleColor = new("ffe9a8");
     private static readonly Color JettOutlineColor = new("0a6aa3");
     private static readonly Color ChamberOutlineColor = new("6e3f05");
+    private sealed record FrameStyle(Color Tint, Material? Material);
+    private static readonly ConditionalWeakTable<CanvasItem, FrameStyle> OriginalStyles = new();
+
+    private static readonly Lazy<ShaderMaterial> RifleShine = new(() => CreateFoil(chamber: true, portrait: true));
+
+    internal static ShaderMaterial CreateFoil(bool chamber, bool portrait = false)
+    {
+        var material = new ShaderMaterial
+        {
+            Shader = ResourceLoader.Load<Shader>("res://StSValoMod/shaders/ultimate_card_frame.gdshader")
+        };
+        material.SetShaderParameter("chamber", chamber);
+        material.SetShaderParameter("portrait", portrait);
+        return material;
+    }
 
     [HarmonyPostfix, HarmonyPatch(typeof(NCard), "Reload")]
     private static void AfterReload(NCard __instance)
@@ -21,6 +38,10 @@ internal static class UltCardVisual
         if (!__instance.IsNodeReady() || __instance.Model == null || __instance.Body == null) return;
 
         bool isChamberUlt = __instance.Model is TourDeForce;
+        // NCard resets portrait materials on reload. Leave its hidden-card blur intact.
+        if (isChamberUlt && __instance.Visibility == ModelVisibility.Visible)
+            __instance.GetNode<TextureRect>("%AncientPortrait").Material = RifleShine.Value;
+
         if (__instance.Model.Rarity == CardRarity.Ancient || isChamberUlt || __instance.Model is BespokeWeapon)
             ApplyFullArtFrame(__instance);
 
@@ -62,18 +83,20 @@ internal static class UltCardVisual
     // Ancient cards bypass FrameMaterial. Restore both nodes when a pooled card changes owner.
     private static void ApplyFullArtFrame(NCard card)
     {
-        const string original = "stsvalomod_original_tint";
         void Tint(CanvasItem node, float opacity)
         {
             if (card.Model is ChamberCard or JettCardBase)
             {
-                if (!node.HasMeta(original)) node.SetMeta(original, node.SelfModulate);
-                node.SelfModulate = new Color(card.Model.Pool.DeckEntryCardColor * 1.65f, opacity);
+                var original = OriginalStyles.GetValue(node, static n => new(n.SelfModulate, n.Material));
+                bool ultimate = card.Model is TourDeForce;
+                node.Material = ultimate ? card.Model.FrameMaterial : original.Material;
+                node.SelfModulate = new Color(ultimate ? Colors.White : card.Model.Pool.DeckEntryCardColor * 1.65f, opacity);
             }
-            else if (node.HasMeta(original))
+            else if (OriginalStyles.TryGetValue(node, out var saved))
             {
-                node.SelfModulate = node.GetMeta(original).AsColor();
-                node.RemoveMeta(original);
+                node.Material = saved.Material;
+                node.SelfModulate = saved.Tint;
+                OriginalStyles.Remove(node);
             }
         }
         Tint(card.GetNode<TextureRect>("%AncientBanner"), 1f);

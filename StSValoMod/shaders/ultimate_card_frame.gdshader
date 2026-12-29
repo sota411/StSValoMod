@@ -1,20 +1,37 @@
 shader_type canvas_item;
 
-uniform vec3 cyan : source_color = vec3(0.22, 0.78, 1.0);
-uniform vec3 ice : source_color = vec3(0.72, 0.95, 1.0);
+uniform bool chamber = false;
+uniform bool portrait = false;
 uniform float speed = 2.2;
 
 varying vec4 tint;
+varying float diagonal;
 
 void vertex() {
     tint = COLOR;
+    // Local pixels keep the sweep independent of sprite atlas regions.
+    diagonal = (VERTEX.x + 0.48 * VERTEX.y) / (portrait ? 1020.0 : 510.0);
 }
 
 void fragment() {
     vec4 src = texture(TEXTURE, UV);
     float lum = dot(src.rgb, vec3(0.299, 0.587, 0.114));
-    float wave = 0.5 + 0.5 * sin((UV.x * 1.15 + UV.y * 1.65) * 6.283185 - TIME * speed);
+    float phase = 6.283185 * diagonal - TIME * speed;
+    float wave = 0.5 + 0.5 * sin(phase);
     float shine = smoothstep(0.56, 1.0, wave);
-    vec3 col = mix(cyan, ice, shine * 0.55) * lum * 1.65;
-    COLOR = vec4(col, src.a) * tint;
+    float glint = smoothstep(0.978, 1.0, wave);
+    if (portrait) {
+        float gold = smoothstep(0.08, 0.30, src.g - src.b) * smoothstep(0.4, 0.8, src.r);
+        float violet = smoothstep(0.18, 0.5, src.b - src.g) * smoothstep(0.5, 0.9, src.r);
+        src.rgb += vec3(1.0, 0.91, 0.65) * gold * (0.16 * shine + 0.64 * glint);
+        src.rgb += vec3(0.48, 0.32, 1.0) * violet * wave;
+    } else {
+        vec3 base = chamber ? vec3(1.0, 0.63, 0.12) : vec3(0.17, 0.78, 1.0);
+        vec3 foil = chamber ? vec3(0.76, 0.36, 1.0) : vec3(1.0, 0.84, 0.42);
+        vec3 metal = mix(base * (0.42 + 0.9 * lum), foil, shine * 0.72);
+        metal += vec3(1.0, 0.96, 0.82) * (glint * 0.72 + 0.32 * smoothstep(0.62, 1.0, lum));
+        // Keep the dark description field legible throughout the sweep.
+        src.rgb = mix(base * lum * 1.3, metal * 1.12, smoothstep(0.19, 0.36, lum));
+    }
+    COLOR = src * tint;
 }
