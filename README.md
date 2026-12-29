@@ -25,20 +25,24 @@
 
 ## かんたん導入（Steam版のWindows・Linux）
 
-配布用ZIPを展開し、次のファイルを実行します。ゲームの場所を自動で探してModを配置します。
+ゲームを終了し、使っているOSのコマンドを1行コピーして実行してください。[配布用ZIP（v0.1.0）](https://github.com/sota411/StSValoMod/releases/download/v0.1.0/StSValoMod.zip) のダウンロードから、Steamのゲームフォルダーへの配置まで自動で進みます。
 
-- Windows: `Install-StSValoMod.bat` をダブルクリックする
-- Linux: 展開したフォルダーで `bash install-stsvalomod.sh` を実行する
+**Windows** では、PowerShellを開いて実行します。
 
-スクリプトは次の処理を自動で行います。
+```powershell
+Invoke-RestMethod -UseBasicParsing https://raw.githubusercontent.com/sota411/StSValoMod/1fa2d5fb961acf7702b429840e24340f6851018d/scripts/quick-install.ps1 | Invoke-Expression
+```
 
-- Steamのライブラリから『Slay the Spire 2』のフォルダーを検出
-- ゲームが起動中なら、終了を待ってから配置
-- BaseLibが未導入ならSteamワークショップページを開き、導入完了まで待機
-- `mods/StSValoMod` へModをコピー
-- 既存のゲーム設定がある場合は、Modを有効にする設定も更新（`settings.save.installer-backup` にバックアップ）
+**Linux** では、ターミナルで実行します（Bash、curl、sha256sum、unzipが必要です）。
 
-インストール後、Steamからゲームを起動します。初回起動時だけ、ゲーム内の「Mods」画面で `BaseLib` と `StSValoMod` を有効にして、ゲームを再起動してください。
+```bash
+(script=$(curl -fsSL https://raw.githubusercontent.com/sota411/StSValoMod/1fa2d5fb961acf7702b429840e24340f6851018d/scripts/quick-install.sh) && bash -c "$script")
+```
+
+- **BaseLibのページが開いたら**「サブスクライブ」を押してください。ダウンロードが終わると、インストールが自動で再開します。
+- **「完了しました」と表示されたら**、Steamからゲームを起動します。ジェットが表示されない場合は「Mods」で `BaseLib` と `StSValoMod` を有効にしてゲームを再起動してください。
+
+既存のゲーム設定を更新する際は、元の設定を `settings.save.installer-backup` に保存します。
 
 ## 手動で導入する場合（Steam版のWindows・Linux）
 
