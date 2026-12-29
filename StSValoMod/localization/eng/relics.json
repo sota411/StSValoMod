@@ -1,6 +1,6 @@
 {
   "STSVALOMOD-WINDWALKERS_CREST.title": "Windwalker's Crest",
-  "STSVALOMOD-WINDWALKERS_CREST.description": "Start each combat with [blue]1[/blue] [gold]Airborne[/gold]. Once per combat, the first time you defeat a non-Minion enemy or deal [blue]10[/blue]+ unblocked Attack damage in one hit, gain [energy:1] and draw [blue]1[/blue] card.",
+  "STSVALOMOD-WINDWALKERS_CREST.description": "Start each combat with [blue]1[/blue] [gold]Airborne[/gold]. Once per combat, the first time you defeat a non-Minion enemy or deal [blue]10[/blue]+ unblocked Attack damage in one hit, gain [blue]1[/blue] Energy and draw [blue]1[/blue] card.",
   "STSVALOMOD-WINDWALKERS_CREST.flavor": "A lightweight badge stitched into Jett's coat.",
   "STSVALOMOD-SPARE_KUNAI_HOLSTER.title": "Spare Kunai Holster",
   "STSVALOMOD-SPARE_KUNAI_HOLSTER.description": "At the start of each combat, add up to [blue]2[/blue] [gold]Kunai+[/gold] to your hand.",
@@ -12,6 +12,6 @@
   "STSVALOMOD-RADIANT_GUN_BUDDY.description": "Once per combat, when you buy a paid weapon or repair your carried shield, draw [blue]2[/blue] cards and gain [blue]2[/blue] [gold]ULT[/gold].",
   "STSVALOMOD-RADIANT_GUN_BUDDY.flavor": "It glows faintly whenever someone calls a full buy.",
   "STSVALOMOD-UNLEASHED_GALE.title": "Unleashed Gale",
-  "STSVALOMOD-UNLEASHED_GALE.description": "At the start of each turn, gain [energy:1]. The first time you play a 0-cost card each turn, draw [blue]1[/blue] card.",
+  "STSVALOMOD-UNLEASHED_GALE.description": "At the start of each turn, gain [blue]1[/blue] Energy. The first time you play a 0-cost card each turn, draw [blue]1[/blue] card.",
   "STSVALOMOD-UNLEASHED_GALE.flavor": "No more holding back."
 }
