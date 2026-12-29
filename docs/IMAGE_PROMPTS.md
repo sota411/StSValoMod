@@ -1,0 +1,67 @@
+# 画像生成プロンプトとアセット切り出し手順
+
+本書では、`StSValoMod` の Jett 向けアート素材（`raw_assets/` 配下、Git 管理外）を生成した際に用いたプロンプトと、`scripts/slice_assets.py` によるゲーム組み込み形式への変換手順を記録する。
+
+## 生成環境
+
+- ツール: Codex CLI 内蔵画像生成ツール（`image_gen`、API キー課金は不使用）
+- 実行方針: 週間利用量節約のため `--disable multi_agent -c model_reasoning_effort="low"` を指定し、2 セッションで計 5 枚の原画シートを生成した。
+- 共通画風: ダークファンタジー調タクティカルペインティング（VALORANT のシャープな面構成・シアン系の風表現と Slay the Spire の高コントラストな視認性を両立、文字・UI・透かしなし）。
+
+## 原画 5 枚と使用プロンプト要約
+
+| 原画ファイル | 解像度 | 構成 | 用途 |
+| --- | --- | --- | --- |
+| `raw_assets/jett_character.png` | 1254x1254 | 単体バストアップ（フラットなダークチャコール背景） | 戦闘スプライト、キャラ選択、アイコン、マップピン、`mod_image.png` |
+| `raw_assets/cards_sheet_1.png` | 1448x1086 | 4列×3行グリッド（細い黒罫線） | 風・機動・スモーク系カード 12 種 |
+| `raw_assets/cards_sheet_2.png` | 1448x1086 | 4列×3行グリッド（細い黒罫線） | クナイ・風刃・基本カード 12 種 |
+| `raw_assets/cards_sheet_3.png` | 1448x1086 | 4列×3行グリッド（細い黒罫線） | 銃器・スナイパー・経済系カード 12 種 |
+| `raw_assets/icons_sheet.png` | 1254x1254 | 4列×4行グリッド（フラットなダークチャコール背景） | レリック 5 種・主要パワーアイコン 11 種 |
+
+### 1. `raw_assets/jett_character.png`
+
+> Stylized tactical fantasy bust portrait of a silver-white haired female wind-assassin agent with her hair tied in a high messy bun, dark navy and white sleeveless tactical jacket, confident side gaze, glowing cyan wind ribbons swirling around her shoulders, three floating silver kunai hovering above her gloved open hand. Crisp painterly cel-shading, centered composition with generous padding, completely flat solid dark slate background (`#141f28`) with no scenery, no text, no watermark, no frame.
+
+### 2. `raw_assets/cards_sheet_1.png`
+
+> A clean 4-column by 3-row sprite grid (12 square-ish painterly fantasy card illustrations separated by thin uniform pure black divider lines, zero text, zero borders inside cells) in a cohesive dark blue-slate and glowing cyan palette featuring a silver-haired wind assassin:
+> Row 1: (1) high-speed horizontal wind dash with cyan ribbons, (2) giant swirling spherical grey-blue smoke cloud, (3) vertical blast launching silhouette skyward, (4) mid-air wind glide high above stone ruins.
+> Row 2: (1) swirling protective wind vortex ribbons around the assassin, (2) overhead swirling hurricane eye over mountain peaks, (3) translucent afterimage dodge trail escaping arrows/blades, (4) peeking around a ruined stone wall corner.
+> Row 3: (1) glowing white-cyan wind feather surrounded by breeze aura, (2) horizontal razor air trails with golden sparks, (3) extreme close-up of sharp glowing cyan eye, (4) towering cyan cyclone pillar blasting dark silhouettes.
+
+### 3. `raw_assets/cards_sheet_2.png`
+
+> A clean 4-column by 3-row sprite grid (12 card illustrations separated by thin uniform pure black divider lines, zero text) in matching dark blue-slate and cyan painterly fantasy style:
+> Row 1: (1) single sleek silver throwing kunai swirling with cyan wind, (2) fan arc of five silver throwing kunai, (3) gloved hand flicking two throwing kunai forward, (4) open dark tactical leather pouch packed with silver kunai.
+> Row 2: (1) converging barrage of glowing throwing kunai, (2) gloved hands sharpening a glowing cyan kunai blade on a whetstone, (3) dramatic sky rain of falling silver kunai, (4) circular floating ring halo of kunai in the night sky.
+> Row 3: (1) wide sweeping crescent wind slash knocking back silhouettes, (2) roaring blue-cyan gale wind wave scattering stones, (3) sharp diagonal glowing cyan slash across dark void, (4) curved translucent cyan wind barrier deflecting golden sparks.
+
+### 4. `raw_assets/cards_sheet_3.png`
+
+> A clean 4-column by 3-row sprite grid (12 card illustrations separated by thin uniform pure black divider lines, zero text) in matching dark blue-slate and cyan painterly fantasy style:
+> Row 1: (1) leaping over a stone ledge firing a tactical pistol, (2) blinding white-cyan flash dash forward, (3) close-up pistol shot with bright golden muzzle flash spark hitting a dark target, (4) three glowing cyan bullet tracer streaks in dark air.
+> Row 2: (1) glowing cyan tactical crosshair scope view overlooking dark castle tower, (2) silver-haired assassin aiming a sleek lever-action sniper rifle, (3) crystalline energy shield shattering into glowing shards from a golden beam, (4) dark coin pouch with cyan diamond emblem beside a silver pistol and coins.
+> Row 3: (1) lone victorious silhouette standing atop a cliff facing a glowing tower, (2) confident upward portrait smirk with floating glowing cyan crown aura, (3) mystical purple-cyan glowing energy orb ringed by metallic shards, (4) glowing cyan parachute supply crate holding tactical rifles.
+
+### 5. `raw_assets/icons_sheet.png`
+
+> A clean 4-column by 4-row icon sprite sheet (16 centered fantasy game icons on a completely flat solid near-black charcoal background `#030404` with wide empty dark margins between icons, zero grid boxes, zero text):
+> Row 1: (1) winged white-silver feather crest emblem with cyan ribbon, (2) dark leather double kunai holster, (3) dark tactical boots with glowing cyan wind wings, (4) silver pendant holding a glowing cyan diamond crystal.
+> Row 2: (1) ornate gold circular ring holding a miniature swirling wind galaxy, (2) stylized glowing cyan upward wing chevrons, (3) hexagonal gold-framed radiant cyan four-point star emblem, (4) dynamic glowing cyan arrow cutting through wind streams.
+> Row 3: (1) two crossed silver kunai inside a glowing cyan ring, (2) close-up gleaming kunai blade tip with bright star glint, (3) sleek silver shield wrapped in cyan wind ribbons, (4) curving cyan wind slash with tiny amber sparks.
+> Row 4: (1) swirling bright cyan cyclone vortex icon, (2) small gold crown hovering above a cyan lightning-wind emblem with silver wings, (3) sleek dark-and-gold futuristic tactical rifle silhouette wrapped in faint cyan streaks, (4) curved glowing cyan upward drift arrow.
+
+## 切り出し・加工手順
+
+原画シートからゲーム用アセット一式（カード通常/拡大版 47 種＋fallback、レリック通常/アウトライン/拡大版 5 種、パワー通常/拡大版 20 種、キャラ UI 7 種、`mod_image.png`）を生成する際は、リポジトリルートで次を実行する。
+
+```bash
+python3 scripts/slice_assets.py
+```
+
+### 主な処理内容
+
+- **罫線自動検出**: 各カードシートの暗輝度バンド（特に `cards_sheet_3.png` の下段境界は y=690..694 付近）を実測検出し、罫線を数 px 内側から除去したうえで `500:380` 比率で中央クロップする。
+- **背景透過（外周フラッドフィル）**: 立ち絵とアイコンはセル外周ピクセルのみから Euclidean RGB 距離で背景を透過し、エッジに 1px 相当のソフトアルファを掛ける。キャラクター内部の暗色（髪飾り・衣服の影）は保持する。
+- **派生物生成**: 武器パワー 6 種は `icons_sheet.png` のライフルアイコンに色味とアクセントを付与して生成する。`buy_*_card` 8 種、`operator_shot`、`curve_smoke`、`smoke_and_dash` は既存セルのトリミング・合成・色調調整で識別可能に仕上げる。
+- **欠損検査**: スクリプト末尾で、ローカライズ JSON が参照する全 47 カード・5 レリック・20 パワーに対応する出力ファイルの存在をアサートする。
