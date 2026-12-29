@@ -30,10 +30,31 @@ internal static class BladeStormCutIn
             MouseFilter = Control.MouseFilterEnum.Ignore
         });
         game.AddChild(layer);
+        PlayVoice(game);
 
         const float duration = 0.88f;
         var tween = layer.CreateTween();
         tween.TweenMethod(Callable.From<float>(t => material.SetShaderParameter("elapsed", t)), 0f, duration, duration);
         tween.TweenCallback(Callable.From(layer.QueueFree));
+    }
+
+    private static void PlayVoice(CanvasItem game)
+    {
+        var (clip, gainDb) = Random.Shared.Next(2) == 0
+            ? ("mitenayo.mp3", 4.6f) // Match the English clip's loudness.
+            : ("watch_this.mp3", 0f);
+        var path = $"res://StSValoMod/audio/{clip}";
+        var stream = AudioStreamMP3.LoadFromBuffer(Godot.FileAccess.GetFileAsBytes(path));
+        if (stream == null)
+        {
+            GD.PushError($"Could not load the Blade Storm voice line: {path}");
+            return;
+        }
+
+        // The Japanese line outlasts the cut-in layer.
+        var voice = new AudioStreamPlayer { Stream = stream, Bus = "SFX", VolumeDb = gainDb };
+        voice.Finished += voice.QueueFree;
+        game.AddChild(voice);
+        voice.Play();
     }
 }
