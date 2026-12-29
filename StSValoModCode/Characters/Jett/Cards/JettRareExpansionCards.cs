@@ -437,7 +437,7 @@ public sealed class GaleOverdrive() : JettCardBase(1, CardType.Skill, CardRarity
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new PowerVar<TemporaryStrengthPower>(4m),
+        new PowerVar<StrengthPower>(4m),
         new PowerVar<AirbornePower>(2m)
     ];
 
@@ -449,14 +449,14 @@ public sealed class GaleOverdrive() : JettCardBase(1, CardType.Skill, CardRarity
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await PowerCmd.Apply<TemporaryStrengthPower>(choiceContext, Owner.Creature,
-            DynamicVars["TemporaryStrengthPower"].BaseValue, Owner.Creature, this);
+        await PowerCmd.Apply<GaleOverdrivePower>(choiceContext, Owner.Creature,
+            DynamicVars.Strength.BaseValue, Owner.Creature, this);
         await AirbornePower.GrantAsync(choiceContext, Owner.Creature, DynamicVars["AirbornePower"].IntValue, this);
     }
 
     protected override void OnUpgrade()
     {
-        DynamicVars["TemporaryStrengthPower"].UpgradeValueBy(2m);
+        DynamicVars.Strength.UpgradeValueBy(2m);
         DynamicVars["AirbornePower"].UpgradeValueBy(1m);
     }
 }

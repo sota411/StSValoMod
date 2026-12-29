@@ -204,5 +204,5 @@
   "STSVALOMOD-FINAL_SPARK.title": "One Tap",
   "STSVALOMOD-FINAL_SPARK.description": "Deal {Damage:diff()} damage.\nGain {Ult:diff()} [gold]Ultimate Points[/gold].",
   "STSVALOMOD-GALE_OVERDRIVE.title": "Gale Overdrive",
-  "STSVALOMOD-GALE_OVERDRIVE.description": "Gain {TemporaryStrengthPower:diff()} temporary [gold]Strength[/gold] until end of turn.\nGain {AirbornePower:diff()} [gold]Airborne[/gold]."
+  "STSVALOMOD-GALE_OVERDRIVE.description": "Gain {StrengthPower:diff()} temporary [gold]Strength[/gold] until end of turn.\nGain {AirbornePower:diff()} [gold]Airborne[/gold]."
 }

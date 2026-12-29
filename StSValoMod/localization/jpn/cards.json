@@ -204,5 +204,5 @@
   "STSVALOMOD-FINAL_SPARK.title": "ワンタップ",
   "STSVALOMOD-FINAL_SPARK.description": "{Damage:diff()}ダメージを与える。\n[gold]アルティメットポイント[/gold]を{Ult:diff()}得る。",
   "STSVALOMOD-GALE_OVERDRIVE.title": "暴風の解放",
-  "STSVALOMOD-GALE_OVERDRIVE.description": "ターン終了時まで[gold]筋力[/gold]{TemporaryStrengthPower:diff()}を得る。\n[gold]滞空[/gold]{AirbornePower:diff()}を得る。"
+  "STSVALOMOD-GALE_OVERDRIVE.description": "ターン終了時まで[gold]筋力[/gold]{StrengthPower:diff()}を得る。\n[gold]滞空[/gold]{AirbornePower:diff()}を得る。"
 }

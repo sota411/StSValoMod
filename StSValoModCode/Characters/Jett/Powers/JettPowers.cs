@@ -1,3 +1,4 @@
+using BaseLib.Abstracts;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -14,6 +15,13 @@ using StSValoMod.StSValoModCode.Core;
 using StSValoMod.StSValoModCode.Core.Rules;
 
 namespace StSValoMod.StSValoModCode.Characters.Jett.Powers;
+
+public sealed class GaleOverdrivePower : TemporaryStrengthPower, ICustomPower
+{
+    public override AbstractModel OriginModel => ModelDb.Card<GaleOverdrive>();
+    public string CustomPackedIconPath => ModelDb.Power<StrengthPower>().PackedIconPath;
+    public string CustomBigIconPath => ModelDb.Power<StrengthPower>().ResolvedBigIconPath;
+}
 
 public sealed class AirbornePower : StSValoModPower
 {
