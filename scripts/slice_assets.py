@@ -28,77 +28,6 @@ def ensure_dirs() -> None:
         d.mkdir(parents=True, exist_ok=True)
 
 
-def find_dark_bands(means: np.ndarray, threshold: float, max_gap: int = 2) -> list[tuple[int, int]]:
-    idxs = np.where(means < threshold)[0]
-    if len(idxs) == 0:
-        return []
-    bands: list[list[int]] = [[int(idxs[0]), int(idxs[0])]]
-    for x in idxs[1:]:
-        xi = int(x)
-        if xi <= bands[-1][1] + max_gap:
-            bands[-1][1] = xi
-        else:
-            bands.append([xi, xi])
-    return [(a, b) for a, b in bands]
-
-
-def find_grid_spans(arr: np.ndarray, count: int, axis: int, threshold: float = 48.0) -> list[tuple[int, int]]:
-    """Return `count` interior (start, end) spans between dark grid dividers."""
-    size = arr.shape[axis]
-    other_axes = tuple(i for i in range(arr.ndim) if i != axis)
-    means = arr.mean(axis=other_axes)
-    bands = find_dark_bands(means, threshold=threshold, max_gap=3)
-
-    # Pick the inner divider bands closest to expected k/count positions
-    inner_mids: list[tuple[int, int]] = []
-    for k in range(1, count):
-        target = size * k / count
-        best = min(
-            (b for b in bands if abs((b[0] + b[1]) / 2 - target) < size * 0.12),
-            key=lambda b: abs((b[0] + b[1]) / 2 - target),
-            default=None,
-        )
-        if best is None:
-            pos = int(round(target))
-            inner_mids.append((pos - 2, pos + 2))
-        else:
-            inner_mids.append(best)
-
-    # Outer edges
-    start_edge = 0
-    if bands and bands[0][0] <= 4:
-        start_edge = bands[0][1] + 1
-    end_edge = size
-    if bands and bands[-1][1] >= size - 5:
-        end_edge = bands[-1][0]
-
-    margin = 3
-    boundaries = [start_edge]
-    for a, b in inner_mids:
-        boundaries.append(a)
-        boundaries.append(b + 1)
-    boundaries.append(end_edge)
-
-    spans: list[tuple[int, int]] = []
-    for i in range(count):
-        s = boundaries[2 * i] + margin
-        e = boundaries[2 * i + 1] - margin
-        spans.append((max(0, s), min(size, e)))
-    return spans
-
-
-def slice_card_sheet(path: Path, rows: int = 3, cols: int = 4, threshold: float = 48.0) -> dict[tuple[int, int], Image.Image]:
-    im = Image.open(path).convert("RGB")
-    arr = np.array(im)
-    row_spans = find_grid_spans(arr, rows, axis=0, threshold=threshold)
-    col_spans = find_grid_spans(arr, cols, axis=1, threshold=threshold)
-    cells: dict[tuple[int, int], Image.Image] = {}
-    for r, (y0, y1) in enumerate(row_spans):
-        for c, (x0, x1) in enumerate(col_spans):
-            cells[(r, c)] = im.crop((x0, y0, x1, y1))
-    return cells
-
-
 def center_crop_ratio(im: Image.Image, target_w: int, target_h: int) -> Image.Image:
     w, h = im.size
     target_ratio = target_w / target_h
@@ -351,60 +280,53 @@ def slice_icons_sheet(path: Path) -> dict[tuple[int, int], Image.Image]:
     return cells
 
 
-def slice_expansion() -> None:
-    # Dashes skip draft portraits replaced by the two character sheets.
+def slice_card_portraits(expected: set[str]) -> None:
+    # Rows run left to right. A dash skips a draft redrawn on a later sheet.
     sheets = [
-        (3, 4, """
-            suppressing_shot - delayed_kunai -
-            crossfire_sweep quick_reload mist_screen tactical_spend
-            follow_through_blade - thick_smoke thrifty_mindset
-        """),
-        (3, 4, """
-            twin_fang - wind_cut blade_toss
-            - - credit_spike airborne_reload
-            shatter_shot - blade_barrage -
-        """),
-        (3, 4, """
-            - long_range_sight - -
-            - - gale_momentum focus_sight
-            veil_of_mist - piercing_round wind_echo
-        """),
-        (3, 4, """
-            executioners_edge - full_buy_blitz -
-            - knife_tempest zero_delay -
-            - - bounty_contract heavy_impact
-        """),
-        (2, 3, """
-            - - -
-            final_spark - operator_shot
-        """),
-        (2, 2, """
-            buy_eco_card buy_sheriff_card
-            buy_vandal_card buy_operator_card
-        """),
-        (3, 4, """
-            breach_strike stepping_up focused_aim high_ground_shot
-            smoke_feint entry_signal silent_glide ult_focus
-            vandal_burst tailwind_prep gale_push sharp_recovery
-        """),
-        (3, 4, """
-            spare_blade_stance gale_flurry cloud_cover deadly_precision
-            storm_dive perfect_angle drop_the_guard all_or_nothing
-            breach_tempo phantom_step storm_ascension gale_overdrive
-        """),
+        "jett_strike jett_defend tailwind cloudburst kunai blade_storm updraft drift ult_orb_pickup",
+        "buy_eco_card buy_sheriff_card buy_vandal_card buy_operator_card operator_shot eco_hunter thrifty_mindset buy_for_team full_buy_blitz",
+        "- jump_peek dash_in curve_smoke flick_shot aerial_slash knife_pouch jiggle_peek burst_tap",
+        "suppressing_shot breach_strike delayed_kunai - crossfire_sweep quick_reload mist_screen tactical_spend fan_the_blades",
+        "honed_blades wind_riding headshot_angle - reposition gale_force slipstream break_the_line marshal_quickscope",
+        "second_wind kunai_rain follow_through_blade focused_aim thick_smoke twin_fang high_ground_shot wind_cut blade_toss",
+        "smoke_feint entry_signal credit_spike airborne_reload shatter_shot silent_glide blade_barrage ult_focus vandal_burst",
+        "long_range_sight - gale_push sharp_recovery spare_blade_stance gale_momentum focus_sight veil_of_mist ace_clutch",
+        "eye_of_the_storm - unlimited_blades jett_diff sky_high gale_flurry piercing_round wind_echo executioners_edge",
+        "cloud_cover deadly_precision - knife_tempest zero_delay perfect_angle drop_the_guard all_or_nothing bounty_contract",
+        "heavy_impact breach_tempo phantom_step storm_ascension final_spark gale_overdrive celestial_blade_dance smoke_and_dash quick_kunai",
+        "storm_dive radiant_reflex stepping_up tailwind_prep",
     ]
-    for number, (rows, cols, names) in enumerate(sheets, start=1):
-        cells = slice_card_sheet(RAW_DIR / f"expansion_{number}.png", rows, cols, threshold=24)
-        for slug, cell in zip(names.split(), cells.values(), strict=True):
-            if slug == "-":
-                continue
-            # Most faces on the square character sheets are near the top edge.
-            if number in (7, 8) and slug not in {
-                "focused_aim", "gale_flurry", "storm_dive", "perfect_angle", "gale_overdrive"
-            }:
-                cell = cell.crop((0, 0, cell.width, round(cell.width * 380 / 500)))
-            save_card(slug, cell)
+    names = [slug for sheet in sheets for slug in sheet.split() if slug != "-"] + ["skyveil"]
+    if len(names) != len(set(names)) or set(names) != expected:
+        raise ValueError(f"Duplicate or missing card portraits: {expected ^ set(names)}")
 
+    folder = RAW_DIR / "folio"
+    for number, sheet in enumerate(sheets, 1):
+        slugs = sheet.split()
+        size = math.isqrt(len(slugs))
+        if size * size != len(slugs):
+            raise ValueError(f"Invalid grid for sheet {number}")
+        with Image.open(folder / f"{number}.png") as image:
+            if image.size != (1448, 1086):
+                raise ValueError(f"Unexpected dimensions for sheet {number}: {image.size}")
+            # Measured seams vary by up to four pixels from an exact grid.
+            w, h = image.width / size, image.height / size
+            margin = 6
+            for index, slug in enumerate(slugs):
+                if slug == "-":
+                    continue
+                row, col = divmod(index, size)
+                box = (
+                    round(col * w) + margin, round(row * h) + margin,
+                    round((col + 1) * w) - margin, round((row + 1) * h) - margin,
+                )
+                save_card(slug, image.crop(box))
+
+    with Image.open(folder / "skyveil.png") as art:
+        save_card("skyveil", art)
+
+
+def slice_expansion_icons() -> None:
     icons = Image.open(RAW_DIR / "expansion_icons.png")
     if icons.size != (1448, 1086) or icons.mode != "RGBA":
         raise ValueError("Expected a 1448x1086 RGBA expansion icon sheet")
@@ -456,69 +378,16 @@ def main() -> None:
     mod_img.alpha_composite(mod_fg)
     mod_img.convert("RGB").save(MOD_DIR / "mod_image.png", "PNG")
 
-    # 2. Slice card & icon sheets
-    s1 = slice_card_sheet(RAW_DIR / "cards_sheet_1.png")
-    s2 = slice_card_sheet(RAW_DIR / "cards_sheet_2.png")
-    s3 = slice_card_sheet(RAW_DIR / "cards_sheet_3.png")
+    def loc_slugs(kind: str) -> set[str]:
+        data = json.loads((MOD_DIR / "localization" / "eng" / f"{kind}.json").read_text(encoding="utf-8"))
+        return {k.split(".")[0].replace("STSVALOMOD-", "").lower() for k in data}
+
+    expected_cards = loc_slugs("cards") - {"buy_menu"}
+    slice_card_portraits(expected_cards)
+    # The generic placeholder is still the central tile of the original sheet.
+    with Image.open(RAW_DIR / "cards_sheet_1.png") as original:
+        save_card("card", original.crop((368, 366, 719, 718)))
     icons = slice_icons_sheet(RAW_DIR / "icons_sheet.png")
-
-    # Composite smoke_and_dash = Cloudburst smoke blended with Tailwind dash
-    smoke_dash = Image.blend(
-        center_crop_ratio(s1[(0, 1)], 500, 380),
-        center_crop_ratio(s1[(0, 0)], 500, 380),
-        0.52,
-    )
-
-    card_art: dict[str, Image.Image] = {
-        # Basic (4)
-        "jett_strike": s2[(2, 2)],
-        "jett_defend": s2[(2, 3)],
-        "tailwind": s1[(0, 0)],
-        "cloudburst": s1[(0, 1)],
-        # Tokens (Operator Shot is on the expansion sheet)
-        "kunai": s2[(0, 0)],
-        "blade_storm": s2[(0, 1)],
-        # Common (12)
-        "updraft": s1[(0, 2)],
-        "quick_kunai": s2[(0, 2)],
-        "jump_peek": s3[(0, 0)],
-        "dash_in": s3[(0, 1)],
-        "curve_smoke": tint_image(ImageOps.mirror(s1[(0, 1)]), (56, 189, 248), 0.18),
-        "flick_shot": s3[(0, 2)],
-        "aerial_slash": s2[(2, 0)],
-        "knife_pouch": s2[(0, 3)],
-        "drift": s1[(0, 3)],
-        "jiggle_peek": s1[(1, 3)],
-        "burst_tap": s3[(0, 3)],
-        "ult_orb_pickup": s3[(2, 2)],
-        # Uncommon (13)
-        "fan_the_blades": s2[(1, 0)],
-        "honed_blades": s2[(1, 1)],
-        "wind_riding": s1[(1, 0)],
-        "headshot_angle": s3[(1, 0)],
-        "smoke_and_dash": smoke_dash,
-        "reposition": s1[(1, 2)],
-        "eco_hunter": s3[(1, 3)],
-        "gale_force": s2[(2, 1)],
-        "slipstream": s1[(2, 1)],
-        "break_the_line": s3[(1, 2)],
-        "marshal_quickscope": s3[(1, 1)],
-        "second_wind": s1[(2, 0)],
-        "kunai_rain": s2[(1, 2)],
-        # Rare (7)
-        "ace_clutch": s3[(2, 0)],
-        "eye_of_the_storm": s1[(1, 1)],
-        "radiant_reflex": s1[(2, 2)],
-        "unlimited_blades": s2[(1, 3)],
-        "jett_diff": s3[(2, 1)],
-        "sky_high": s1[(2, 3)],
-        "buy_for_team": s3[(2, 3)],
-        # Fallback
-        "card": s1[(1, 1)],
-    }
-
-    for slug, img in card_art.items():
-        save_card(slug, img)
 
     # 3. Relics (5)
     relic_art: dict[str, Image.Image] = {
@@ -564,17 +433,9 @@ def main() -> None:
     save_power("power", icons[(1, 1)])
     save_relic("relic", icons[(0, 0)])
 
-    slice_expansion()
-    for slug in ("skyveil", "celestial_blade_dance"):
-        with Image.open(RAW_DIR / f"{slug}.png") as art:
-            save_card(slug, art)
+    slice_expansion_icons()
 
     # 5. Completeness assertions against localization keys
-    def loc_slugs(kind: str) -> set[str]:
-        data = json.loads((MOD_DIR / "localization" / "eng" / f"{kind}.json").read_text(encoding="utf-8"))
-        return {k.split(".")[0].replace("STSVALOMOD-", "").lower() for k in data}
-
-    expected_cards = loc_slugs("cards") - {"buy_menu"}
     expected_relics = loc_slugs("relics")
     expected_powers = loc_slugs("powers")
 

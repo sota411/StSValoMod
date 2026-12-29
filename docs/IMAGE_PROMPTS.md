@@ -2,13 +2,28 @@
 
 本書では、`StSValoMod` の Jett 向けアート素材（`raw_assets/` 配下、Git 管理外）を生成した際に用いたプロンプトと、`scripts/slice_assets.py` によるゲーム組み込み形式への変換手順を記録する。
 
-## 生成環境
+## 現行のカードイラスト
+
+カード98枚の原画は `raw_assets/folio/` に置く。VALORANTのエージェントアートを参考に、光と影の境界を明確にし、カードの効果に合わせて視点と主役を変えた。例えば「ジャンプピーク」は箱越しの目線、「ジグルピーク」は壁際の残像、「オフアングル」は頭上からのぞく顔で区別できる。
+
+| ファイル | 内容 |
+| --- | --- |
+| `1.png` 〜 `11.png` | 3列×3行の原画。後のシートで描き直した6枠を除く93枚を使う |
+| `12.png` | 2列×2行で、嵐の急降下、ラディアント・リフレックス、踏み込み、追い風の構えを収録 |
+| `skyveil.png` | 「天穹の帳」の単独原画。提供された録画の2.13秒と2.72秒を参考に、ブリーズのミッドで左から届いた煙幕が右の石壁の角に開く瞬間をLaz視点で描いた |
+| `prompts.txt` | 原画ごとの生成指示と参照画像名 |
+
+各枠の割り当ては `scripts/slice_assets.py` の `slice_card_portraits()` で管理する。`-` は採用しなかった案を示す。ゲームに組み込む通常版と拡大版のPNGはGitに含まれる。
+
+## 初版の生成環境
 
 - ツール: Codex CLI 内蔵画像生成ツール（`image_gen`、API キー課金は不使用）
 - 実行方針: 週間利用量節約のため `--disable multi_agent -c model_reasoning_effort="low"` を指定し、2 セッションで計 5 枚の原画シートを生成した。
 - 共通画風: ダークファンタジー調タクティカルペインティング（VALORANT のシャープな面構成・シアン系の風表現と Slay the Spire の高コントラストな視認性を両立、文字・UI・透かしなし）。
 
-## 原画 5 枚と使用プロンプト要約
+## 初版の原画と使用プロンプト要約
+
+初版のカードシートのうち、現在も切り出しに必要なのは汎用画像用の `cards_sheet_1.png` だけである。
 
 | 原画ファイル | 解像度 | 構成 | 用途 |
 | --- | --- | --- | --- |
@@ -51,13 +66,9 @@
 > Row 3: (1) two crossed silver kunai inside a glowing cyan ring, (2) close-up gleaming kunai blade tip with bright star glint, (3) sleek silver shield wrapped in cyan wind ribbons, (4) curving cyan wind slash with tiny amber sparks.
 > Row 4: (1) swirling bright cyan cyclone vortex icon, (2) small gold crown hovering above a cyan lightning-wind emblem with silver wings, (3) sleek dark-and-gold futuristic tactical rifle silhouette wrapped in faint cyan streaks, (4) curved glowing cyan upward drift arrow.
 
-## 拡張カードと強化レリックの原画
+## 強化レリックとパワーの原画
 
-内蔵の画像生成ツールで作成したシートを `raw_assets/` に置く。追加カード53枚、オペレーター射撃、購入用カード4枚には `expansion_1.png` から `expansion_8.png` を使う。人物を描いた24枚には既存のジェットの立ち絵とカードを参照した7・8番のシートを使い、1〜5番のシートで対応する旧案は読み飛ばす。
-
-`expansion_icons.png` は透過PNGで、左上が『蒼風の羽根刃』、残りの11枠がパワーアイコン。各セルとファイル名の対応は `scripts/slice_assets.py` の `slice_expansion()` に記載している。
-
-エンシェントカードには、個別に生成した横長の原画を使う。「天穹の帳」は `raw_assets/skyveil.png`、「天刃輪舞」は `raw_assets/celestial_blade_dance.png` に置く。
+`raw_assets/expansion_icons.png` は透過PNGで、左上が「蒼風の羽根刃」、残りの11枠がパワーアイコン。各枠とファイル名の対応は `scripts/slice_assets.py` の `slice_expansion_icons()` に記載している。
 
 ## 切り出し・加工手順
 
@@ -70,7 +81,7 @@ python3 tests/check_assets.py
 
 ### 主な処理内容
 
-- **罫線自動検出**: 各カードシートの暗輝度バンド（特に `cards_sheet_3.png` の下段境界は y=690..694 付近）を実測検出し、罫線を数 px 内側から除去したうえで `500:380` 比率で中央クロップする。
+- **カードの切り出し**　1448×1086のシートを等分し、境界のずれを避けるために各辺の内側6ピクセルを除く。中央から500×380の比率で切り出し、拡大版と250×190の通常版を保存する。
 - **背景透過（外周フラッドフィル）**: 立ち絵とアイコンはセル外周ピクセルのみから Euclidean RGB 距離で背景を透過し、エッジに 1px 相当のソフトアルファを掛ける。キャラクター内部の暗色（髪飾り・衣服の影）は保持する。
 - **派生画像**　武器パワーのアイコンは元のライフルの色を変えて生成する。購入時のカードとオペレーター射撃には、それぞれ専用の絵を使う。
 - **欠損検査**　通常版と拡大版に加え、レリックの輪郭画像も検査する。原画がない環境でも `python3 tests/check_assets.py` は単独で実行できる。
