@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.Entities.Characters;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Nodes.Combat;
 using StSValoMod.StSValoModCode.Characters.Jett.Cards;
 using StSValoMod.StSValoModCode.Characters.Jett.Relics;
 using StSValoMod.StSValoModCode.Core;
@@ -66,9 +67,13 @@ public sealed class JettCharacter : PlaceholderCharacterModel, IValoAgentCharact
     public override string CustomCharacterSelectIconPath => "char_select_jett.png".CharacterUiPath();
     public override string CustomCharacterSelectLockedIconPath => "char_select_jett_locked.png".CharacterUiPath();
     public override string CustomMapMarkerPath => "map_marker_jett.png".CharacterUiPath();
+    public override string CustomCharacterSelectBg => "jett_select.tscn".CharacterUiPath();
     public override string CustomVisualPath => "jett_combat.png".CharacterUiPath();
     public override string CustomRestSiteAnimPath => "jett_rest_site.png".CharacterUiPath();
     public override string CustomMerchantAnimPath => "jett_merchant.png".CharacterUiPath();
+
+    public override NCreatureVisuals CreateCustomVisuals() =>
+        NodeFactory<NCreatureVisuals>.CreateFromResource(CustomVisualPath);
 
     public async Task<bool> TryCreateUltCardInHandAsync(Player player, PlayerChoiceContext choiceContext)
     {
