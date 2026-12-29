@@ -15,6 +15,7 @@ internal sealed class JettMotion
     private readonly Node2D _rig;
     private readonly ShaderMaterial[] _parts;
     private readonly Dictionary<string, Tween> _tracks = [];
+    private Action? _restorePose;
 
     private JettMotion(Node2D rig)
     {
@@ -37,11 +38,15 @@ internal sealed class JettMotion
         creature.PowerApplied += motion.OnApplied;
         creature.PowerRemoved += motion.OnRemoved;
         creature.Died += motion.OnDied;
+        creature.CurrentHpChanged += motion.OnHpChanged;
+        if (creature.IsDead && creature.Player.RunState.Players.Count > 1)
+            motion._restorePose = JettFall.Play(motion._rig, immediate: true);
         __instance.TreeExiting += () =>
         {
             creature.PowerApplied -= motion.OnApplied;
             creature.PowerRemoved -= motion.OnRemoved;
             creature.Died -= motion.OnDied;
+            creature.CurrentHpChanged -= motion.OnHpChanged;
             if (Active.TryGetValue(creature, out var current) && current == motion)
                 Active.Remove(creature);
         };
@@ -49,8 +54,16 @@ internal sealed class JettMotion
 
     private void OnDied(Creature creature)
     {
-        if (creature.Player?.RunState.CurrentRoom?.IsVictoryRoom == true)
-            JettFall.Play(_rig);
+        if (creature.Player?.RunState is { Players.Count: > 1 } or { CurrentRoom.IsVictoryRoom: true })
+            _restorePose ??= JettFall.Play(_rig);
+    }
+
+    private void OnHpChanged(int previous, int current)
+    {
+        // Direct HP changes can revive a player without raising Creature.Revived.
+        if (previous > 0 || current <= 0) return;
+        _restorePose?.Invoke();
+        _restorePose = null;
     }
 
     internal static void Attack(Creature creature)
