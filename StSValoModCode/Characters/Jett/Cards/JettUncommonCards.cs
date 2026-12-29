@@ -1,3 +1,5 @@
+using StSValoMod.StSValoModCode.Core.Economy;
+using StSValoMod.StSValoModCode.Core.Roles;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -23,7 +25,11 @@ public sealed class FanTheBlades() : JettCardBase(1, CardType.Attack, CardRarity
         new IntVar("PerKunai", 10m)
     ];
 
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromCard<Kunai>()];
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    [
+        HoverTipFactory.FromCard<Kunai>(),
+        HoverTipFactory.FromPower<DuelistEntryPower>()
+    ];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -118,7 +124,11 @@ public sealed class SmokeAndDash() : JettCardBase(1, CardType.Skill, CardRarity.
         new PowerVar<WeakPower>(1m)
     ];
 
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<WeakPower>()];
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    [
+        HoverTipFactory.FromPower<WeakPower>(),
+        HoverTipFactory.FromPower<DuelistEntryPower>()
+    ];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -149,6 +159,11 @@ public sealed class SmokeAndDash() : JettCardBase(1, CardType.Skill, CardRarity.
 
 public sealed class Reposition() : JettCardBase(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    [
+        HoverTipFactory.FromPower<AirbornePower>()
+    ];
+
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
@@ -187,6 +202,11 @@ public sealed class Reposition() : JettCardBase(0, CardType.Skill, CardRarity.Un
 
 public sealed class EcoHunter() : JettCardBase(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    [
+        HoverTipFactory.FromPower<ValoEconomyPower>()
+    ];
+
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(12m, ValueProp.Move),
@@ -222,6 +242,11 @@ public sealed class EcoHunter() : JettCardBase(1, CardType.Attack, CardRarity.Un
 
 public sealed class GaleForce() : JettCardBase(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    [
+        HoverTipFactory.FromPower<AirbornePower>()
+    ];
+
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(9m, ValueProp.Move),
@@ -299,6 +324,12 @@ public sealed class BreakTheLine() : JettCardBase(1, CardType.Attack, CardRarity
 
 public sealed class MarshalQuickscope() : JettCardBase(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    [
+        HoverTipFactory.FromPower<AirbornePower>(),
+        HoverTipFactory.FromCard<Tailwind>()
+    ];
+
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(13m, ValueProp.Move)];
 
     public override bool TryModifyEnergyCostInCombat(MegaCrit.Sts2.Core.Models.CardModel card, decimal originalCost, out decimal modifiedCost)
@@ -326,6 +357,12 @@ public sealed class MarshalQuickscope() : JettCardBase(1, CardType.Attack, CardR
 
 public sealed class SecondWind() : JettCardBase(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    [
+        HoverTipFactory.FromCard<Tailwind>(),
+        HoverTipFactory.FromPower<DuelistEntryPower>()
+    ];
+
     public override IEnumerable<CardKeyword> CanonicalKeywords => IsUpgraded ? [] : [CardKeyword.Exhaust];
     protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(10m, ValueProp.Move)];
 

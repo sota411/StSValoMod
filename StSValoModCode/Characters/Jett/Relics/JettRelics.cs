@@ -1,3 +1,6 @@
+using StSValoMod.StSValoModCode.Core.Ultimate;
+using MegaCrit.Sts2.Core.HoverTips;
+using StSValoMod.StSValoModCode.Characters.Jett.Cards;
 using BaseLib.Abstracts;
 using BaseLib.Extensions;
 using BaseLib.Utils;
@@ -23,6 +26,11 @@ public abstract class JettRelicBase : CustomRelicModel
 
 public sealed class WindwalkersCrest : JettRelicBase
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    [
+        HoverTipFactory.FromPower<AirbornePower>()
+    ];
+
     public override RelicRarity Rarity => RelicRarity.Starter;
 
     public override async Task BeforeCombatStart()
@@ -35,6 +43,8 @@ public sealed class WindwalkersCrest : JettRelicBase
 
 public sealed class SpareKunaiHolster : JettRelicBase
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromCard<Kunai>(upgrade: true)];
+
     public override RelicRarity Rarity => RelicRarity.Common;
 
     public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
@@ -47,6 +57,11 @@ public sealed class SpareKunaiHolster : JettRelicBase
 
 public sealed class UpdraftBoots : JettRelicBase
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    [
+        HoverTipFactory.FromPower<AirbornePower>()
+    ];
+
     public override RelicRarity Rarity => RelicRarity.Uncommon;
 
     public override async Task BeforeSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
@@ -62,6 +77,11 @@ public sealed class UpdraftBoots : JettRelicBase
 
 public sealed class RadiantGunBuddy : JettRelicBase
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    [
+        HoverTipFactory.FromPower<UltChargePower>()
+    ];
+
     public override RelicRarity Rarity => RelicRarity.Rare;
 }
 

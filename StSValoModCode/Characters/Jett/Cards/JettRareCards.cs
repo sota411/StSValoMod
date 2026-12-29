@@ -1,3 +1,4 @@
+using StSValoMod.StSValoModCode.Core.Roles;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -97,6 +98,12 @@ public sealed class UnlimitedBlades() : JettCardBase(1, CardType.Skill, CardRari
 
 public sealed class JettDiff() : JettCardBase(1, CardType.Power, CardRarity.Rare, TargetType.Self)
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    [
+        HoverTipFactory.FromPower<DuelistEntryPower>(),
+        HoverTipFactory.FromCard<Tailwind>()
+    ];
+
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         await PowerCmd.Apply<JettDiffPower>(choiceContext, Owner.Creature, 1m, Owner.Creature, this);
@@ -156,6 +163,12 @@ public sealed class SkyHigh() : JettCardBase(3, CardType.Attack, CardRarity.Rare
 
 public sealed class BuyForTeam() : JettCardBase(0, CardType.Skill, CardRarity.Rare, TargetType.Self)
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    [
+        HoverTipFactory.FromPower<ValoEconomyPower>(),
+        HoverTipFactory.FromPower<PlatingPower>()
+    ];
+
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("Creds", 1500m)];
 

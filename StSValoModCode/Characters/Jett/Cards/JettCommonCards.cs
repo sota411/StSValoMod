@@ -122,6 +122,8 @@ public sealed class CurveSmoke() : JettCardBase(1, CardType.Skill, CardRarity.Co
 
 public sealed class FlickShot() : JettCardBase(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromCard<Tailwind>()];
+
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(11m, ValueProp.Move),
