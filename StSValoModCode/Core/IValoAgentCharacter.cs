@@ -19,3 +19,7 @@ public interface IValoAgentCharacter
     Task<bool> TryRechargeSignatureCardAsync(Player player, PlayerChoiceContext choiceContext);
     bool HasSignatureCardInHandOrPlay(Player player);
 }
+
+public interface IValoOperatorUnlockRelic
+{
+}

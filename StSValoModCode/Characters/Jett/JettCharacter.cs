@@ -28,7 +28,7 @@ public sealed class JettCharacter : PlaceholderCharacterModel, IValoAgentCharact
     public override int StartingGold => 99;
 
     public ValoAgentRole AgentRole => ValoAgentRole.Duelist;
-    public int UltThreshold => 6;
+    public int UltThreshold => 7;
 
     public override IEnumerable<CardModel> StartingDeck =>
     [

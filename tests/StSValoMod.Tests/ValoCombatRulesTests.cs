@@ -9,64 +9,65 @@ public class ValoCombatRulesTests
     public void Creds_InitialAndVictoryRewards_RespectCaps()
     {
         var state = new CredsState();
-        Assert.Equal(800, state.Creds);
+        Assert.Equal(1000, state.Creds);
 
-        // Kill cap: max +1000 per combat (+200 per non-minion kill)
-        int gained = 0;
-        for (int i = 0; i < 8; i++)
-        {
-            gained += state.AddKillReward(isEligibleEnemy: true);
-        }
-        Assert.Equal(1000, gained);
-        Assert.Equal(1800, state.Creds);
+        // Victory rewards: regular +1000, elite +2000, boss +3000
+        state.AddVictoryReward(VictoryType.Regular);
+        Assert.Equal(2000, state.Creds);
+        state.AddVictoryReward(VictoryType.Elite);
+        Assert.Equal(4000, state.Creds);
 
-        // Minions / non-eligible deaths give zero Creds
-        state.ResetCombatCounters();
-        Assert.Equal(0, state.AddKillReward(isEligibleEnemy: false));
-        Assert.Equal(1800, state.Creds);
-
-        // Eco bonus is +800; Boss victory +5000 + 800 = +5800 -> 7600
-        state.AddVictoryReward(VictoryType.Boss, ecoActive: true);
-        Assert.Equal(7600, state.Creds);
-
-        // Total Creds cap at 9000
-        state.AddVictoryReward(VictoryType.Elite, ecoActive: false);
-        Assert.Equal(9000, state.Creds);
+        // Total Creds cap at 5000
+        state.AddVictoryReward(VictoryType.Boss);
+        Assert.Equal(5000, state.Creds);
     }
 
     [Fact]
-    public void Creds_SpendAndKeepWeapon_RequiresAliveVictoryPaidWeaponAndLowHpLoss()
+    public void Creds_WeaponCostsAndSpending_RespectOperatorUnlockAndSingleCombat()
     {
-        var state = new CredsState(startingCreds: 2900);
-        Assert.True(state.TrySpend(WeaponTier.Vandal));
+        Assert.Equal(0, CredsState.GetWeaponCost(WeaponTier.Eco));
+        Assert.Equal(1000, CredsState.GetWeaponCost(WeaponTier.Sheriff));
+        Assert.Equal(2000, CredsState.GetWeaponCost(WeaponTier.Vandal));
+        Assert.Equal(3000, CredsState.GetWeaponCost(WeaponTier.Operator));
+
+        var state = new CredsState(startingCreds: 1000);
+        Assert.True(state.CanAfford(WeaponTier.Sheriff));
+        Assert.False(state.CanAfford(WeaponTier.Vandal));
+        Assert.False(state.CanAfford(WeaponTier.Operator));
+        Assert.False(state.TrySpend(WeaponTier.Vandal));
+        Assert.Equal(1000, state.Creds);
+
+        Assert.True(state.TrySpend(WeaponTier.Sheriff));
         Assert.Equal(0, state.Creds);
+        Assert.Equal(WeaponTier.Sheriff, state.EquippedWeapon);
+        Assert.True(state.IsPaidWeaponEquipped);
+
+        state.SetCredsForTest(3000);
+        // Operator requires BOTH 3000 Creds AND Orobas relic unlock
+        Assert.False(state.CanSelectWeapon(WeaponTier.Operator, hasOperatorUnlock: false));
+        Assert.True(state.CanSelectWeapon(WeaponTier.Operator, hasOperatorUnlock: true));
+
+        Assert.True(state.TrySpend(WeaponTier.Vandal));
+        Assert.Equal(1000, state.Creds);
         Assert.Equal(WeaponTier.Vandal, state.EquippedWeapon);
+        Assert.True(state.IsPaidWeaponEquipped);
 
-        // Kept when alive, victory, paid weapon, startHp - endHp <= 10
-        Assert.True(state.EvaluateKeepWeapon(combatWon: true, playerAlive: true, combatStartHp: 68, combatEndHp: 58));
-        Assert.Equal(WeaponTier.Vandal, state.CarriedWeapon);
+        // Weapons reset at the start of each combat.
+        state.ResetCombatCounters();
+        Assert.Equal(WeaponTier.Eco, state.EquippedWeapon);
+        Assert.False(state.IsPaidWeaponEquipped);
 
-        // Lost when HP lost > 10
-        state.Equip(WeaponTier.Phantom);
-        Assert.False(state.EvaluateKeepWeapon(combatWon: true, playerAlive: true, combatStartHp: 68, combatEndHp: 57));
-        Assert.Equal(WeaponTier.Eco, state.CarriedWeapon);
+        state.SetCredsForTest(3000);
+        Assert.True(state.TrySpend(WeaponTier.Operator));
+        Assert.Equal(WeaponTier.Operator, state.EquippedWeapon);
+        Assert.Equal(0, state.Creds);
 
-        // Lost when player died or combat not won
-        state.Equip(WeaponTier.Operator);
-        Assert.False(state.EvaluateKeepWeapon(combatWon: true, playerAlive: false, combatStartHp: 68, combatEndHp: 68));
-        Assert.False(state.EvaluateKeepWeapon(combatWon: false, playerAlive: true, combatStartHp: 68, combatEndHp: 68));
-
-        // Eco is never carried as a paid weapon
-        state.Equip(WeaponTier.Eco);
-        Assert.False(state.EvaluateKeepWeapon(combatWon: true, playerAlive: true, combatStartHp: 68, combatEndHp: 68));
-
-        // Keep-with-repair costs 400 Creds
-        state.SetCredsForTest(500);
-        state.Equip(WeaponTier.Vandal);
-        Assert.True(state.EvaluateKeepWeapon(combatWon: true, playerAlive: true, combatStartHp: 68, combatEndHp: 65));
-        Assert.True(state.TrySpendKeepRepair());
-        Assert.Equal(100, state.Creds);
-        Assert.Equal(WeaponTier.Vandal, state.EquippedWeapon);
+        // Save round-trip preserves Creds only.
+        state.SetCredsForTest(4500);
+        var loaded = new CredsState();
+        loaded.LoadFromSave(4500);
+        Assert.Equal(4500, loaded.Creds);
+        Assert.Equal(WeaponTier.Eco, loaded.EquippedWeapon);
     }
 
     [Fact]
@@ -166,18 +167,47 @@ public class ValoCombatRulesTests
     }
 
     [Fact]
-    public void Airborne_AllAttackBonus_Mitigation_AndDecay()
+    public void Airborne_AllAttackBonus_AndDecay()
     {
         Assert.Equal(3, AirborneRules.AttackBonus(stacks: 1, hasUpdraftBoots: false));
         Assert.Equal(5, AirborneRules.AttackBonus(stacks: 1, hasUpdraftBoots: true));
         Assert.Equal(0, AirborneRules.AttackBonus(stacks: 0, hasUpdraftBoots: true));
 
-        var (reduced, remaining) = AirborneRules.MitigateIncomingAttack(rawDamage: 17, stacks: 2);
-        Assert.Equal(11, reduced); // floor(17 * 0.7) = 11
-        Assert.Equal(1, remaining);
-
         Assert.Equal(1, AirborneRules.DecayAtTurnEnd(stacks: 2, driftActive: false, permanent: false));
         Assert.Equal(2, AirborneRules.DecayAtTurnEnd(stacks: 2, driftActive: true, permanent: false));
         Assert.Equal(2, AirborneRules.DecayAtTurnEnd(stacks: 2, driftActive: false, permanent: true));
+    }
+
+    [Fact]
+    public void KunaiReload_IncludesKillingKunai_AndNeverGoesNegative()
+    {
+        Assert.Equal(1, KunaiReloadRules.ComputeReloadCount(kunaiPlayedThisTurn: 0, kunaiReloadedThisTurn: 0));
+        Assert.Equal(1, KunaiReloadRules.ComputeReloadCount(kunaiPlayedThisTurn: 1, kunaiReloadedThisTurn: 1));
+        Assert.Equal(2, KunaiReloadRules.ComputeReloadCount(kunaiPlayedThisTurn: 1, kunaiReloadedThisTurn: 0));
+        Assert.Equal(1, KunaiReloadRules.ComputeReloadCount(kunaiPlayedThisTurn: 2, kunaiReloadedThisTurn: 2));
+        Assert.Equal(0, KunaiReloadRules.ComputeReloadCount(kunaiPlayedThisTurn: 0, kunaiReloadedThisTurn: 1));
+    }
+
+    [Fact]
+    public void Creds_TrySpendAmount_ValidatesBalanceAndClamps()
+    {
+        var state = new CredsState(startingCreds: 1000);
+        Assert.False(state.TrySpendAmount(1500));
+        Assert.Equal(1000, state.Creds);
+
+        Assert.True(state.TrySpendAmount(1000));
+        Assert.Equal(0, state.Creds);
+        Assert.False(state.TrySpendAmount(1000));
+    }
+
+    [Fact]
+    public void Airborne_ConsumeAndDoubleOrInit_HandleZeroAndPositiveStacks()
+    {
+        Assert.Equal((0, 0), AirborneRules.Consume(currentStacks: 0, requested: 1));
+        Assert.Equal((2, 1), AirborneRules.Consume(currentStacks: 3, requested: 1));
+        Assert.Equal((0, 3), AirborneRules.Consume(currentStacks: 3, requested: 5));
+
+        Assert.Equal(1, AirborneRules.DoubleOrInit(currentStacks: 0));
+        Assert.Equal(6, AirborneRules.DoubleOrInit(currentStacks: 3));
     }
 }

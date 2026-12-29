@@ -45,7 +45,6 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
             if (player.Character is not IValoAgentCharacter) continue;
             var creds = ValoPlayerData.GetCreds(player);
             creds.ResetCombatCounters();
-            creds.CombatStartHp = player.Creature.CurrentHp;
             ValoPlayerData.GetEntry(player).ResetCombat();
             ValoPlayerData.GetUlt(player).ResetCombat();
             ValoPlayerData.GetPending(player).ResetCombat();
@@ -55,25 +54,31 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         return Task.CompletedTask;
     }
 
+    public override Task AfterPlayerTurnStartEarly(PlayerChoiceContext choiceContext, Player player)
+    {
+        if (player.Character is not IValoAgentCharacter) return Task.CompletedTask;
+
+        ValoPlayerData.GetTurnFlags(player).ResetTurn();
+        ValoPlayerData.GetEntry(player).ResetTurn();
+        ValoPlayerData.GetUlt(player).ResetTurn();
+        return Task.CompletedTask;
+    }
+
     public override async Task AfterPlayerTurnStartLate(PlayerChoiceContext choiceContext, Player player)
     {
         if (player.Character is not IValoAgentCharacter) return;
 
         var creds = ValoPlayerData.GetCreds(player);
-        var flags = ValoPlayerData.GetTurnFlags(player);
-        flags.ResetTurn();
-        ValoPlayerData.GetEntry(player).ResetTurn();
-        ValoPlayerData.GetUlt(player).ResetTurn();
 
         // Single owner for initial Buy Menu on turn 1
         if (!creds.InitialBuyCompletedThisCombat)
         {
             creds.InitialBuyCompletedThisCombat = true;
-            await BuyMenuHelper.OpenBuyMenuAsync(player, choiceContext, isInitialCombatBuy: true);
+            await BuyMenuHelper.OpenBuyMenuAsync(player, choiceContext);
         }
         else if (player.Creature.HasPower<OperatorWeaponPower>())
         {
-            await AddOrQueueOperatorShotAsync(player, choiceContext);
+            await AddOrQueueOperatorShotAsync(player, purchase: false);
         }
 
         await FlushPendingReturnsAsync(player, choiceContext);
@@ -96,10 +101,14 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
             await ProcessHitTriggerAsync(player, brokeBlock, hpLost, isMine, choiceContext);
         }
 
-        // Blade Storm Stance refill on block break
-        if (isMine && brokeBlock && player.Creature.HasPower<BladeStormStancePower>())
+        // Blade Storm Stance refill & Breach Tempo on block break
+        if (isMine && brokeBlock)
         {
-            await TryTriggerBladeStormRefillAsync(player);
+            if (player.Creature.HasPower<BladeStormStancePower>())
+            {
+                await TryTriggerBladeStormRefillAsync(player);
+            }
+            await TryTriggerBreachTempoAsync(player, choiceContext);
         }
     }
 
@@ -121,10 +130,22 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
                                 (source == null && ActiveDirectDamageDealers.TryGetValue(creature, out var directDealer) && directDealer == player);
             if (!creditPlayer) continue;
 
-            var creds = ValoPlayerData.GetCreds(player);
-            if (creds.AddKillReward(isEligibleEnemy: true) > 0)
+            var flags = ValoPlayerData.GetTurnFlags(player);
+            if (source is Kunai)
             {
-                ValoPlayerData.PersistCreds(player);
+                int reloadCount = KunaiReloadRules.ComputeReloadCount(flags.KunaiPlayedThisTurn, flags.KunaiReloadedThisTurn);
+                if (reloadCount > 0)
+                {
+                    flags.KunaiReloadedThisTurn += reloadCount;
+                    await AddKunaiToHandAsync(player, reloadCount);
+                }
+
+                var honed = player.Creature.GetPower<HonedBladesPower>();
+                if (honed != null && flags.HonedBladesTriggersThisTurn < honed.Amount)
+                {
+                    flags.HonedBladesTriggersThisTurn++;
+                    await PlayerCmd.GainEnergy(1m, player);
+                }
             }
 
             if (agent.AgentRole == ValoAgentRole.Duelist)
@@ -149,7 +170,15 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
                 await TryTriggerBladeStormRefillAsync(player);
             }
 
-            await TryTriggerStarterRelicAsync(player, choiceContext);
+            var bounty = player.Creature.GetPower<BountyContractPower>();
+            if (bounty != null && bounty.Amount > 0)
+            {
+                if (ValoPlayerData.GetCreds(player).AddCreds(bounty.Amount) > 0)
+                {
+                    ValoPlayerData.PersistCreds(player);
+                }
+            }
+
             await SyncHudPowersAsync(player, choiceContext);
         }
     }
@@ -176,6 +205,14 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         if (player == null || player.Character is not IValoAgentCharacter) return;
 
         var flags = ValoPlayerData.GetTurnFlags(player);
+        if (cardPlay.Card is not ValoBuyOptionCard)
+        {
+            flags.CardsPlayedThisTurn++;
+        }
+        if (cardPlay.Card is Kunai)
+        {
+            flags.KunaiPlayedThisTurn++;
+        }
         if (cardPlay.Card.Type == CardType.Skill)
         {
             flags.PlayedSkillThisTurn = true;
@@ -210,7 +247,16 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         var player = card.Owner;
         if (player == null || player.Character is not IValoAgentCharacter) return;
 
-        ValoPlayerData.GetTurnFlags(player).DiscardedThisTurn = true;
+        var flags = ValoPlayerData.GetTurnFlags(player);
+        flags.DiscardedThisTurn = true;
+
+        var phantomStep = player.Creature.GetPower<PhantomStepPower>();
+        if (phantomStep != null && phantomStep.Amount > 0 && !flags.PhantomStepUsedThisTurn)
+        {
+            flags.PhantomStepUsedThisTurn = true;
+            await CreatureCmd.GainBlock(player.Creature, phantomStep.Amount, ValueProp.Unpowered, null, fast: true);
+        }
+
         await TriggerSlipstreamAsync(player, choiceContext);
         await FlushPendingReturnsAsync(player, choiceContext);
     }
@@ -240,13 +286,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         {
             if (player.Character is not IValoAgentCharacter) continue;
             var creds = ValoPlayerData.GetCreds(player);
-            bool ecoActive = player.Creature.HasPower<EcoWeaponPower>();
-            creds.AddVictoryReward(victoryType, ecoActive);
-            creds.EvaluateKeepWeapon(
-                combatWon: true,
-                playerAlive: player.Creature.IsAlive,
-                combatStartHp: creds.CombatStartHp,
-                combatEndHp: player.Creature.CurrentHp);
+            creds.AddVictoryReward(victoryType);
             ValoPlayerData.PersistCreds(player);
         }
         return Task.CompletedTask;
@@ -289,11 +329,6 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
             await QueueOrCreateUltAsync(player, agent, choiceContext);
         }
 
-        if (hpLost >= EntryFlaggerState.SingleHitHpThreshold)
-        {
-            await TryTriggerStarterRelicAsync(player, choiceContext);
-        }
-
         await SyncHudPowersAsync(player, choiceContext);
     }
 
@@ -322,6 +357,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         {
             await TryTriggerBladeStormRefillAsync(player);
         }
+        await TryTriggerBreachTempoAsync(player, choiceContext);
 
         await SyncHudPowersAsync(player, choiceContext);
     }
@@ -367,7 +403,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         await agent.TryRechargeSignatureCardAsync(player, choiceContext);
     }
 
-    public static async Task AddOrQueueOperatorShotAsync(Player player, PlayerChoiceContext choiceContext)
+    public static async Task AddOrQueueOperatorShotAsync(Player player, bool purchase)
     {
         var combatState = player.Creature.CombatState;
         var pcs = player.PlayerCombatState;
@@ -379,22 +415,22 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
             return;
         }
 
-        if (pcs.Hand.Cards.Count >= HandSpaceRules.MaxHandSize)
-        {
-            ValoPlayerData.GetPending(player).Operator = true;
+        var existing = pcs.DiscardPile.Cards.FirstOrDefault(c => c is OperatorShot);
+        if (purchase)
+            existing ??= pcs.DrawPile.Cards.FirstOrDefault(c => c is OperatorShot);
+        else if (existing == null || !player.Creature.HasPower<OperatorWeaponPower>())
             return;
-        }
 
-        var existing = pcs.DiscardPile.Cards.FirstOrDefault(c => c is OperatorShot)
-                       ?? pcs.DrawPile.Cards.FirstOrDefault(c => c is OperatorShot);
-        if (existing != null)
+        bool full = pcs.Hand.Cards.Count >= HandSpaceRules.MaxHandSize;
+        ValoPlayerData.GetPending(player).Operator = full;
+        if (existing == null)
         {
-            await CardPileCmd.Add(existing, PileType.Hand);
+            var shot = combatState.CreateCard<OperatorShot>(player);
+            await CardPileCmd.AddGeneratedCardToCombat(shot, full ? PileType.Discard : PileType.Hand, player);
         }
-        else
+        else if (!full || existing.Pile != pcs.DiscardPile)
         {
-            var card = combatState.CreateCard<OperatorShot>(player);
-            await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, player);
+            await CardPileCmd.Add(existing, full ? PileType.Discard : PileType.Hand);
         }
     }
 
@@ -425,7 +461,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
                     }
                     break;
                 case PendingReturnKind.Operator:
-                    await AddOrQueueOperatorShotAsync(player, choiceContext);
+                    await AddOrQueueOperatorShotAsync(player, purchase: false);
                     break;
                 case PendingReturnKind.Tailwind:
                     await agent.TryRechargeSignatureCardAsync(player, choiceContext);
@@ -459,26 +495,23 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         await AddKunaiToHandAsync(player, 1);
     }
 
-    private static async Task TryTriggerStarterRelicAsync(Player player, PlayerChoiceContext choiceContext)
+    private static async Task TryTriggerBreachTempoAsync(Player player, PlayerChoiceContext choiceContext)
     {
+        var power = player.Creature.GetPower<BreachTempoPower>();
+        if (power == null || power.Amount <= 0) return;
         var flags = ValoPlayerData.GetTurnFlags(player);
-        if (flags.StarterRelicTriggeredThisCombat) return;
-        var relic = player.Relics.OfType<WindwalkersCrest>().FirstOrDefault();
-        if (relic == null) return;
-        flags.StarterRelicTriggeredThisCombat = true;
-        relic.Flash();
+        if (flags.BreachTempoTriggersThisTurn >= power.Amount) return;
+        flags.BreachTempoTriggersThisTurn++;
         await PlayerCmd.GainEnergy(1m, player);
         await CardPileCmd.Draw(choiceContext, 1m, player);
     }
 
-    private static async Task TriggerSlipstreamAsync(Player player, PlayerChoiceContext choiceContext)
+    public static async Task DamageRandomEnemyFromPowerAsync(Player player, decimal damage, PlayerChoiceContext choiceContext)
     {
-        var power = player.Creature.GetPower<SlipstreamPower>();
-        if (power == null || power.Amount <= 0) return;
+        if (damage <= 0m) return;
         var combatState = player.Creature.CombatState;
         if (combatState == null) return;
 
-        await CreatureCmd.GainBlock(player.Creature, power.BlockAmount, ValueProp.Unpowered, null, fast: true);
         var aliveEnemies = combatState.Creatures.Where(c => c.Side == CombatSide.Enemy && c.IsAlive).ToList();
         if (aliveEnemies.Count == 0) return;
 
@@ -488,13 +521,44 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         ActiveDirectDamageDealers[target] = player;
         try
         {
-            await CreatureCmd.Damage(choiceContext, target, power.DamageAmount, ValueProp.Unpowered, player.Creature, null, null);
+            await CreatureCmd.Damage(choiceContext, target, damage, ValueProp.Unpowered, player.Creature, null, null);
         }
         finally
         {
             if (hadPrev) ActiveDirectDamageDealers[target] = prevDealer!;
             else ActiveDirectDamageDealers.Remove(target);
         }
+    }
+
+    public static async Task DamageAllEnemiesFromPowerAsync(Player player, decimal damage, PlayerChoiceContext choiceContext)
+    {
+        if (damage <= 0m) return;
+        var combatState = player.Creature.CombatState;
+        if (combatState == null) return;
+
+        var aliveEnemies = combatState.Creatures.Where(c => c.Side == CombatSide.Enemy && c.IsAlive).ToList();
+        foreach (var target in aliveEnemies)
+        {
+            if (!target.IsAlive) continue;
+            bool hadPrev = ActiveDirectDamageDealers.TryGetValue(target, out var prevDealer);
+            ActiveDirectDamageDealers[target] = player;
+            try
+            {
+                await CreatureCmd.Damage(choiceContext, target, damage, ValueProp.Unpowered, player.Creature, null, null);
+            }
+            finally
+            {
+                if (hadPrev) ActiveDirectDamageDealers[target] = prevDealer!;
+                else ActiveDirectDamageDealers.Remove(target);
+            }
+        }
+    }
+
+    private static async Task TriggerSlipstreamAsync(Player player, PlayerChoiceContext choiceContext)
+    {
+        var power = player.Creature.GetPower<SlipstreamPower>();
+        if (power == null || power.Amount <= 0) return;
+        await DamageRandomEnemyFromPowerAsync(player, power.DamageAmount, choiceContext);
     }
 
     public static async Task SyncHudPowersAsync(Player player, PlayerChoiceContext choiceContext)

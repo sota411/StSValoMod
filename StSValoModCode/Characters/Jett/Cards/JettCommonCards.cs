@@ -21,8 +21,7 @@ public sealed class Updraft() : JettCardBase(1, CardType.Skill, CardRarity.Commo
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new IntVar("Air", 2m),
-        new BlockVar(4m, ValueProp.Move),
-        new CardsVar(1)
+        new BlockVar(5m, ValueProp.Move)
     ];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<AirbornePower>()];
@@ -31,7 +30,6 @@ public sealed class Updraft() : JettCardBase(1, CardType.Skill, CardRarity.Commo
     {
         await AirbornePower.GrantAsync(choiceContext, Owner.Creature, (int)DynamicVars["Air"].BaseValue, this);
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, cardPlay);
-        await CardPileCmd.Draw(choiceContext, DynamicVars.Cards.BaseValue, Owner);
     }
 
     protected override void OnUpgrade()
@@ -84,7 +82,11 @@ public sealed class JumpPeek() : JettCardBase(1, CardType.Attack, CardRarity.Com
 
 public sealed class DashIn() : JettCardBase(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(10m, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new DamageVar(8m, ValueProp.Move),
+        new EnergyVar(1)
+    ];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -93,16 +95,16 @@ public sealed class DashIn() : JettCardBase(1, CardType.Attack, CardRarity.Commo
             .WithHitFx("vfx/vfx_attack_slash").Execute(choiceContext);
         if (ValoPlayerData.GetTurnFlags(Owner).PlayedSkillThisTurn)
         {
-            await PlayerCmd.GainEnergy(1m, Owner);
+            await PlayerCmd.GainEnergy(DynamicVars.Energy.IntValue, Owner);
         }
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(4m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
 }
 
 public sealed class CurveSmoke() : JettCardBase(1, CardType.Skill, CardRarity.Common, TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(8m, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(5m, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -181,35 +183,30 @@ public sealed class AerialSlash() : JettCardBase(1, CardType.Attack, CardRarity.
 
 public sealed class KnifePouch() : JettCardBase(1, CardType.Skill, CardRarity.Common, TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(6m, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(5m, ValueProp.Move)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromCard<Kunai>()];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, cardPlay);
-        await CardPileCmd.Draw(choiceContext, 1m, Owner);
         await ValoCombatDirector.AddKunaiToHandAsync(Owner, 2, upgraded: IsUpgraded);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(2m);
+    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(3m);
 }
 
 public sealed class Drift() : JettCardBase(0, CardType.Skill, CardRarity.Common, TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(4m, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(3m, ValueProp.Move)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<AirbornePower>()];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, cardPlay);
         await PowerCmd.Apply<DriftTurnPower>(choiceContext, Owner.Creature, 1m, Owner.Creature, this);
-        if (Owner.Creature.HasPower<AirbornePower>())
-        {
-            await CardPileCmd.Draw(choiceContext, 1m, Owner);
-        }
     }
 
-    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(3m);
+    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(2m);
 }
 
 public sealed class JigglePeek() : JettCardBase(1, CardType.Skill, CardRarity.Common, TargetType.Self)
@@ -254,7 +251,6 @@ public sealed class UltOrbPickup() : JettCardBase(1, CardType.Skill, CardRarity.
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new BlockVar(4m, ValueProp.Move),
         new IntVar("Ult", 2m)
     ];
 
@@ -262,14 +258,9 @@ public sealed class UltOrbPickup() : JettCardBase(1, CardType.Skill, CardRarity.
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, cardPlay);
         await CardPileCmd.Draw(choiceContext, 1m, Owner);
         await ValoCombatDirector.AddUltDirectAsync(Owner, (int)DynamicVars["Ult"].BaseValue, choiceContext);
     }
 
-    protected override void OnUpgrade()
-    {
-        EnergyCost.UpgradeBy(-1);
-        DynamicVars.Block.UpgradeValueBy(2m);
-    }
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }

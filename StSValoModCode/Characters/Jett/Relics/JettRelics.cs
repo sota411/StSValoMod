@@ -1,5 +1,7 @@
+using StSValoMod.StSValoModCode.Core.Economy;
 using StSValoMod.StSValoModCode.Core.Ultimate;
 using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Models;
 using StSValoMod.StSValoModCode.Characters.Jett.Cards;
 using BaseLib.Abstracts;
 using BaseLib.Extensions;
@@ -10,6 +12,7 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using StSValoMod.StSValoModCode.Characters.Jett.Powers;
 using StSValoMod.StSValoModCode.Core;
 using StSValoMod.StSValoModCode.Extensions;
@@ -26,24 +29,63 @@ public abstract class JettRelicBase : CustomRelicModel
 
 public sealed class WindwalkersCrest : JettRelicBase
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new PowerVar<AirbornePower>(1m),
+        new IntVar("Kunai", 1m)
+    ];
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
     [
-        HoverTipFactory.FromPower<AirbornePower>()
+        HoverTipFactory.FromPower<AirbornePower>(),
+        HoverTipFactory.FromCard<Kunai>()
     ];
 
     public override RelicRarity Rarity => RelicRarity.Starter;
 
-    public override async Task BeforeCombatStart()
+    public override RelicModel? GetUpgradeReplacement() => ModelDb.Relic<GalewalkersCrest>();
+
+    public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
     {
-        if (Owner?.Creature == null) return;
+        if (player != Owner || player.PlayerCombatState?.TurnNumber != 1) return;
         Flash();
-        await PowerCmd.Apply<AirbornePower>(new ThrowingPlayerChoiceContext(), Owner.Creature, 1m, Owner.Creature, null);
+        await AirbornePower.GrantAsync(choiceContext, player.Creature, DynamicVars["AirbornePower"].IntValue, null);
+        await ValoCombatDirector.AddKunaiToHandAsync(player, DynamicVars["Kunai"].IntValue);
+    }
+}
+
+public sealed class GalewalkersCrest : JettRelicBase, IValoOperatorUnlockRelic
+{
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new PowerVar<AirbornePower>(2m),
+        new IntVar("Kunai", 2m)
+    ];
+
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    [
+        HoverTipFactory.FromPower<AirbornePower>(),
+        HoverTipFactory.FromCard<Kunai>(),
+        HoverTipFactory.FromPower<OperatorWeaponPower>(),
+        HoverTipFactory.FromCard<OperatorShot>()
+    ];
+
+    public override RelicRarity Rarity => RelicRarity.Starter;
+
+    public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
+    {
+        if (player != Owner || player.PlayerCombatState?.TurnNumber != 1) return;
+        Flash();
+        await AirbornePower.GrantAsync(choiceContext, player.Creature, DynamicVars["AirbornePower"].IntValue, null);
+        await ValoCombatDirector.AddKunaiToHandAsync(player, DynamicVars["Kunai"].IntValue);
     }
 }
 
 public sealed class SpareKunaiHolster : JettRelicBase
 {
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromCard<Kunai>(upgrade: true)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("Kunai", 2m)];
+
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromCard<Kunai>()];
 
     public override RelicRarity Rarity => RelicRarity.Common;
 
@@ -51,7 +93,7 @@ public sealed class SpareKunaiHolster : JettRelicBase
     {
         if (player != Owner || player.PlayerCombatState?.TurnNumber != 1) return;
         Flash();
-        await ValoCombatDirector.AddKunaiToHandAsync(player, 2, upgraded: true);
+        await ValoCombatDirector.AddKunaiToHandAsync(player, DynamicVars["Kunai"].IntValue);
     }
 }
 

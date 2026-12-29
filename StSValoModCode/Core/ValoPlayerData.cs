@@ -10,9 +10,6 @@ public static class ValoPlayerData
     private static readonly SavedSpireField<RelicModel, int> SavedCredsField =
         new(() => CredsState.StartingCreds, "ValoCreds");
 
-    private static readonly SavedSpireField<RelicModel, int> SavedCarriedWeaponField =
-        new(() => (int)WeaponTier.Eco, "ValoCarriedWeapon");
-
     private static readonly SavedSpireField<RelicModel, int> SavedVersionField =
         new(() => 0, "ValoSaveVersion");
 
@@ -25,7 +22,7 @@ public static class ValoPlayerData
             var anchor = GetLatestSaveAnchor(player);
             if (anchor != null)
             {
-                state.LoadFromSave(SavedCredsField[anchor], (WeaponTier)SavedCarriedWeaponField[anchor]);
+                state.LoadFromSave(SavedCredsField[anchor]);
                 SaveRevisions[player] = SavedVersionField[anchor];
             }
             return state;
@@ -53,7 +50,6 @@ public static class ValoPlayerData
         foreach (var relic in player.Relics)
         {
             SavedCredsField[relic] = state.Creds;
-            SavedCarriedWeaponField[relic] = (int)state.CarriedWeapon;
             SavedVersionField[relic] = nextRevision;
         }
     }
@@ -83,19 +79,21 @@ public sealed class CombatTurnFlags
     public bool GainedAirborneThisTurn { get; set; }
     public int WindRidingTriggersThisTurn { get; set; }
     public int BladeStormRefillsThisTurn { get; set; }
-    public int EcoHunterTriggersThisCombat { get; set; }
-    public bool StarterRelicTriggeredThisCombat { get; set; }
+    public int KunaiPlayedThisTurn { get; set; }
+    public int KunaiReloadedThisTurn { get; set; }
+    public int HonedBladesTriggersThisTurn { get; set; }
     public bool UnleashedGaleDrawUsedThisTurn { get; set; }
     public bool NextAttackBuffActive { get; set; }
     public int FreeCardsRemainingThisTurn { get; set; }
     public CardModel? FreeCardSource { get; set; }
+    public int CardsPlayedThisTurn { get; set; }
+    public int BreachTempoTriggersThisTurn { get; set; }
+    public bool PhantomStepUsedThisTurn { get; set; }
     public int PendingOperatorReloadTurn { get; set; }
 
     public void ResetCombat()
     {
         ResetTurn();
-        EcoHunterTriggersThisCombat = 0;
-        StarterRelicTriggeredThisCombat = false;
         PendingOperatorReloadTurn = 0;
     }
 
@@ -107,9 +105,15 @@ public sealed class CombatTurnFlags
         GainedAirborneThisTurn = false;
         WindRidingTriggersThisTurn = 0;
         BladeStormRefillsThisTurn = 0;
+        KunaiPlayedThisTurn = 0;
+        KunaiReloadedThisTurn = 0;
+        HonedBladesTriggersThisTurn = 0;
         UnleashedGaleDrawUsedThisTurn = false;
         NextAttackBuffActive = false;
         FreeCardsRemainingThisTurn = 0;
         FreeCardSource = null;
+        CardsPlayedThisTurn = 0;
+        BreachTempoTriggersThisTurn = 0;
+        PhantomStepUsedThisTurn = false;
     }
 }

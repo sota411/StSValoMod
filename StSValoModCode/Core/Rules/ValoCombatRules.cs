@@ -4,10 +4,8 @@ public enum WeaponTier
 {
     Eco = 0,
     Sheriff = 1,
-    Spectre = 2,
-    Vandal = 3,
-    Phantom = 4,
-    Operator = 5
+    Vandal = 2,
+    Operator = 3
 }
 
 public enum VictoryType
@@ -27,21 +25,13 @@ public enum PendingReturnKind
 
 public sealed class CredsState
 {
-    public const int StartingCreds = 800;
-    public const int MaxCreds = 9000;
-    public const int KillRewardAmount = 200;
-    public const int MaxKillRewardPerCombat = 1000;
-    public const int KeepRepairCost = 400;
-    public const int KeepHpLossThreshold = 10;
-    public const int EcoVictoryBonus = 800;
+    public const int StartingCreds = 1000;
+    public const int MaxCreds = 5000;
 
     public int Creds { get; private set; }
-    public int KillRewardEarnedThisCombat { get; private set; }
     public WeaponTier EquippedWeapon { get; private set; } = WeaponTier.Eco;
-    public WeaponTier CarriedWeapon { get; private set; } = WeaponTier.Eco;
     public bool BuyBonusTriggeredThisCombat { get; set; }
     public bool InitialBuyCompletedThisCombat { get; set; }
-    public int CombatStartHp { get; set; }
 
     public CredsState(int startingCreds = StartingCreds)
     {
@@ -51,28 +41,24 @@ public sealed class CredsState
     public static int GetWeaponCost(WeaponTier tier) => tier switch
     {
         WeaponTier.Eco => 0,
-        WeaponTier.Sheriff => 800,
-        WeaponTier.Spectre => 1600,
-        WeaponTier.Vandal => 2900,
-        WeaponTier.Phantom => 2900,
-        WeaponTier.Operator => 4700,
+        WeaponTier.Sheriff => 1000,
+        WeaponTier.Vandal => 2000,
+        WeaponTier.Operator => 3000,
         _ => throw new ArgumentOutOfRangeException(nameof(tier), tier, null)
     };
 
     public static int GetVictoryBaseReward(VictoryType type) => type switch
     {
-        VictoryType.Regular => 3000,
-        VictoryType.Elite => 4000,
-        VictoryType.Boss => 5000,
+        VictoryType.Regular => 1000,
+        VictoryType.Elite => 2000,
+        VictoryType.Boss => 3000,
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
     };
 
     public bool IsPaidWeaponEquipped => EquippedWeapon != WeaponTier.Eco;
-    public bool HasCarriedPaidWeapon => CarriedWeapon != WeaponTier.Eco;
 
     public void ResetCombatCounters()
     {
-        KillRewardEarnedThisCombat = 0;
         BuyBonusTriggeredThisCombat = false;
         InitialBuyCompletedThisCombat = false;
         EquippedWeapon = WeaponTier.Eco;
@@ -86,24 +72,18 @@ public sealed class CredsState
         return Creds - before;
     }
 
-    public int AddKillReward(bool isEligibleEnemy)
+    public int AddVictoryReward(VictoryType type)
     {
-        if (!isEligibleEnemy) return 0;
-        int remainingCap = MaxKillRewardPerCombat - KillRewardEarnedThisCombat;
-        if (remainingCap <= 0) return 0;
-
-        int raw = Math.Min(KillRewardAmount, remainingCap);
-        KillRewardEarnedThisCombat += raw;
-        return AddCreds(raw);
-    }
-
-    public int AddVictoryReward(VictoryType type, bool ecoActive)
-    {
-        int total = GetVictoryBaseReward(type) + (ecoActive ? EcoVictoryBonus : 0);
-        return AddCreds(total);
+        return AddCreds(GetVictoryBaseReward(type));
     }
 
     public bool CanAfford(WeaponTier tier) => Creds >= GetWeaponCost(tier);
+
+    public bool CanSelectWeapon(WeaponTier tier, bool hasOperatorUnlock)
+    {
+        if (tier == WeaponTier.Operator && !hasOperatorUnlock) return false;
+        return CanAfford(tier);
+    }
 
     public bool TrySpend(WeaponTier tier)
     {
@@ -114,17 +94,11 @@ public sealed class CredsState
         return true;
     }
 
-    public bool TrySpendKeepRepair()
+    public bool TrySpendAmount(int amount)
     {
-        if (!HasCarriedPaidWeapon || Creds < KeepRepairCost) return false;
-        Creds -= KeepRepairCost;
-        EquippedWeapon = CarriedWeapon;
+        if (amount <= 0 || Creds < amount) return false;
+        Creds -= amount;
         return true;
-    }
-
-    public void EquipCarriedWithoutRepair()
-    {
-        EquippedWeapon = HasCarriedPaidWeapon ? CarriedWeapon : WeaponTier.Eco;
     }
 
     public void Equip(WeaponTier tier)
@@ -132,18 +106,9 @@ public sealed class CredsState
         EquippedWeapon = tier;
     }
 
-    public bool EvaluateKeepWeapon(bool combatWon, bool playerAlive, int combatStartHp, int combatEndHp)
-    {
-        int hpLost = Math.Max(0, combatStartHp - combatEndHp);
-        bool keep = combatWon && playerAlive && IsPaidWeaponEquipped && hpLost <= KeepHpLossThreshold;
-        CarriedWeapon = keep ? EquippedWeapon : WeaponTier.Eco;
-        return keep;
-    }
-
-    public void LoadFromSave(int creds, WeaponTier carriedWeapon)
+    public void LoadFromSave(int creds)
     {
         Creds = ClampCreds(creds);
-        CarriedWeapon = carriedWeapon;
     }
 
     public void SetCredsForTest(int creds) => Creds = ClampCreds(creds);
@@ -359,17 +324,31 @@ public static class AirborneRules
         return hasUpdraftBoots ? 5 : 3;
     }
 
-    public static (int reducedDamage, int remainingStacks) MitigateIncomingAttack(int rawDamage, int stacks)
-    {
-        if (stacks <= 0 || rawDamage <= 0) return (Math.Max(0, rawDamage), Math.Max(0, stacks));
-        int reduced = (int)Math.Floor(rawDamage * 0.7m);
-        return (reduced, stacks - 1);
-    }
-
     public static int DecayAtTurnEnd(int stacks, bool driftActive, bool permanent)
     {
         if (stacks <= 0) return 0;
         if (driftActive || permanent) return stacks;
         return Math.Max(0, stacks - 1);
+    }
+
+    public static (int NextStacks, int Consumed) Consume(int currentStacks, int requested)
+    {
+        if (currentStacks <= 0 || requested <= 0) return (Math.Max(0, currentStacks), 0);
+        int consumed = Math.Min(currentStacks, requested);
+        return (currentStacks - consumed, consumed);
+    }
+
+    public static int DoubleOrInit(int currentStacks)
+    {
+        return currentStacks <= 0 ? 1 : currentStacks * 2;
+    }
+}
+
+public static class KunaiReloadRules
+{
+    // Includes the killing Kunai itself because AfterCardPlayed runs after AfterDeath.
+    public static int ComputeReloadCount(int kunaiPlayedThisTurn, int kunaiReloadedThisTurn)
+    {
+        return Math.Max(0, kunaiPlayedThisTurn + 1 - kunaiReloadedThisTurn);
     }
 }

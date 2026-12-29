@@ -3,7 +3,6 @@ using BaseLib.Extensions;
 using BaseLib.Utils;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.HoverTips;
-using MegaCrit.Sts2.Core.Models.Powers;
 using StSValoMod.StSValoModCode.Characters.Jett.Cards;
 using StSValoMod.StSValoModCode.Core.Ultimate;
 using StSValoMod.StSValoModCode.Extensions;
@@ -16,9 +15,8 @@ public abstract class ValoBuyOptionCard(int cost = 0)
 {
     protected override IEnumerable<IHoverTip> ExtraHoverTips => this switch
     {
-        BuyOperatorCard => [HoverTipFactory.FromPower<PlatingPower>(), HoverTipFactory.FromCard<OperatorShot>()],
-        BuyVandalCard => [HoverTipFactory.FromPower<PlatingPower>(), HoverTipFactory.FromPower<UltChargePower>()],
-        BuySheriffCard or BuySpectreCard or BuyPhantomCard or BuyKeepRepairCard => [HoverTipFactory.FromPower<PlatingPower>()],
+        BuyEcoCard => [HoverTipFactory.FromCard<EcoHunter>()],
+        BuyOperatorCard => [HoverTipFactory.FromCard<OperatorShot>(), HoverTipFactory.FromPower<UltChargePower>()],
         _ => base.ExtraHoverTips
     };
 
