@@ -80,7 +80,7 @@ for table in ("characters", "ancients", "static_hover_tips"):
             for field in ("title", "retainedTitle", "description", "retainedDescription"):
                 assert loc[f"STSVALOMOD-BESPOKE_WEAPON.{field}"].strip()
     assert {k.replace("JETT_CHARACTER", "CHAMBER_CHARACTER") for k in en if "JETT_CHARACTER" in k} <= en.keys()
-for name, size in {"map_marker_chamber": (49, 64), "char_select_chamber": (132, 195),
+for name, size in {"chamber_text_energy": (24, 24), "map_marker_chamber": (49, 64), "char_select_chamber": (132, 195),
                    "character_icon_chamber": (64, 64), "char_select_chamber_locked": (132, 195)}.items():
     with Image.open(charui / f"{name}.png") as im:
         assert im.size == size
