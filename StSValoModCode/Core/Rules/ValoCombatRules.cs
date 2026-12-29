@@ -230,6 +230,7 @@ public sealed class UltChargeState
     public int Charge { get; private set; }
     public bool PendingUlt { get; private set; }
     public bool BonusTriggerUsedThisTurn { get; private set; }
+    private bool _readyAnnounced;
 
     public UltChargeState(int threshold = 6)
     {
@@ -242,6 +243,7 @@ public sealed class UltChargeState
         Charge = 0;
         PendingUlt = false;
         BonusTriggerUsedThisTurn = false;
+        _readyAnnounced = false;
     }
 
     public void ResetTurn()
@@ -286,6 +288,14 @@ public sealed class UltChargeState
         if (!PendingUlt || !addedSuccessfully) return false;
         PendingUlt = false;
         Charge = 0;
+        _readyAnnounced = false;
+        return true;
+    }
+
+    public bool ConsumeReadyAnnouncement()
+    {
+        if (Charge < Threshold || _readyAnnounced) return false;
+        _readyAnnounced = true;
         return true;
     }
 }

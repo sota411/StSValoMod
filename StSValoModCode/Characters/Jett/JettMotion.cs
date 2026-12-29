@@ -33,6 +33,7 @@ internal sealed class JettMotion
         Active.AddOrUpdate(creature, motion);
         motion.Set("airborne", creature.HasPower<AirbornePower>() ? 1f : 0f);
         motion.Set("blades", creature.HasPower<BladeStormStancePower>() ? 1f : 0f);
+        motion.Set("ult", 0f);
         creature.PowerApplied += motion.OnApplied;
         creature.PowerRemoved += motion.OnRemoved;
         __instance.TreeExiting += () =>
@@ -54,6 +55,14 @@ internal sealed class JettMotion
     {
         if (Active.TryGetValue(creature, out var motion))
             motion.Pulse("recoil", 0.07, 0.26, blocked ? 0.32f : 1f);
+    }
+
+    internal static void Ultimate(Creature creature)
+    {
+        if (!Active.TryGetValue(creature, out var motion)) return;
+        var tween = motion.Track("ult");
+        tween.TweenMethod(motion.Setter("ult"), 0f, 1f, 0.12);
+        tween.TweenMethod(motion.Setter("ult"), 1f, 0f, 0.85).SetEase(Tween.EaseType.In);
     }
 
     private void OnApplied(PowerModel power)

@@ -7,6 +7,7 @@ uniform float strike : hint_range(0.0, 1.0) = 0.0;
 uniform float recoil : hint_range(0.0, 1.0) = 0.0;
 uniform float landing : hint_range(0.0, 1.0) = 0.0;
 uniform float blades : hint_range(0.0, 1.0) = 0.0;
+uniform float ult : hint_range(0.0, 1.0) = 0.0;
 uniform int layer = 0;
 
 vec2 turn(vec2 p, vec2 pivot, float a) {
@@ -95,4 +96,6 @@ void fragment() {
                          + texture(TEXTURE, UV + dx - dy) + texture(TEXTURE, UV - dx - dy));
     COLOR.rgb += vec3(0.32, 0.68, 0.85) * blades * (layer == 1 || layer >= 3 ? 0.62 : 0.085);
     COLOR.rgb += vec3(0.43, 0.14, 0.10) * recoil;
+    COLOR.rgb += vec3(0.38, 0.86, 1.0) * ult * (0.55 + 0.25 * blades);
+    COLOR.rgb += vec3(1.0, 0.82, 0.35) * ult * 0.14;
 }

@@ -126,15 +126,24 @@ public class ValoCombatRulesTests
         Assert.True(ult.OnKill(isEligibleEnemy: true));
         Assert.True(ult.PendingUlt);
         Assert.Equal(6, ult.Charge);
+        Assert.True(ult.ConsumeReadyAnnouncement());
+        Assert.False(ult.ConsumeReadyAnnouncement());
 
         // Confirm add only resets after hand addition succeeds
         Assert.False(ult.ConfirmUltAddedToHand(addedSuccessfully: false));
         Assert.True(ult.PendingUlt);
         Assert.Equal(6, ult.Charge);
+        Assert.False(ult.ConsumeReadyAnnouncement());
 
         Assert.True(ult.ConfirmUltAddedToHand(addedSuccessfully: true));
         Assert.False(ult.PendingUlt);
         Assert.Equal(0, ult.Charge);
+
+        // The next full charge can announce again
+        Assert.False(ult.AddDirect(5));
+        Assert.False(ult.ConsumeReadyAnnouncement());
+        Assert.True(ult.AddDirect(1));
+        Assert.True(ult.ConsumeReadyAnnouncement());
     }
 
     [Fact]

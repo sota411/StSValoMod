@@ -339,6 +339,10 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
 
     public static async Task QueueOrCreateUltAsync(Player player, IValoAgentCharacter agent, PlayerChoiceContext choiceContext)
     {
+        var ult = ValoPlayerData.GetUlt(player);
+        if (ult.ConsumeReadyAnnouncement())
+            ValoUltimateFx.PlayReady(player);
+
         var hand = player.PlayerCombatState?.Hand;
         if (hand == null) return;
         if (hand.Cards.Count >= HandSpaceRules.MaxHandSize)

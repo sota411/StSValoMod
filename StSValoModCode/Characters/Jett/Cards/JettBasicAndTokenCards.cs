@@ -1,10 +1,11 @@
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.Powers;
-using MegaCrit.Sts2.Core.Nodes;
+using MegaCrit.Sts2.Core.Nodes.Vfx;
 using MegaCrit.Sts2.Core.ValueProps;
 using StSValoMod.StSValoModCode.Characters.Jett.Powers;
 using StSValoMod.StSValoModCode.Core;
@@ -122,6 +123,9 @@ public sealed class BladeStorm() : JettCardBase(0, CardType.Skill, CardRarity.To
     protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(3)];
     protected override IEnumerable<string> ExtraRunAssetPaths =>
     [
+        ..NGrandFinaleVfx.AssetPaths,
+        ..NLineBurstVfx.AssetPaths,
+        SceneHelper.GetScenePath("vfx/additive_overlay_vfx"),
         BladeStormCutIn.TexturePath,
         BladeStormCutIn.ShaderPath
     ];
@@ -133,11 +137,6 @@ public sealed class BladeStorm() : JettCardBase(0, CardType.Skill, CardRarity.To
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        if (NGame.Instance is { } game)
-        {
-            SfxCmd.Play("event:/sfx/ui/cards/card_impact_into_single", 0.9f);
-            BladeStormCutIn.Play(game);
-        }
         await ValoCombatDirector.AddKunaiToHandAsync(Owner, (int)DynamicVars.Cards.BaseValue);
         await PowerCmd.Apply<BladeStormStancePower>(choiceContext, Owner.Creature, 1m, Owner.Creature, this);
     }
