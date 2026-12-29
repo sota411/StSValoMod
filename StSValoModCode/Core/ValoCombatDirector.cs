@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.ValueProps;
+using StSValoMod.StSValoModCode.Characters.Jett;
 using StSValoMod.StSValoModCode.Characters.Jett.Cards;
 using StSValoMod.StSValoModCode.Characters.Jett.Powers;
 using StSValoMod.StSValoModCode.Characters.Jett.Relics;
@@ -151,6 +152,22 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
             await TryTriggerStarterRelicAsync(player, choiceContext);
             await SyncHudPowersAsync(player, choiceContext);
         }
+    }
+
+    public override Task AfterDamageReceived(PlayerChoiceContext choiceContext, Creature target, DamageResult result,
+        ValueProp props, Creature? dealer, CardModel? cardSource)
+    {
+        if (target.Player?.Character is JettCharacter && dealer?.IsEnemy == true &&
+            props.HasFlag(ValueProp.Move) && result.TotalDamage > 0)
+            JettMotion.Hit(target, result.UnblockedDamage == 0);
+        return Task.CompletedTask;
+    }
+
+    public override Task BeforeCardPlayed(CardPlay cardPlay)
+    {
+        if (cardPlay.Card.Type == CardType.Attack && cardPlay.Card.Owner.Character is JettCharacter)
+            JettMotion.Attack(cardPlay.Card.Owner.Creature);
+        return Task.CompletedTask;
     }
 
     public override async Task AfterCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)

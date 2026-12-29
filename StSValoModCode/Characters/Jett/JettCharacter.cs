@@ -69,12 +69,12 @@ public sealed class JettCharacter : PlaceholderCharacterModel, IValoAgentCharact
     public override string CustomMapMarkerPath => "map_marker_jett.png".CharacterUiPath();
     public override string CustomCharacterSelectBg => "jett_select.tscn".CharacterUiPath();
     public override string CustomEnergyCounterPath => "jett_energy.tscn".CharacterUiPath();
-    public override string CustomVisualPath => "jett_combat.png".CharacterUiPath();
+    public override string CustomVisualPath => "jett_combat.tscn".CharacterUiPath();
     public override string CustomRestSiteAnimPath => "jett_rest_site.tscn".CharacterUiPath();
     public override string CustomMerchantAnimPath => "jett_merchant.tscn".CharacterUiPath();
 
     public override NCreatureVisuals CreateCustomVisuals() =>
-        NodeFactory<NCreatureVisuals>.CreateFromResource(CustomVisualPath);
+        NodeFactory<NCreatureVisuals>.CreateFromScene(ResourceLoader.Load<PackedScene>(CustomVisualPath));
 
     public async Task<bool> TryCreateUltCardInHandAsync(Player player, PlayerChoiceContext choiceContext)
     {
