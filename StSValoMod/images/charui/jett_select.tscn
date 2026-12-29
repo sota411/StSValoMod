@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
-[ext_resource type="Texture2D" path="res://StSValoMod/images/card_portraits/big/cloudburst.png" id="1_cloud"]
+[ext_resource type="Texture2D" path="res://StSValoMod/images/charui/skyline.png" id="1_sky"]
+
+[ext_resource type="Texture2D" path="res://StSValoMod/images/charui/jett_combat.png" id="2_portrait"]
 
 [node name="JettSelect" type="TextureRect"]
 anchors_preset = 15
@@ -9,6 +11,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("1_cloud")
+texture = ExtResource("1_sky")
 expand_mode = 1
 stretch_mode = 6
+
+[node name="Portrait" type="TextureRect" parent="."]
+anchor_left = 0.48
+anchor_top = 0.10
+anchor_right = 0.88
+anchor_bottom = 0.89
+mouse_filter = 2
+texture = ExtResource("2_portrait")
+expand_mode = 1
+stretch_mode = 5
