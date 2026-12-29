@@ -12,6 +12,7 @@ namespace StSValoMod.StSValoModCode.Characters.Chamber;
 
 public sealed class WeaponDrop() : ChamberCard(1, CardType.Skill, CardRarity.Common, TargetType.Self)
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [BespokeWeapon.RuleTip];
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new BlockVar(4, ValueProp.Move), new IntVar("Tier", 1)];
@@ -44,6 +45,7 @@ public sealed class HalfBuy() : ChamberCard(1, CardType.Skill, CardRarity.Common
 
 public sealed class WeaponKeep() : ChamberCard(1, CardType.Skill, CardRarity.Common, TargetType.Self)
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [BespokeWeapon.RuleTip];
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new BlockVar(8, ValueProp.Move), new IntVar("Keep", 1)];
@@ -131,6 +133,7 @@ public sealed class FirstBlood() : ChamberCard(1, CardType.Attack, CardRarity.Co
 
 public sealed class RadianiteUpgrade() : ChamberCard(0, CardType.Skill, CardRarity.Common, TargetType.Self)
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [BespokeWeapon.RuleTip];
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new IntVar("Draw", 1)];
@@ -187,6 +190,7 @@ public sealed class OnePickRetreat() : ChamberCard(1, CardType.Attack, CardRarit
 
 public sealed class NightMarket() : ChamberCard(1, CardType.Skill, CardRarity.Common, TargetType.Self)
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [BespokeWeapon.RuleTip];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {

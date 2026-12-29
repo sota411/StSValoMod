@@ -48,7 +48,7 @@ public sealed class Rendezvous() : ChamberCard(0, CardType.Skill, CardRarity.Bas
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new BlockVar(5, ValueProp.Move)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [HoverTipFactory.FromPower<DefenseCountPower>()];
+        [BespokeWeapon.RuleTip, HoverTipFactory.FromPower<DefenseCountPower>()];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {

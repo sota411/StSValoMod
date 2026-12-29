@@ -39,7 +39,7 @@ public sealed class RoyalSalvo() : ChamberCard(2, CardType.Attack, CardRarity.An
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new DamageVar(7, ValueProp.Move)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [HoverTipFactory.FromCard<HeadhunterRound>()];
+        [BespokeWeapon.RuleTip, HoverTipFactory.FromCard<HeadhunterRound>()];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {

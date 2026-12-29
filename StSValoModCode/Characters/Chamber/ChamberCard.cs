@@ -1,10 +1,13 @@
 using BaseLib.Abstracts;
 using BaseLib.Extensions;
+using BaseLib.Patches.Content;
 using BaseLib.Utils;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
@@ -58,6 +61,17 @@ public abstract class ChamberCard(int cost, CardType type, CardRarity rarity, Ta
 public abstract class BespokeWeapon(int tier, TargetType target = TargetType.AnyEnemy)
     : ChamberCard(tier, target == TargetType.Self ? CardType.Skill : CardType.Attack, CardRarity.Token, target)
 {
+    [CustomEnum] public static CardTag Bespoke;
+    protected override HashSet<CardTag> CanonicalTags => [Bespoke];
+
+    private static LocString Rule(string key) => new("static_hover_tips", $"STSVALOMOD-BESPOKE_WEAPON.{key}");
+    internal static LocString TagName => Rule("title");
+    internal static HoverTip RuleTip => new(TagName, Rule("description"));
+
+    protected virtual IEnumerable<IHoverTip> WeaponHoverTips => [];
+    protected sealed override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [ShouldRetainThisTurn ? new HoverTip(Rule("retainedTitle"), Rule("retainedDescription")) : RuleTip, ..WeaponHoverTips];
+
     public int Tier => EnergyCost.Canonical;
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Ethereal, CardKeyword.Exhaust];
     internal virtual Task InHand(PlayerChoiceContext context) => Task.CompletedTask;

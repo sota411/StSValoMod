@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
 using StSValoMod.StSValoModCode.Characters.Jett.Powers;
 using StSValoMod.StSValoModCode.Core;
+using StSValoMod.StSValoModCode.Core.Ultimate;
 
 namespace StSValoMod.StSValoModCode.Characters.Chamber;
 
@@ -43,7 +44,7 @@ public sealed class MagepunkGuardian() : BespokeWeapon(2)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new DamageVar(14, ValueProp.Move), new IntVar("Counter", 8)];
-    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    protected override IEnumerable<IHoverTip> WeaponHoverTips =>
         [HoverTipFactory.FromPower<InterceptPower>()];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
@@ -110,7 +111,7 @@ public sealed class ProtocolBulldog() : BespokeWeapon(3, TargetType.Self)
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new BlockVar(14, ValueProp.Move), new IntVar("Counter", 14)];
-    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    protected override IEnumerable<IHoverTip> WeaponHoverTips =>
         [HoverTipFactory.FromPower<InterceptPower>(), HoverTipFactory.FromPower<TrademarkPower>()];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
@@ -188,7 +189,7 @@ public sealed class OstyDoomRifle() : BespokeWeapon(3)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new DamageVar(14, ValueProp.Move), new IntVar("Doom", 16), new IntVar("Summon", 6)];
-    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    protected override IEnumerable<IHoverTip> WeaponHoverTips =>
         [HoverTipFactory.FromPower<DoomPower>()];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
@@ -211,7 +212,7 @@ public sealed class TailwindTwinGuns() : BespokeWeapon(2, TargetType.RandomEnemy
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new DamageVar(8, ValueProp.Move), new IntVar("Air", 1)];
-    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    protected override IEnumerable<IHoverTip> WeaponHoverTips =>
         [HoverTipFactory.FromPower<AirbornePower>()];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
@@ -232,7 +233,7 @@ public sealed class DemonFormRifle() : BespokeWeapon(3)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new DamageVar(18, ValueProp.Move), new IntVar("Strength", 1)];
-    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    protected override IEnumerable<IHoverTip> WeaponHoverTips =>
         [HoverTipFactory.FromPower<DemonFormPower>()];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
@@ -253,7 +254,7 @@ public sealed class NoxiousFumesDartGun() : BespokeWeapon(2, TargetType.AllEnemi
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new DamageVar(7, ValueProp.Move), new IntVar("Poison", 5), new IntVar("Fumes", 2)];
-    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    protected override IEnumerable<IHoverTip> WeaponHoverTips =>
         [HoverTipFactory.FromPower<NoxiousFumesPower>()];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
@@ -275,7 +276,7 @@ public sealed class DefragCoreBlaster() : BespokeWeapon(2)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new DamageVar(12, ValueProp.Move), new IntVar("Focus", 1)];
-    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    protected override IEnumerable<IHoverTip> WeaponHoverTips =>
         [HoverTipFactory.FromPower<FocusPower>()];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
@@ -297,6 +298,8 @@ public sealed class DefragCoreBlaster() : BespokeWeapon(2)
 
 public sealed class OneInTheChamber() : BespokeWeapon(4)
 {
+    protected override IEnumerable<IHoverTip> WeaponHoverTips =>
+        [HoverTipFactory.FromPower<UltChargePower>()];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new DamageVar(54, ValueProp.Move | ValueProp.Unblockable), new IntVar("Splash", 15), new EnergyVar(2)];
 

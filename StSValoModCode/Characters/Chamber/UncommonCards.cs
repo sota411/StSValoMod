@@ -14,6 +14,7 @@ namespace StSValoMod.StSValoModCode.Characters.Chamber;
 
 public sealed class UpgradeBuy() : ChamberCard(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [BespokeWeapon.RuleTip];
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new BlockVar(6, ValueProp.Move)];
@@ -72,6 +73,7 @@ public sealed class JettsGale() : ChamberCard(1, CardType.Skill, CardRarity.Unco
 
 public sealed class SiteAnchor() : ChamberCard(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [BespokeWeapon.RuleTip];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new IntVar("Factor", 4)];
     public override bool GainsBlock => true;
@@ -136,6 +138,7 @@ public sealed class FirstClass() : ChamberCard(1, CardType.Power, CardRarity.Unc
 
 public sealed class BestGun() : ChamberCard(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [BespokeWeapon.RuleTip];
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new IntVar("Reduction", 2)];
@@ -194,6 +197,7 @@ public sealed class AnotherMe() : ChamberCard(1, CardType.Skill, CardRarity.Unco
 
 public sealed class CallMe() : ChamberCard(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [BespokeWeapon.RuleTip];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new DamageVar(11, ValueProp.Move), new IntVar("Creds", 500)];
 

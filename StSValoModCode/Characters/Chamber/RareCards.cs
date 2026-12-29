@@ -44,6 +44,7 @@ public sealed class ThreeHeroesBlueprints() : ChamberCard(1, CardType.Skill, Car
 
 public sealed class FabronArmory() : ChamberCard(2, CardType.Power, CardRarity.Rare, TargetType.Self)
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [BespokeWeapon.RuleTip];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -71,6 +72,7 @@ public sealed class SiteLock() : ChamberCard(2, CardType.Power, CardRarity.Rare,
 
 public sealed class LetsPlay() : ChamberCard(2, CardType.Skill, CardRarity.Rare, TargetType.Self)
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [BespokeWeapon.RuleTip];
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
@@ -83,6 +85,7 @@ public sealed class LetsPlay() : ChamberCard(2, CardType.Skill, CardRarity.Rare,
 
 public sealed class WeaponRequest() : ChamberCard(0, CardType.Skill, CardRarity.Rare, TargetType.Self)
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [BespokeWeapon.RuleTip];
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new IntVar("Creds", 1000)];

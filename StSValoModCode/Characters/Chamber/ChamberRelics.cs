@@ -25,7 +25,7 @@ public sealed class BespokePocketWatch : ChamberRelic
     public override RelicRarity Rarity => RelicRarity.Starter;
     public override RelicModel GetUpgradeReplacement() => ModelDb.Relic<GoldenTourbillon>();
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [HoverTipFactory.FromPower<TrademarkPower>(), HoverTipFactory.FromCard<HeadhunterRound>()];
+        [BespokeWeapon.RuleTip, HoverTipFactory.FromPower<TrademarkPower>(), HoverTipFactory.FromCard<HeadhunterRound>()];
 
     public override async Task AfterPlayerTurnStart(PlayerChoiceContext context, Player player)
     {
@@ -40,7 +40,7 @@ public sealed class GoldenTourbillon : ChamberRelic, IValoOperatorUnlockRelic
 {
     public override RelicRarity Rarity => RelicRarity.Starter;
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [HoverTipFactory.FromPower<TrademarkPower>(), HoverTipFactory.FromPower<InterceptPower>()];
+        [BespokeWeapon.RuleTip, HoverTipFactory.FromPower<TrademarkPower>(), HoverTipFactory.FromPower<InterceptPower>()];
 
     public override async Task AfterPlayerTurnStart(PlayerChoiceContext context, Player player)
     {
@@ -55,6 +55,7 @@ public sealed class GoldenTourbillon : ChamberRelic, IValoOperatorUnlockRelic
 public sealed class WeaponKeepCase : ChamberRelic
 {
     public override RelicRarity Rarity => RelicRarity.Common;
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [BespokeWeapon.RuleTip];
 }
 
 public sealed class TrademarkSensor : ChamberRelic
@@ -65,6 +66,7 @@ public sealed class TrademarkSensor : ChamberRelic
 public sealed class KingdomVipPass : ChamberRelic
 {
     public override RelicRarity Rarity => RelicRarity.Rare;
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [BespokeWeapon.RuleTip];
 }
 
 public sealed class RadianiteCore : ChamberRelic

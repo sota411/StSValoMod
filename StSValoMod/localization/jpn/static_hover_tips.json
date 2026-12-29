@@ -1,1 +1,6 @@
-{}
+{
+  "STSVALOMOD-BESPOKE_WEAPON.title": "特注武器",
+  "STSVALOMOD-BESPOKE_WEAPON.retainedTitle": "特注武器（保留中）",
+  "STSVALOMOD-BESPOKE_WEAPON.description": "[gold]特注武器[/gold]を[gold]保留[/gold]すると、[gold]エセリアル[/gold]で廃棄されず、次のターン開始時にコストを支払わずに自動でプレイする。",
+  "STSVALOMOD-BESPOKE_WEAPON.retainedDescription": "このターン[gold]保留[/gold]されているため、[gold]エセリアル[/gold]で廃棄されず、次のターン開始時にコストを支払わずに自動でプレイする。"
+}

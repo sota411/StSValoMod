@@ -72,9 +72,13 @@ for image in sorted(charui.glob("*.png")):
 if errors:
     raise SystemExit(f"{len(errors)} errors\n" + "\n".join(errors))
 
-for table in ("characters", "ancients"):
+for table in ("characters", "ancients", "static_hover_tips"):
     en, ja = [json.loads((MOD / "localization" / lang / f"{table}.json").read_text()) for lang in ("eng", "jpn")]
     assert en.keys() == ja.keys()
+    if table == "static_hover_tips":
+        for loc in (en, ja):
+            for field in ("title", "retainedTitle", "description", "retainedDescription"):
+                assert loc[f"STSVALOMOD-BESPOKE_WEAPON.{field}"].strip()
     assert {k.replace("JETT_CHARACTER", "CHAMBER_CHARACTER") for k in en if "JETT_CHARACTER" in k} <= en.keys()
 for name, size in {"map_marker_chamber": (49, 64), "char_select_chamber": (132, 195),
                    "character_icon_chamber": (64, 64), "char_select_chamber_locked": (132, 195)}.items():

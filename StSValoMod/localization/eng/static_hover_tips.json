@@ -1,3 +1,6 @@
 {
-  
+  "STSVALOMOD-BESPOKE_WEAPON.title": "Bespoke Weapon",
+  "STSVALOMOD-BESPOKE_WEAPON.retainedTitle": "Bespoke Weapon (Retained)",
+  "STSVALOMOD-BESPOKE_WEAPON.description": "[gold]Retain[/gold] a [gold]Bespoke Weapon[/gold] to prevent [gold]Ethereal[/gold] from Exhausting it. It plays automatically for free at the start of your next turn.",
+  "STSVALOMOD-BESPOKE_WEAPON.retainedDescription": "[gold]Retained[/gold] this turn: [gold]Ethereal[/gold] will not Exhaust this weapon. It plays automatically for free at the start of your next turn."
 }

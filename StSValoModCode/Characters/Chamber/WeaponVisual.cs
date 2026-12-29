@@ -1,5 +1,6 @@
 using Godot;
 using HarmonyLib;
+using MegaCrit.Sts2.addons.mega_text;
 using MegaCrit.Sts2.Core.Assets;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.UI;
@@ -11,6 +12,15 @@ namespace StSValoMod.StSValoModCode.Characters.Chamber;
 [HarmonyPatch(typeof(NCard))]
 internal static class WeaponVisual
 {
+    // The game sizes the plaque on the next frame. Keep its localized attack/skill label.
+    [HarmonyPostfix, HarmonyPatch("UpdateTypePlaque")]
+    private static void ShowWeaponTag(NCard __instance)
+    {
+        if (!__instance.IsNodeReady() || __instance.Body == null || __instance.Model is not BespokeWeapon) return;
+        var label = __instance.GetNode<MegaLabel>("%TypeLabel");
+        label.SetTextAutoSize($"{label.Text} · {BespokeWeapon.TagName.GetFormattedText()}");
+    }
+
     // Preserve Token rarity for rewards and combat. Only the view uses the Ancient layout.
     [HarmonyPostfix, HarmonyPatch("Reload")]
     private static void ShowFullArt(NCard __instance)
