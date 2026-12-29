@@ -1,0 +1,17 @@
+{
+  "STSVALOMOD-JETT_CHARACTER.title": "Jett",
+  "STSVALOMOD-JETT_CHARACTER.titleObject": "Jett",
+  "STSVALOMOD-JETT_CHARACTER.shortTitle": "Jett",
+  "STSVALOMOD-JETT_CHARACTER.description": "A swift wind duelist from Seoul. Take high ground with Airborne, cycle Tailwind, buy weapons each combat, and unleash Blade Storm.",
+  "STSVALOMOD-JETT_CHARACTER.pronounObject": "her",
+  "STSVALOMOD-JETT_CHARACTER.possessiveAdjective": "her",
+  "STSVALOMOD-JETT_CHARACTER.pronounPossessive": "hers",
+  "STSVALOMOD-JETT_CHARACTER.pronounSubject": "she",
+  "STSVALOMOD-JETT_CHARACTER.goldMonologue": "Not Creds, huh? Fine, I'll spend it anyway.",
+  "STSVALOMOD-JETT_CHARACTER.eventDeathPrevention": "Nope, not dying here—wind's still at my back!",
+  "STSVALOMOD-JETT_CHARACTER.aromaPrinciple": "Sharp ozone and mountain wind.",
+  "STSVALOMOD-JETT_CHARACTER.cardsModifierTitle": "Jett Cards",
+  "STSVALOMOD-JETT_CHARACTER.cardsModifierDescription": "Add Jett's tactical wind cards to the reward pool.",
+  "STSVALOMOD-JETT_CHARACTER.banter.alive.endTurnPing": "Hurry up, let's peek!",
+  "STSVALOMOD-JETT_CHARACTER.banter.dead.endTurnPing": "Save my gun, win the round!"
+}

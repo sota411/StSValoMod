@@ -1,0 +1,17 @@
+{
+  "STSVALOMOD-WINDWALKERS_CREST.title": "風読みの羽根刃",
+  "STSVALOMOD-WINDWALKERS_CREST.description": "戦闘開始時、[gold]滞空[/gold] [blue]1[/blue] を得る。各戦闘で初めて非ミニオン敵を撃破するか、単発で [blue]10[/blue] 以上の HP ダメージを与えたとき、[energy:1] を得てカードを [blue]1[/blue] 枚引く。",
+  "STSVALOMOD-WINDWALKERS_CREST.flavor": "ジェットのジャケットに縫い付けられた軽量エンブレム。",
+  "STSVALOMOD-SPARE_KUNAI_HOLSTER.title": "予備クナイホルダー",
+  "STSVALOMOD-SPARE_KUNAI_HOLSTER.description": "戦闘開始時、手札に『クナイ+』を最大 [blue]2[/blue] 枚加える。",
+  "STSVALOMOD-SPARE_KUNAI_HOLSTER.flavor": "手ぶらでサイトに入ることはない。",
+  "STSVALOMOD-UPDRAFT_BOOTS.title": "アップドラフトブーツ",
+  "STSVALOMOD-UPDRAFT_BOOTS.description": "1ターン目終了時に [gold]滞空[/gold] がなければ [gold]滞空[/gold] [blue]2[/blue] を得る。[gold]滞空[/gold] の Attack 加算が [blue]+3[/blue] から [blue]+5[/blue] になる。",
+  "STSVALOMOD-UPDRAFT_BOOTS.flavor": "ありえない高所オフアングルを掴むための靴。",
+  "STSVALOMOD-RADIANT_GUN_BUDDY.title": "ラディアント・ガンバディ",
+  "STSVALOMOD-RADIANT_GUN_BUDDY.description": "各戦闘1回、有料武器の購入または装備維持のシールド補修を行うと、カードを [blue]2[/blue] 枚引き [gold]ULT[/gold] を [blue]2[/blue] 得る。",
+  "STSVALOMOD-RADIANT_GUN_BUDDY.flavor": "フルバイの合図に合わせて淡く輝く。",
+  "STSVALOMOD-UNLEASHED_GALE.title": "解き放たれし疾風",
+  "STSVALOMOD-UNLEASHED_GALE.description": "毎ターン開始時、[energy:1] を得る。各ターン最初に0コストのカードをプレイしたとき、カードを [blue]1[/blue] 枚引く。",
+  "STSVALOMOD-UNLEASHED_GALE.flavor": "もう手加減はしない。"
+}

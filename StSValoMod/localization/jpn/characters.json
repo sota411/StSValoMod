@@ -1,0 +1,17 @@
+{
+  "STSVALOMOD-JETT_CHARACTER.title": "ジェット",
+  "STSVALOMOD-JETT_CHARACTER.titleObject": "ジェット",
+  "STSVALOMOD-JETT_CHARACTER.shortTitle": "ジェット",
+  "STSVALOMOD-JETT_CHARACTER.description": "ソウル出身の疾風のデュエリスト。滞空で高所を取り、テイルウィンドと武器購入で盤面を制圧し、ブレードストームを叩き込む。",
+  "STSVALOMOD-JETT_CHARACTER.pronounObject": "彼女",
+  "STSVALOMOD-JETT_CHARACTER.possessiveAdjective": "彼女の",
+  "STSVALOMOD-JETT_CHARACTER.pronounPossessive": "彼女のもの",
+  "STSVALOMOD-JETT_CHARACTER.pronounSubject": "彼女",
+  "STSVALOMOD-JETT_CHARACTER.goldMonologue": "クレジットじゃないのか？ まあ、使えるなら何でもいいか。",
+  "STSVALOMOD-JETT_CHARACTER.eventDeathPrevention": "まだ倒れないよ。風が私を運んでくれる。",
+  "STSVALOMOD-JETT_CHARACTER.aromaPrinciple": "研ぎ澄まされた風とオゾンの香り。",
+  "STSVALOMOD-JETT_CHARACTER.cardsModifierTitle": "ジェットのカード",
+  "STSVALOMOD-JETT_CHARACTER.cardsModifierDescription": "ジェットの風・クナイ・戦術カードを報酬プールに追加する。",
+  "STSVALOMOD-JETT_CHARACTER.banter.alive.endTurnPing": "早くピークしようよ！",
+  "STSVALOMOD-JETT_CHARACTER.banter.dead.endTurnPing": "武器だけ回収して、ラウンド取って！"
+}
