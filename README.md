@@ -1,6 +1,6 @@
 # StSValoMod
 
-![StSValoMod](docs/media/hero.jpg)
+![StSValoMod](docs/media/hero-v2.jpg)
 
 『Slay the Spire 2』に『VALORANT』のジェットを追加する非公式Modです。ジェット固有のカード101枚、滞空とクナイ、戦闘ごとの武器購入、アルティメット「ブレードストーム」を追加します。
 
@@ -73,27 +73,27 @@ python scripts/package_release.py --output dist/StSValoMod.zip
 ゲーム内と同じカード形式で掲載しています。効果の詳細は [docs/DESIGN.md](docs/DESIGN.md) を参照してください。全101枚です。
 
 ### 基本カード（4枚）
-![基本カード](docs/media/cards-basic.jpg)
+![基本カード](docs/media/cards-basic-v2.jpg)
 
 ### トークン（3枚）
-![トークン](docs/media/cards-token.jpg)
+![トークン](docs/media/cards-token-v2.jpg)
 
 ### コモンカード（20枚）
-![コモンカード](docs/media/cards-common.jpg)
+![コモンカード](docs/media/cards-common-v2.jpg)
 
 ### アンコモンカード（38枚）
-![アンコモンカード 1/2](docs/media/cards-uncommon-1.jpg)
-![アンコモンカード 2/2](docs/media/cards-uncommon-2.jpg)
+![アンコモンカード 1/2](docs/media/cards-uncommon-1-v2.jpg)
+![アンコモンカード 2/2](docs/media/cards-uncommon-2-v2.jpg)
 
 ### レアカード（30枚）
-![レアカード 1/2](docs/media/cards-rare-1.jpg)
-![レアカード 2/2](docs/media/cards-rare-2.jpg)
+![レアカード 1/2](docs/media/cards-rare-1-v2.jpg)
+![レアカード 2/2](docs/media/cards-rare-2-v2.jpg)
 
 ### エンシェント（2枚）
-![エンシェント](docs/media/cards-ancient.jpg)
+![エンシェント](docs/media/cards-ancient-v2.jpg)
 
 ### 武器購入（4枚）
-![武器購入](docs/media/cards-weapons.jpg)
+![武器購入](docs/media/cards-weapons-v2.jpg)
 
 ## レリック
 ![レリック](docs/media/relics.jpg)
