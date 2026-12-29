@@ -345,7 +345,9 @@ def save_card(slug: str, im: Image.Image) -> None:
 
 
 def save_relic(slug: str, im_rgba: Image.Image) -> None:
-    big = trim_and_pad_square(im_rgba, 256, pad_ratio=0.06)
+    # Leave the bronze crest more breathing room so the upgrade grows at HUD scale.
+    padding = 0.11 if slug == "windwalkers_crest" else 0.06
+    big = trim_and_pad_square(im_rgba, 256, pad_ratio=padding)
     big.save(RELIC_BIG_DIR / f"{slug}.png", "PNG")
     small = big.resize((128, 128), Image.Resampling.LANCZOS)
     small.save(RELIC_DIR / f"{slug}.png", "PNG")
@@ -430,6 +432,19 @@ def slice_card_portraits(expected: set[str]) -> None:
             save_card(slug, art)
 
 
+def slice_relics() -> None:
+    with Image.open(RAW_DIR / "relics.png") as sheet:
+        if sheet.size != (1536, 1024) or sheet.mode != "RGBA":
+            raise ValueError("Expected a 1536x1024 RGBA relic sheet")
+        # The wind trail in the bottom-right cell extends past the grid line.
+        for y, xs, names in (
+            (0, (0, 512, 1024, 1536), ("windwalkers_crest", "galewalkers_crest", "spare_kunai_holster")),
+            (512, (0, 512, 960, 1536), ("updraft_boots", "radiant_gun_buddy", "unleashed_gale")),
+        ):
+            for i, slug in enumerate(names):
+                save_relic(slug, sheet.crop((xs[i], y, xs[i + 1], y + 512)))
+
+
 def slice_expansion_icons() -> None:
     icons = Image.open(RAW_DIR / "expansion_icons.png")
     if icons.size != (1448, 1086) or icons.mode != "RGBA":
@@ -438,17 +453,15 @@ def slice_expansion_icons() -> None:
     xs = (0, 362, 716, 1075, icons.width)
     ys = (0, 356, 704, icons.height)
     names = (
-        "galewalkers_crest", "delayed_kunai_power", "spare_blade_power", "gale_momentum_power",
+        "delayed_kunai_power", "spare_blade_power", "gale_momentum_power",
         "focus_sight_power", "veil_of_mist_power", "all_or_nothing_power", "bounty_contract_power",
         "heavy_impact_power", "breach_tempo_power", "phantom_step_power", "storm_ascension_power",
     )
-    for index, slug in enumerate(names):
+    # The first cell contains the retired upgraded crest.
+    for index, slug in enumerate(names, start=1):
         row, col = divmod(index, 4)
         icon = icons.crop((xs[col], ys[row], xs[col + 1], ys[row + 1]))
-        if index == 0:
-            save_relic(slug, icon)
-        else:
-            save_power(slug, icon)
+        save_power(slug, icon)
 
     with Image.open(RAW_DIR / "plays" / "powers.png") as icons:
         half = icons.width // 2
@@ -492,16 +505,8 @@ def main() -> None:
         save_card("card", original.crop((368, 366, 719, 718)))
     icons = slice_icons_sheet(RAW_DIR / "icons_sheet.png")
 
-    # 3. Relics (5)
-    relic_art: dict[str, Image.Image] = {
-        "windwalkers_crest": icons[(0, 0)],
-        "spare_kunai_holster": icons[(0, 1)],
-        "updraft_boots": icons[(0, 2)],
-        "radiant_gun_buddy": icons[(0, 3)],
-        "unleashed_gale": icons[(1, 0)],
-    }
-    for slug, img in relic_art.items():
-        save_relic(slug, img)
+    # 3. Relics (6)
+    slice_relics()
 
     # 4. Powers (20)
     rifle = icons[(3, 2)]

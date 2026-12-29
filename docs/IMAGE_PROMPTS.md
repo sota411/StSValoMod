@@ -76,9 +76,18 @@
 > Row 3: (1) two crossed silver kunai inside a glowing cyan ring, (2) close-up gleaming kunai blade tip with bright star glint, (3) sleek silver shield wrapped in cyan wind ribbons, (4) curving cyan wind slash with tiny amber sparks.
 > Row 4: (1) swirling bright cyan cyclone vortex icon, (2) small gold crown hovering above a cyan lightning-wind emblem with silver wings, (3) sleek dark-and-gold futuristic tactical rifle silhouette wrapped in faint cyan streaks, (4) curved glowing cyan upward drift arrow.
 
-## 強化レリックとパワーの原画
+## 現行のレリックとパワーの原画
 
-`raw_assets/expansion_icons.png` は透過PNGで、左上が「蒼風の羽根刃」、残りの11枠がパワーアイコン。各枠とファイル名の対応は `scripts/slice_assets.py` の `slice_expansion_icons()` に記載している。
+レリック6種の原画は `raw_assets/relics.png`（1536×1024の透過PNG）にまとめた。ジェットの装備やアビリティを題材に、『Slay the Spire 2』のレリックに合わせて太い輪郭と少ない色数で描いた。
+
+| 原画の配置 | 左 | 中央 | 右 |
+| --- | --- | --- | --- |
+| 上段 | 風読みの羽根刃 | 蒼風の羽根刃 | 予備クナイホルダー |
+| 下段 | アップドラフトブーツ | レディアント・ガンバディ | 解き放たれし疾風 |
+
+初期と強化後の羽根刃には、録画に映った「ブレードストーム」のクナイ3本を使った。初期はブロンズの色を基調にし、強化後はレディアントをイメージした金色の翼と星を加えた。小さく表示しても強化後のほうが大きく見えるように、初期の羽根刃だけ余白を広く取っている。
+
+`scripts/slice_assets.py` の `slice_relics()` が6種を切り出す。下段の右端にある風の軌跡が中央の枠まで伸びているため、境界を左に64ピクセルずらしている。`slice_expansion_icons()` は `raw_assets/expansion_icons.png` の左上にある旧版の羽根刃を飛ばし、残りの11枠からパワーアイコンを切り出す。
 
 ## 切り出し・加工手順
 
