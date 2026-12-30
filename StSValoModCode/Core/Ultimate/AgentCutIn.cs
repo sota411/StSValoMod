@@ -47,7 +47,7 @@ internal static class AgentCutIn
         game.AddChild(layer);
         if (!fade) PlayVoice(game, chamber ? ChamberVoices : JettVoices);
 
-        float duration = fade ? 1.35f : 0.88f;
+        const float duration = 1.35f;
         var tween = layer.CreateTween();
         tween.TweenMethod(Callable.From<float>(t => material.SetShaderParameter("elapsed", t)), 0f, duration, duration);
         tween.TweenCallback(Callable.From(layer.QueueFree));
