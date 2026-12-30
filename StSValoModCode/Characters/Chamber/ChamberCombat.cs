@@ -231,7 +231,6 @@ public sealed class ChamberCombat() : CustomSingletonModel(HookType.Combat)
         }
         if (player.Character is not ChamberCharacter agent) return;
         if (flags.Defense.Trigger()) await ValoCombatDirector.QueueOrRechargeSignatureAsync(player, agent, context);
-        if (flags.Defense.Count == 0) await PowerCmd.Remove<DefenseCountPower>(owner);
-        else await PowerCmd.Apply<DefenseCountPower>(context, owner, 1, owner, null);
+        await ValoCombatDirector.SyncRoleCountPowerAsync(player, context);
     }
 }

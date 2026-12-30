@@ -62,10 +62,7 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
         var state = ValoPlayerData.GetTurnFlags(player).Recon;
         if (manual ? state.TryReturn() : state.Progress())
             await ValoCombatDirector.QueueOrRechargeSignatureAsync(player, agent, context);
-        var power = player.Creature.GetPower<ReconCountPower>();
-        if (state.Count == 0 && power != null) await PowerCmd.Remove(power);
-        if (state.Count > 0 && power == null)
-            await PowerCmd.Apply<ReconCountPower>(context, player.Creature, state.Count, player.Creature, null);
+        await ValoCombatDirector.SyncRoleCountPowerAsync(player, context);
     }
 
     internal static NightmareCard[] Nightmares(Player player, params PileType[] piles) =>

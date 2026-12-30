@@ -95,7 +95,7 @@
 
   "STSVALOMOD-DEFENSE_COUNT_POWER.title": "Defense",
   "STSVALOMOD-DEFENSE_COUNT_POWER.description": "Gain 1 when Trademark or Intercept triggers or a weapon fires at turn start. At 2, return Rendezvous to your hand (twice per turn).",
-  "STSVALOMOD-DEFENSE_COUNT_POWER.smartDescription": "[blue]{Amount}[/blue] Gain 1 when Trademark or Intercept triggers or a weapon fires at turn start. At 2, return Rendezvous to your hand (twice per turn).",
+  "STSVALOMOD-DEFENSE_COUNT_POWER.smartDescription": "[blue]{Amount}[/blue]. Gain 1 when Trademark or Intercept triggers or a weapon fires at turn start. At 2, return Rendezvous to your hand (twice per turn).",
   "STSVALOMOD-TRADEMARK_POWER.title": "Trademark",
   "STSVALOMOD-TRADEMARK_POWER.description": "Before an enemy attacks you, spend 1 to apply 1 Weak and 1 Vulnerable to it.",
   "STSVALOMOD-TRADEMARK_POWER.smartDescription": "[blue]{Amount}[/blue] Before an enemy attacks you, spend 1 to apply 1 Weak and 1 Vulnerable to it.",
@@ -195,7 +195,7 @@
   "STSVALOMOD-SEIZE_POWER.smartDescription": "Cannot gain Block this turn.",
   "STSVALOMOD-SEIZE_POWER.title": "Seize",
   "STSVALOMOD-SEIZE_POWER.description": "Cannot gain Block this turn.",
-  "STSVALOMOD-RECON_COUNT_POWER.smartDescription": "Gain 1 when you Unseal or apply Trail with a card or power other than Haunt Eye. At 2, return Haunt Eye to hand up to twice per turn.",
+  "STSVALOMOD-RECON_COUNT_POWER.smartDescription": "[blue]{Amount}[/blue]. Gain 1 when you Unseal or apply Trail with a card or power other than Haunt Eye. At 2, return Haunt Eye to hand up to twice per turn.",
   "STSVALOMOD-RECON_COUNT_POWER.title": "Recon Count",
   "STSVALOMOD-RECON_COUNT_POWER.description": "Gain 1 when you Unseal or apply Trail with a card or power other than Haunt Eye. At 2, return Haunt Eye to hand up to twice per turn.",
   "STSVALOMOD-FADE_ECO_POWER.smartDescription": "Save your Creds. Shadow Eco costs 0.",

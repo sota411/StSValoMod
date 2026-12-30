@@ -63,10 +63,11 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         await ChamberCombat.StartTurn(player, choiceContext);
     }
 
-    public override Task AfterPlayerTurnStartEarly(PlayerChoiceContext choiceContext, Player player)
+    public override async Task AfterPlayerTurnStartEarly(PlayerChoiceContext choiceContext, Player player)
     {
-        if (player.Character is IValoAgentCharacter and not ChamberCharacter) ResetTurn(player);
-        return Task.CompletedTask;
+        if (player.Character is not IValoAgentCharacter) return;
+        if (player.Character is not ChamberCharacter) ResetTurn(player);
+        await SyncHudPowersAsync(player, choiceContext);
     }
 
     private static void ResetTurn(Player player)
@@ -615,20 +616,38 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
             else ultPower.SetAmount(ultCharge, silent: true);
         }
 
-        if (player.Character is IValoAgentCharacter { AgentRole: ValoAgentRole.Duelist })
+        await SyncRoleCountPowerAsync(player, choiceContext);
+    }
+
+    public static async Task SyncRoleCountPowerAsync(Player player, PlayerChoiceContext choiceContext)
+    {
+        var creature = player.Creature;
+        if (!creature.IsAlive || player.Character is not IValoAgentCharacter agent) return;
+        switch (agent.AgentRole)
         {
-            int entry = ValoPlayerData.GetEntry(player).Count;
-            var entryPower = creature.GetPower<DuelistEntryPower>();
-            if (entryPower == null && entry > 0)
-            {
-                await PowerCmd.Apply<DuelistEntryPower>(choiceContext, creature, entry, creature, null, silent: true);
-            }
-            else if (entryPower != null)
-            {
-                if (entry <= 0) await PowerCmd.Remove<DuelistEntryPower>(creature);
-                else entryPower.SetAmount(entry, silent: true);
-            }
+            case ValoAgentRole.Duelist:
+                await EnsureCounterPowerAsync<DuelistEntryPower>(creature, choiceContext, ValoPlayerData.GetEntry(player).Count);
+                break;
+            case ValoAgentRole.Sentinel:
+                await EnsureCounterPowerAsync<DefenseCountPower>(creature, choiceContext, ValoPlayerData.GetTurnFlags(player).Defense.Count);
+                break;
+            case ValoAgentRole.Initiator:
+                await EnsureCounterPowerAsync<ReconCountPower>(creature, choiceContext, ValoPlayerData.GetTurnFlags(player).Recon.Count);
+                break;
         }
+    }
+
+    private static async Task EnsureCounterPowerAsync<TPower>(Creature creature, PlayerChoiceContext choiceContext, int count)
+        where TPower : PowerModel
+    {
+        var power = creature.GetPower<TPower>();
+        if (power == null)
+        {
+            // PowerCmd.Apply skips amount 0, so create the visible buff first, then show the real count.
+            await PowerCmd.Apply<TPower>(choiceContext, creature, 1m, creature, null, silent: true);
+            power = creature.GetPower<TPower>();
+        }
+        power?.SetAmount(count, silent: true);
     }
 }
 

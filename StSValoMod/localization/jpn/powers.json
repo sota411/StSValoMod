@@ -95,7 +95,7 @@
 
   "STSVALOMOD-DEFENSE_COUNT_POWER.title": "防衛カウント",
   "STSVALOMOD-DEFENSE_COUNT_POWER.description": "トレードマークか迎撃の作動時と、ターン開始時に特注武器を使うたびに1増える。2になるとランデブーが手札に戻る（毎ターン2回まで）。",
-  "STSVALOMOD-DEFENSE_COUNT_POWER.smartDescription": "[blue]{Amount}[/blue] トレードマークか迎撃の作動時と、ターン開始時に特注武器を使うたびに1増える。2になるとランデブーが手札に戻る（毎ターン2回まで）。",
+  "STSVALOMOD-DEFENSE_COUNT_POWER.smartDescription": "現在[blue]{Amount}[/blue]。トレードマークか迎撃の作動時と、ターン開始時に特注武器を使うたびに1増える。2になるとランデブーが手札に戻る（毎ターン2回まで）。",
   "STSVALOMOD-TRADEMARK_POWER.title": "トレードマーク",
   "STSVALOMOD-TRADEMARK_POWER.description": "敵の攻撃直前に1消費し、その敵に脱力1と弱体1を付与する。",
   "STSVALOMOD-TRADEMARK_POWER.smartDescription": "[blue]{Amount}[/blue] 敵の攻撃直前に1消費し、その敵に脱力1と弱体1を付与する。",
@@ -195,7 +195,7 @@
   "STSVALOMOD-SEIZE_POWER.smartDescription": "このターン、ブロックを得られない。",
   "STSVALOMOD-SEIZE_POWER.title": "シーズ",
   "STSVALOMOD-SEIZE_POWER.description": "このターン、ブロックを得られない。",
-  "STSVALOMOD-RECON_COUNT_POWER.smartDescription": "解呪するか、ホウント以外のカードやパワーで痕跡を付与すると1増える。2たまるとホウントが手札に戻る（毎ターン2回まで）。",
+  "STSVALOMOD-RECON_COUNT_POWER.smartDescription": "現在[blue]{Amount}[/blue]。解呪するか、ホウント以外のカードやパワーで痕跡を付与すると1増える。2たまるとホウントが手札に戻る（毎ターン2回まで）。",
   "STSVALOMOD-RECON_COUNT_POWER.title": "索敵カウント",
   "STSVALOMOD-RECON_COUNT_POWER.description": "解呪するか、ホウント以外のカードやパワーで痕跡を付与すると1増える。2たまるとホウントが手札に戻る（毎ターン2回まで）。",
   "STSVALOMOD-FADE_ECO_POWER.smartDescription": "クレジットを温存する。闇のエコのコストが0になる。",

@@ -32,14 +32,21 @@ for kind, folder, count, small, big in (
         for lang in ("eng", "jpn")
     ]
     assert eng.keys() == jpn.keys(), eng.keys() ^ jpn.keys()
+    if kind == "powers":
+        for name in ("DUELIST_ENTRY_POWER", "DEFENSE_COUNT_POWER", "RECON_COUNT_POWER"):
+            key = f"STSVALOMOD-{name}.smartDescription"
+            for loc in (eng, jpn):
+                if "{Amount}" not in loc[key]:
+                    errors.append(f"{key}: missing visible Amount")
     if kind == "cards":
         for name in ("PROWLER", "PROWLER_AMBUSH", "IF_I_NEVER_SLEEP", "HUSH_MONEY", "NIGHTMARE_HOUND"):
             key = f"STSVALOMOD-{name}.description"
             if "手札の悪夢を1枚選" not in jpn[key] or "from your hand" not in eng[key]:
                 errors.append(f"{key}: missing Nightmare selection from hand")
-        with Image.open(MOD / "images/charui/fade_cutin.png") as cutin:
-            if cutin.width < 1500:
-                errors.append("Fade cut-in too small for fullscreen")
+        for name in ("ult_cutin", "chamber_cutin", "fade_cutin"):
+            with Image.open(MOD / "images/charui" / f"{name}.png") as cutin:
+                if cutin.width < 1500:
+                    errors.append(f"{name} too small for fullscreen")
     ids = [k.removesuffix(".title") for k in eng if k.endswith(".title")]
     assert len(ids) == count, (kind, len(ids))
     fallback = {"cards": "card.png", "relics": "relic.png", "powers": "power.png"}[kind]
