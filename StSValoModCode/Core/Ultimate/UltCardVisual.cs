@@ -20,6 +20,13 @@ internal static class UltCardVisual
     private sealed record FrameStyle(Color Tint, Material? Material);
     private static readonly ConditionalWeakTable<CanvasItem, FrameStyle> OriginalStyles = new();
 
+    private static readonly Lazy<ShaderMaterial> Chains = new(() =>
+    {
+        var material = NightmareCard.CreateCurseMaterial();
+        material.SetShaderParameter("portrait", true);
+        return material;
+    });
+
     private static readonly Lazy<ShaderMaterial> RifleShine = new(() => CreateFoil(chamber: true, portrait: true));
 
     internal static ShaderMaterial CreateFoil(bool chamber, bool portrait = false, bool fade = false)
@@ -38,6 +45,12 @@ internal static class UltCardVisual
     private static void AfterReload(NCard __instance)
     {
         if (!__instance.IsNodeReady() || __instance.Model == null || __instance.Body == null) return;
+
+        if (__instance.Model is NightmareCard && __instance.Visibility == ModelVisibility.Visible)
+        {
+            string portrait = __instance.Model.Rarity == CardRarity.Ancient ? "%AncientPortrait" : "%Portrait";
+            __instance.GetNode<TextureRect>(portrait).Material = Chains.Value;
+        }
 
         bool isChamberUlt = __instance.Model is TourDeForce;
         // NCard resets portrait materials on reload. Leave its hidden-card blur intact.

@@ -36,7 +36,6 @@ internal static class AgentCutIn
         var layer = new CanvasLayer { Layer = 100 };
         var material = new ShaderMaterial { Shader = shader };
         if (jett != null) material.SetShaderParameter("jett", jett);
-        if (fade) material.SetShaderParameter("prowler", ResourceLoader.Load<Texture2D>("res://StSValoMod/images/card_portraits/prowler.png"));
         layer.AddChild(new TextureRect
         {
             Texture = texture,
@@ -48,7 +47,7 @@ internal static class AgentCutIn
         game.AddChild(layer);
         if (!fade) PlayVoice(game, chamber ? ChamberVoices : JettVoices);
 
-        const float duration = 0.88f;
+        float duration = fade ? 1.35f : 0.88f;
         var tween = layer.CreateTween();
         tween.TweenMethod(Callable.From<float>(t => material.SetShaderParameter("elapsed", t)), 0f, duration, duration);
         tween.TweenCallback(Callable.From(layer.QueueFree));
