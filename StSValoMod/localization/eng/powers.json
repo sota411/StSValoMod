@@ -153,7 +153,7 @@
   "STSVALOMOD-ARMS_DEALER_POWER.title": "Arms Dealer",
   "STSVALOMOD-ARMS_DEALER_POWER.description": "Whenever a card is Exhausted, gain 250 Creds. If it is a [gold]Bespoke Weapon[/gold], also gain 1 Ultimate Point.",
   "STSVALOMOD-ARMS_DEALER_POWER.smartDescription": "Whenever a card is Exhausted, gain 250 Creds. If it is a [gold]Bespoke Weapon[/gold], also gain 1 Ultimate Point.",
-  "STSVALOMOD-AMERICAN_CHAMBER_POWER.title": "American Chamber",
+  "STSVALOMOD-AMERICAN_CHAMBER_POWER.title": "El Diablo",
   "STSVALOMOD-AMERICAN_CHAMBER_POWER.description": "[gold]Bespoke Weapons[/gold] and [gold]Headhunter Rounds[/gold] deal extra damage. At turn start, gain 1 [gold]Vulnerable[/gold].",
   "STSVALOMOD-AMERICAN_CHAMBER_POWER.smartDescription": "[gold]Bespoke Weapons[/gold] and [gold]Headhunter Rounds[/gold] deal [blue]{Amount}[/blue] extra damage. At turn start, gain 1 [gold]Vulnerable[/gold].",
   "STSVALOMOD-TWIN_ANCHORS_POWER.title": "Twin Anchors",

@@ -77,7 +77,6 @@ public sealed class CombatTurnFlags
     public Queue<(CardModel Template, bool Retain, bool Discount)> PendingWeapons { get; } = new();
     public bool PrecisionUsed { get; set; }
     public bool DiscountUsed { get; set; }
-    public bool LoseBlockAtEnd { get; set; }
     public int EndTurnDamage { get; set; }
     public int PendingRounds { get; set; }
     public bool ResolvingKeptWeapons { get; set; }
@@ -118,7 +117,7 @@ public sealed class CombatTurnFlags
     public void ResetTurn()
     {
         Defense.ResetTurn();
-        PrecisionUsed = DiscountUsed = LoseBlockAtEnd = false;
+        PrecisionUsed = DiscountUsed = false;
         EndTurnDamage = 0;
         ResolvingKeptWeapons = Intercepting = Retained = PlayedRendezvous = FirstBloodUsed = false;
         VipDraws = SlowTriggers = DebuffsStopped = 0;

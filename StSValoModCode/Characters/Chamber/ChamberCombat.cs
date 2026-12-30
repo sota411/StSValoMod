@@ -117,14 +117,6 @@ public sealed class ChamberCombat() : CustomSingletonModel(HookType.Combat)
         }
     }
 
-    public override async Task AfterSideTurnEnd(PlayerChoiceContext context, CombatSide side, IEnumerable<Creature> participants)
-    {
-        if (side != CombatSide.Player) return;
-        foreach (var owner in participants)
-            if (owner.Player is { } player && ValoPlayerData.GetTurnFlags(player).LoseBlockAtEnd)
-                await CreatureCmd.LoseBlock(context, owner, owner.Block, owner);
-    }
-
     private static async Task DamageAll(Player player, int amount, PlayerChoiceContext context)
     {
         foreach (var target in player.Creature.CombatState!.HittableEnemies.ToArray())

@@ -153,7 +153,7 @@
   "STSVALOMOD-ARMS_DEALER_POWER.title": "武器商人",
   "STSVALOMOD-ARMS_DEALER_POWER.description": "カードが[gold]廃棄[/gold]されるたびクレジットを250得る。 [gold]特注武器[/gold]ならさらにULTを1得る。",
   "STSVALOMOD-ARMS_DEALER_POWER.smartDescription": "カードが[gold]廃棄[/gold]されるたびクレジットを250得る。 [gold]特注武器[/gold]ならさらにULTを1得る。",
-  "STSVALOMOD-AMERICAN_CHAMBER_POWER.title": "アメリカンチェンバー",
+  "STSVALOMOD-AMERICAN_CHAMBER_POWER.title": "エル･ディアブロ",
   "STSVALOMOD-AMERICAN_CHAMBER_POWER.description": "この戦闘中、[gold]特注武器[/gold]と[gold]ヘッドハンター弾[/gold]のダメージが増加する。 毎ターン開始時、自分に[gold]弱体[/gold]1を付与する。",
   "STSVALOMOD-AMERICAN_CHAMBER_POWER.smartDescription": "この戦闘中、[gold]特注武器[/gold]と[gold]ヘッドハンター弾[/gold]のダメージが[blue]{Amount}[/blue]増加する。 毎ターン開始時、自分に[gold]弱体[/gold]1を付与する。",
   "STSVALOMOD-TWIN_ANCHORS_POWER.title": "黄金時代の双極",
