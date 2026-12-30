@@ -209,5 +209,17 @@
   "STSVALOMOD-FADE_BULLDOG_POWER.description": "Attacks deal 3 more damage to marked enemies. Apply 1 Trail to a random enemy each turn.",
   "STSVALOMOD-FADE_ODIN_POWER.smartDescription": "Applying Trail deals 4 damage through Block. Marked enemies keep all Decay.",
   "STSVALOMOD-FADE_ODIN_POWER.title": "Odin",
-  "STSVALOMOD-FADE_ODIN_POWER.description": "Applying Trail deals 4 damage through Block. Marked enemies keep all Decay."
+  "STSVALOMOD-FADE_ODIN_POWER.description": "Applying Trail deals 4 damage through Block. Marked enemies keep all Decay.",
+  "STSVALOMOD-RED_THREAD_POWER.title": "Red Thread",
+  "STSVALOMOD-RED_THREAD_POWER.smartDescription": "At the start of your turn, apply {Amount} [gold]Trail[/gold] to ALL enemies.",
+  "STSVALOMOD-RED_THREAD_POWER.description": "At the start of your turn, apply some [gold]Trail[/gold] to ALL enemies.",
+  "STSVALOMOD-RANSOM_FUND_POWER.title": "Ransom Fund",
+  "STSVALOMOD-RANSOM_FUND_POWER.smartDescription": "The first time you Unseal each turn, gain {Amount} [gold]Block[/gold] and 250 Creds.",
+  "STSVALOMOD-RANSOM_FUND_POWER.description": "The first time you Unseal each turn, gain some [gold]Block[/gold] and 250 Creds.",
+  "STSVALOMOD-BEHIND_THE_VEIL_POWER.title": "Behind the Veil",
+  "STSVALOMOD-BEHIND_THE_VEIL_POWER.smartDescription": "After your opening draw each turn, if holding no Nightmare, gain {Amount} [gold]Block[/gold] and add Under the Bed.",
+  "STSVALOMOD-BEHIND_THE_VEIL_POWER.description": "After your opening draw each turn, if holding no Nightmare, gain some [gold]Block[/gold] and add Under the Bed.",
+  "STSVALOMOD-TWIN_GUARDIANS_POWER.title": "Twin Guardians",
+  "STSVALOMOD-TWIN_GUARDIANS_POWER.smartDescription": "Whenever you Unseal a Nightmare, gain {Amount} [gold]Block[/gold].",
+  "STSVALOMOD-TWIN_GUARDIANS_POWER.description": "Whenever you Unseal a Nightmare, gain some [gold]Block[/gold]."
 }

@@ -92,10 +92,7 @@ public sealed class FaceYourFear() : FadeCard(1, CardType.Skill, CardRarity.Unco
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        var cards = FadeCombat.Nightmares(Owner, PileType.Hand)
-            .Where(c => c.CanPlay(out var reason, out _) || reason == UnplayableReason.EnergyCostTooHigh).ToArray();
-        foreach (var card in await FadeCombat.Choose(Owner, context, cards))
-            await CardCmd.AutoPlay(context, card, card.TargetType == TargetType.AnyEnemy ? PriorityTarget : null);
+        await PlayNightmares(context, 1);
     }
 
     protected override void OnUpgrade()

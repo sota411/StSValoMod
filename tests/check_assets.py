@@ -23,9 +23,9 @@ FULL_ART = {
 errors = []
 expected_by_dir: dict[Path, set[str]] = {}
 for kind, folder, count, small, big in (
-    ("cards", "card_portraits", 281, (250, 190), (500, 380)),
+    ("cards", "card_portraits", 335, (250, 190), (500, 380)),
     ("relics", "relics", 18, (128, 128), (256, 256)),
-    ("powers", "powers", 70, (64, 64), (256, 256)),
+    ("powers", "powers", 74, (64, 64), (256, 256)),
 ):
     eng, jpn = [
         json.loads((MOD / "localization" / lang / f"{kind}.json").read_text(encoding="utf-8"))
@@ -39,7 +39,9 @@ for kind, folder, count, small, big in (
                 if "{Amount}" not in loc[key]:
                     errors.append(f"{key}: missing visible Amount")
     if kind == "cards":
-        for name in ("PROWLER", "PROWLER_AMBUSH", "IF_I_NEVER_SLEEP", "HUSH_MONEY", "NIGHTMARE_HOUND"):
+        for name in ("PROWLER", "PROWLER_AMBUSH", "IF_I_NEVER_SLEEP", "HUSH_MONEY", "NIGHTMARE_HOUND",
+                     "BREAK_THE_SEAL", "FIRST_LIGHT", "TIDAL_SURGE", "TIGHTEN_THE_GRIP", "LOOSE_ENDS",
+                     "PROWLER_POUNCE", "RAKE", "READ_THEIR_FEAR", "FORBIDDEN_GIFT", "DEFUSE_UNDER_FIRE"):
             key = f"STSVALOMOD-{name}.description"
             if "手札の悪夢を1枚選" not in jpn[key] or "from your hand" not in eng[key]:
                 errors.append(f"{key}: missing Nightmare selection from hand")

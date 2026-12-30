@@ -16,7 +16,7 @@ namespace StSValoMod.StSValoModCode.Characters.Fade;
 
 public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
 {
-    private static int TrailAmount(Player player, Creature enemy) =>
+    internal static int TrailAmount(Player player, Creature enemy) =>
         enemy.GetPowerInstances<TrailPower>().FirstOrDefault(p => p.Applier == player.Creature)?.Amount ?? 0;
 
     internal static bool Marked(Player player, Creature enemy) => TrailAmount(player, enemy) > 0;
@@ -113,6 +113,15 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
             await CreatureCmd.GainBlock(owner, 4, ValueProp.Unpowered, null);
             await CardPileCmd.Draw(context, 1, player);
         }
+        int guard = owner.GetPowerAmount<TwinGuardiansPower>();
+        if (flags.UnsealedThisTurn == 1 && owner.GetPower<RansomFundPower>() is { } ransom)
+        {
+            guard += ransom.Amount;
+            ValoPlayerData.GetCreds(player).AddCreds(250);
+            ValoPlayerData.PersistCreds(player);
+            await ValoCombatDirector.SyncHudPowersAsync(player, context);
+        }
+        if (guard > 0) await CreatureCmd.GainBlock(owner, guard, ValueProp.Unpowered, null);
         if (player.GetRelic<BlackmailDossier>() != null)
             await Decay(player, context, Target(player), 2);
         if (owner.GetPower<BugInTheWebPower>() is { } bug && Target(player) is { } enemy)
@@ -139,6 +148,8 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
             await Fetch(player, context, true, PileType.Draw);
             await Trail(player, context, Enemies(player), 1, recon: false);
         }
+        if (player.Creature.GetPower<RedThreadPower>() is { } thread)
+            await Trail(player, context, Enemies(player), thread.Amount);
         if (player.GetRelic<AbyssalNightmare>() != null) await PlayerCmd.GainEnergy(1, player);
         for (int i = 0; i < player.Creature.GetPowerAmount<EndlessNightmarePower>(); i++)
             await Fetch(player, context, true, PileType.Exhaust, PileType.Discard);
@@ -150,6 +161,14 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
             await Trail(player, context, [target], 1);
         if (player.GetRelic<RangeCellKey>() != null && Nightmares(player, PileType.Hand).Length == 0)
             await Fetch(player, context, false, PileType.Draw);
+        if (player.Creature.GetPower<BehindTheVeilPower>() is { } veil &&
+            Nightmares(player, PileType.Hand).Length == 0)
+        {
+            await CreatureCmd.GainBlock(player.Creature, veil.Amount, ValueProp.Unpowered, null);
+            if (player.PlayerCombatState!.Hand.Cards.Count < HandSpaceRules.MaxHandSize)
+                await CardPileCmd.AddGeneratedCardToCombat(player.Creature.CombatState!.CreateCard<UnderTheBed>(player),
+                    PileType.Hand, player);
+        }
     }
 
     public override async Task BeforeSideTurnEnd(PlayerChoiceContext context, CombatSide side, IEnumerable<Creature> participants)

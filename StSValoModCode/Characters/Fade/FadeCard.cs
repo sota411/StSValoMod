@@ -31,20 +31,38 @@ public abstract class FadeCard(int cost, CardType type, CardRarity rarity, Targe
         get
         {
             if (this is not (FadeStrike or FadeDefend or FollowTheTrail or NightmareSnare or NowhereToRun
-                or ShadowEco or RevealTheDark or SuffocatingDread or Blackmail))
+                or ShadowEco or RevealTheDark or SuffocatingDread or Blackmail
+                or CutOffRetreat or RedThread or CrossedPaths or BloodScent or ShatterArmor
+                or RunningOut or FrenzyBurst or SuppressiveFire or MarketSweep or AllEyesOnYou
+                or BlackFlood or CrushingGrasp or NoWayOut or SolitaryConfinement))
                 foreach (var tip in Rules) yield return tip;
             if (this is LivingNightmare or NightmareSnare or CreepingGloom or NowhereToRun or Seize or FrayedNerves
-                or WakingTerror or SuffocatingDread or NightmareTakeThem or GiveHimBack or HazeOfIstanbul or NightmareHound or Nightfall)
+                or WakingTerror or SuffocatingDread or NightmareTakeThem or GiveHimBack or HazeOfIstanbul or NightmareHound or Nightfall
+                or FirstLight or DrowningDream or CrackedReflection or SilentScream or WitchingHour
+                or BloodScent or ShatterArmor or TidalSurge or RunningOut or SleepParalysis
+                or BlackFlood or CrushingGrasp or NoWayOut or SolitaryConfinement or BindBreach)
                 yield return HoverTipFactory.FromPower<NightmareDecayPower>();
             if (this is HauntEye or Prowler or ProwlerAmbush or NightmareHound or FollowTheTrail or NightmareSnare or ShadowBite or SleeplessNight or CreepingGloom
-                or DarkTide or BugInTheWeb or FrayedNerves or ShadowEco or WakingTerror or Blackmail or Nightfall)
+                or DarkTide or BugInTheWeb or FrayedNerves or ShadowEco or WakingTerror or Blackmail or Nightfall
+                or CutOffRetreat or EyeLevel or SilentScream or WitchingHour or RooftopLineup
+                or RedThread or CrossedPaths or BloodScent or TightenTheGrip or SuppressiveFire
+                or MarketSweep or SunkenCity or FeralHowl or SleepParalysis or PredatorsGaze
+                or AllEyesOnYou or BlackFlood or NoWayOut or EyesInTheSky or BindBreach)
                 yield return HoverTipFactory.FromPower<TrailPower>();
             if (this is DoublePeek or HauntEye or WhisperOfDread)
                 yield return HoverTipFactory.FromCard<StareIntoTheDark>();
             if (this is SiteHold or HauntEye or WhisperOfDread)
                 yield return HoverTipFactory.FromCard<SleeplessNight>();
-            if (this is NightmareOrb)
+            if (this is NightmareOrb or EyeLevel or BackAlley)
                 yield return HoverTipFactory.FromCard<LivingNightmare>();
+            if (this is KarabasanShorty) yield return HoverTipFactory.FromCard<CreepingGloom>();
+            if (this is RooftopLineup) yield return HoverTipFactory.FromCard<SilentScream>();
+            if (this is DarkGlass) yield return HoverTipFactory.FromCard<DrowningDream>();
+            if (this is BehindTheVeil) yield return HoverTipFactory.FromCard<UnderTheBed>();
+            if (this is ForbiddenGift) yield return HoverTipFactory.FromCard<SunkenCity>();
+            if (this is ForbiddenGift) yield return HoverTipFactory.FromCard<FalseAwakening>();
+            if (this is EyesInTheSky) yield return HoverTipFactory.FromCard<FeralHowl>();
+            if (this is EyesInTheSky) yield return HoverTipFactory.FromCard<SleepParalysis>();
             if (this is HauntEye or RevealTheDark) yield return HoverTipFactory.FromPower<ReconCountPower>();
         }
     }
@@ -79,11 +97,51 @@ public abstract class FadeCard(int cost, CardType type, CardRarity rarity, Targe
             await CreatureCmd.Damage(context, enemy, damage, ValueProp.Move, Owner.Creature, this, null);
     }
 
+    protected int HeldNightmares => Owner.PlayerCombatState!.Hand.Cards.Count(c => c is NightmareCard);
+    protected int Marks(Creature? enemy) => enemy == null ? 0 : FadeCombat.TrailAmount(Owner, enemy);
+    protected int MyDecay(Creature? enemy) =>
+        enemy?.GetPowerInstances<NightmareDecayPower>().FirstOrDefault(p => p.Applier == Owner.Creature)?.Amount ?? 0;
+
+    protected Task MarkAll(PlayerChoiceContext context, int amount) =>
+        FadeCombat.Trail(Owner, context, Enemies, amount, this);
+
+    protected async Task DecayAll(PlayerChoiceContext context, int amount)
+    {
+        foreach (var enemy in Enemies) await Decay(context, enemy, amount);
+    }
+
+    protected Task LoseHealth(PlayerChoiceContext context, int amount) =>
+        CreatureCmd.Damage(context, Owner.Creature, amount, ValueProp.Unpowered | ValueProp.Unblockable,
+            Owner.Creature, this, null);
+
+    protected async Task PlayNightmares(PlayerChoiceContext context, int max)
+    {
+        var cards = FadeCombat.Nightmares(Owner, PileType.Hand)
+            .Where(c => c.CanPlay(out var reason, out _) || reason == UnplayableReason.EnergyCostTooHigh).ToArray();
+        foreach (var card in await FadeCombat.Choose(Owner, context, cards, max, optional: max > 1))
+        {
+            if (!Owner.Creature.IsAlive || Enemies.Length == 0) break;
+            if (card.Pile?.Type == PileType.Hand)
+                await CardCmd.AutoPlay(context, card, card.TargetType == TargetType.AnyEnemy ? PriorityTarget : null);
+        }
+    }
+
+    protected async Task OfferNightmare<TAttack, TSkill>(PlayerChoiceContext context)
+        where TAttack : NightmareCard where TSkill : NightmareCard
+    {
+        await ValoCombatDirector.FlushPendingReturnsAsync(Owner, context);
+        if (Enemies.Length == 0 || Owner.PlayerCombatState!.Hand.Cards.Count >= HandSpaceRules.MaxHandSize) return;
+        var choice = await CardSelectCmd.FromChooseACardScreen(context,
+            [CombatState!.CreateCard<TAttack>(Owner), CombatState.CreateCard<TSkill>(Owner)],
+            Owner, canSkip: true);
+        if (choice != null) await CardPileCmd.AddGeneratedCardToCombat(choice, PileType.Hand, Owner);
+    }
+
     protected async Task SupplyNightmare<T>(PlayerChoiceContext context) where T : NightmareCard
     {
         if (Enemies.Length == 0) return;
         await ValoCombatDirector.FlushPendingReturnsAsync(Owner, context);
-        if (!Owner.PlayerCombatState!.Hand.Cards.Any(c => c is NightmareCard))
+        if (HeldNightmares == 0 && Owner.PlayerCombatState!.Hand.Cards.Count < HandSpaceRules.MaxHandSize)
             await CardPileCmd.AddGeneratedCardToCombat(CombatState!.CreateCard<T>(Owner), PileType.Hand, Owner);
     }
 
@@ -95,10 +153,7 @@ public abstract class FadeCard(int cost, CardType type, CardRarity rarity, Targe
             : FadeCombat.Nightmares(Owner, PileType.Draw, PileType.Discard);
         if (!exhausted && pool.Length == 0 && space > 0)
         {
-            var choice = await CardSelectCmd.FromChooseACardScreen(context,
-                [CombatState!.CreateCard<StareIntoTheDark>(Owner), CombatState.CreateCard<SleeplessNight>(Owner)],
-                Owner, canSkip: true);
-            if (choice != null) await CardPileCmd.AddGeneratedCardToCombat(choice, PileType.Hand, Owner);
+            await OfferNightmare<StareIntoTheDark, SleeplessNight>(context);
             return;
         }
         foreach (var card in await FadeCombat.Choose(Owner, context, pool, Math.Min(space, exhausted ? 2 : 1), exhausted))

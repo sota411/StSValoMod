@@ -209,5 +209,17 @@
   "STSVALOMOD-FADE_BULLDOG_POWER.description": "痕跡がある敵へのアタックダメージが3増える。毎ターン開始時、ランダムな敵1体に痕跡1を付与する。",
   "STSVALOMOD-FADE_ODIN_POWER.smartDescription": "痕跡を付与するとブロックを無視して4ダメージを与える。痕跡がある敵の侵食は減少しない。",
   "STSVALOMOD-FADE_ODIN_POWER.title": "オーディン",
-  "STSVALOMOD-FADE_ODIN_POWER.description": "痕跡を付与するとブロックを無視して4ダメージを与える。痕跡がある敵の侵食は減少しない。"
+  "STSVALOMOD-FADE_ODIN_POWER.description": "痕跡を付与するとブロックを無視して4ダメージを与える。痕跡がある敵の侵食は減少しない。",
+  "STSVALOMOD-RED_THREAD_POWER.title": "赤い糸",
+  "STSVALOMOD-RED_THREAD_POWER.smartDescription": "ターン開始時、敵全体に[gold]痕跡[/gold]{Amount}を付与する。",
+  "STSVALOMOD-RED_THREAD_POWER.description": "ターン開始時、敵全体に[gold]痕跡[/gold]一定量を付与する。",
+  "STSVALOMOD-RANSOM_FUND_POWER.title": "身代金",
+  "STSVALOMOD-RANSOM_FUND_POWER.smartDescription": "毎ターン最初の[gold]解呪[/gold]時、{Amount}[gold]ブロック[/gold]と250クレジットを得る。",
+  "STSVALOMOD-RANSOM_FUND_POWER.description": "毎ターン最初の[gold]解呪[/gold]時、一定量[gold]ブロック[/gold]と250クレジットを得る。",
+  "STSVALOMOD-BEHIND_THE_VEIL_POWER.title": "帳の向こう",
+  "STSVALOMOD-BEHIND_THE_VEIL_POWER.smartDescription": "ターン開始時のドロー後、手札に悪夢がなければ、{Amount}[gold]ブロック[/gold]を得てベッドの下を1枚手札に加える。",
+  "STSVALOMOD-BEHIND_THE_VEIL_POWER.description": "ターン開始時のドロー後、手札に悪夢がなければ、一定量[gold]ブロック[/gold]を得てベッドの下を1枚手札に加える。",
+  "STSVALOMOD-TWIN_GUARDIANS_POWER.title": "一対の守護者",
+  "STSVALOMOD-TWIN_GUARDIANS_POWER.smartDescription": "悪夢を[gold]解呪[/gold]するたびに{Amount}[gold]ブロック[/gold]を得る。",
+  "STSVALOMOD-TWIN_GUARDIANS_POWER.description": "悪夢を[gold]解呪[/gold]するたびに一定量[gold]ブロック[/gold]を得る。"
 }

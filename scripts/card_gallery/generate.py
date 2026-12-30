@@ -79,6 +79,10 @@ def pages(source, game, output):
     if seen != expected:
         raise ValueError(f"Missing cards: {expected.keys() - seen.keys()}")
 
+    fade_counts = {section: sum(map(len, sheets.values())) for section, sheets in groups["fade"].items()}
+    if fade_counts != {"Basic": 5, "Common": 20, "Uncommon": 38, "Rare": 30, "Ancient": 2, "Token": 1, "Buy": 4}:
+        raise ValueError(f"Unexpected Fade pool: {fade_counts}")
+
     output.mkdir()
     for agent, name in AGENTS.items():
         sections = groups[agent]

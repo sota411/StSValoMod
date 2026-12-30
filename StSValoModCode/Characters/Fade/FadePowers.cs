@@ -23,6 +23,10 @@ public sealed class DeeperShadowPower : FadePower;
 public sealed class FrayedNervesPower : FadePower;
 public sealed class EndlessNightmarePower : FadePower;
 public sealed class HazeOfIstanbulPower : FadePower;
+public sealed class RedThreadPower : FadePower;
+public sealed class BehindTheVeilPower : FadePower;
+public sealed class RansomFundPower : FadePower;
+public sealed class TwinGuardiansPower : FadePower;
 public sealed class ReconCountPower : FadePower;
 
 public sealed class SeizePower : FadePower
