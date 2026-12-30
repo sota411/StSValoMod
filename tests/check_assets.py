@@ -77,6 +77,10 @@ for folder, expected in expected_by_dir.items():
         errors.append(f"Unused {folder.relative_to(MOD / 'images')}/{extra}")
 
 charui = MOD / "images" / "charui"
+for suffix in ("", "_locked"):
+    with Image.open(charui / f"char_select_fade{suffix}.png") as icon:
+        if icon.convert("RGBA").getchannel("A").getextrema() != (255, 255):
+            errors.append(f"Fade selection portrait{suffix} must fill the button")
 references = "\n".join(
     path.read_text(encoding="utf-8")
     for root in (MOD, MOD.parent / "StSValoModCode")

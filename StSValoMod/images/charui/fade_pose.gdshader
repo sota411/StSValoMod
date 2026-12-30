@@ -2,6 +2,7 @@ shader_type canvas_item;
 uniform float strike = 0.0;
 uniform float recoil = 0.0;
 uniform float ult = 0.0;
+uniform bool selection = false;
 
 varying vec4 tint;
 void vertex() {
@@ -13,6 +14,14 @@ void vertex() {
     point.y += (9.0 * recoil - 2.1 * inhale - 4.0 * ult) * chest;
     point.x += (1.7 * inhale - 18.0 * recoil + 30.0 * strike) * chest;
     point.x += head * sin(TIME * 1.4 + 0.35) * 1.4;
+    if (selection) {
+        float sway = sin(TIME * 1.4);
+        point.x += 3.4 * sway * chest;
+        point.y -= 2.4 * inhale * chest;
+        float hair = smoothstep(0.49, 0.57, UV.x) * smoothstep(0.04, 0.14, UV.y)
+                   * (1.0 - smoothstep(0.14, 0.20, UV.y));
+        point.x += 2.7 * sin(TIME * 2.8 - UV.y * 12.0) * hair;
+    }
     VERTEX = point;
 }
 
