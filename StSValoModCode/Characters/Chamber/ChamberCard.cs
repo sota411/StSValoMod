@@ -31,7 +31,7 @@ public abstract class ChamberCard(int cost, CardType type, CardRarity rarity, Ta
     protected Task<T?> Gain<T>(PlayerChoiceContext context, int amount) where T : PowerModel =>
         PowerCmd.Apply<T>(context, Owner.Creature, amount, Owner.Creature, this);
 
-    protected async Task Attack(PlayerChoiceContext context, CardPlay play, int hits = 1, decimal? damage = null)
+    protected async Task<bool> Attack(PlayerChoiceContext context, CardPlay play, int hits = 1, decimal? damage = null)
     {
         var attack = DamageCmd.Attack(damage ?? DynamicVars.Damage.BaseValue).WithHitCount(hits).FromCard(this, play);
         switch (TargetType)
@@ -41,6 +41,7 @@ public abstract class ChamberCard(int cost, CardType type, CardRarity rarity, Ta
             default: attack.Targeting(play.Target ?? throw new InvalidOperationException("Missing shot target.")); break;
         }
         await attack.WithHitFx("vfx/vfx_attack_slash").Execute(context);
+        return attack.Results.SelectMany(hit => hit).Any(result => result.WasBlockBroken);
     }
 
     protected async Task<DamageResult> Pierce(PlayerChoiceContext context, CardPlay play)
@@ -50,12 +51,7 @@ public abstract class ChamberCard(int cost, CardType type, CardRarity rarity, Ta
         return results.First(r => r.OriginalTarget == play.Target);
     }
 
-    protected async Task Credit(PlayerChoiceContext context, int amount)
-    {
-        ValoPlayerData.GetCreds(Owner).AddCreds(amount);
-        ValoPlayerData.PersistCreds(Owner);
-        await ValoCombatDirector.SyncHudPowersAsync(Owner, context);
-    }
+    protected Task Credit(PlayerChoiceContext context, int amount) => ChamberCombat.Credit(Owner, amount, context);
 }
 
 public abstract class BespokeWeapon(int tier, TargetType target = TargetType.AnyEnemy)

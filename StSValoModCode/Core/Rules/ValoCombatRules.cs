@@ -358,12 +358,19 @@ public sealed class DefenseState
     public int Count { get; private set; }
     private int _returns;
 
-    public void ResetTurn() => _returns = 0;
+    public bool ReachedTwoThisTurn { get; private set; }
+
+    public void ResetTurn()
+    {
+        _returns = 0;
+        ReachedTwoThisTurn = false;
+    }
 
     public bool Trigger()
     {
         if (++Count < 2) return false;
         Count = 0;
+        ReachedTwoThisTurn = true;
         return TryRecharge();
     }
 

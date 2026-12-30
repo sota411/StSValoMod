@@ -18,6 +18,13 @@ namespace StSValoMod.StSValoModCode.Characters.Chamber;
 
 public sealed class ChamberCombat() : CustomSingletonModel(HookType.Combat)
 {
+    internal static async Task Credit(Player player, int amount, PlayerChoiceContext context)
+    {
+        ValoPlayerData.GetCreds(player).AddCreds(amount);
+        ValoPlayerData.PersistCreds(player);
+        await ValoCombatDirector.SyncHudPowersAsync(player, context);
+    }
+
     internal static bool Marked(Creature enemy) => enemy.HasPower<WeakPower>() || enemy.HasPower<VulnerablePower>();
 
     internal static async Task StartTurn(Player player, PlayerChoiceContext context)
@@ -60,7 +67,19 @@ public sealed class ChamberCombat() : CustomSingletonModel(HookType.Combat)
 
     internal static async Task AfterDraw(Player player, PlayerChoiceContext context)
     {
-        var draws = ValoPlayerData.GetTurnFlags(player).VipDraws;
+        var flags = ValoPlayerData.GetTurnFlags(player);
+        int army = player.Creature.GetPowerAmount<OneManArmyPower>();
+        if (army > 0)
+        {
+            await PowerCmd.Apply<InterceptPower>(context, player.Creature, army * 5, player.Creature, null);
+            await ValoCombatDirector.AddUltDirectAsync(player, army, context);
+        }
+        int rounds = flags.PendingRounds + army;
+        flags.PendingRounds = 0;
+        if (rounds > 0) await Armory.Deal(player, ModelDb.Card<HeadhunterRound>(), context, count: rounds);
+        for (int i = 0; i < player.Creature.GetPowerAmount<FabronsMasterpiecePower>(); i++)
+            await Armory.Keep(player, Armory.RandomWeapon(player, 1, 4), context);
+        int draws = flags.VipDraws;
         if (draws > 0) await CardPileCmd.Draw(context, draws, player);
         var creature = player.Creature;
         for (int i = 0; i < creature.GetPowerAmount<FabronArmoryPower>(); i++)
@@ -80,7 +99,16 @@ public sealed class ChamberCombat() : CustomSingletonModel(HookType.Combat)
         foreach (var creature in participants)
         {
             if (creature.Player is not { } player || creature.IsDead) continue;
-            var weapons = PileType.Hand.GetPile(player).Cards.OfType<BespokeWeapon>().ToArray();
+            var hand = PileType.Hand.GetPile(player);
+            var flags = ValoPlayerData.GetTurnFlags(player);
+            int rounds = hand.Cards.Count(c => c is TriggerDiscipline);
+            if (rounds > 0)
+            {
+                flags.PendingRounds += rounds;
+                await PowerCmd.Apply<EnergyNextTurnPower>(context, creature, rounds, creature, null);
+            }
+            if (flags.EndTurnDamage > 0) await DamageAll(player, flags.EndTurnDamage, context);
+            var weapons = hand.Cards.OfType<BespokeWeapon>().ToArray();
             if (weapons.Length == 0) continue;
             if (player.PlayerCombatState?.TurnNumber == 1 && player.GetRelic<WeaponKeepCase>() is { } keeper)
             {
@@ -93,6 +121,20 @@ public sealed class ChamberCombat() : CustomSingletonModel(HookType.Combat)
             foreach (var weapon in weapons)
                 if (weapon.Pile?.Type == PileType.Hand) await weapon.InHand(context);
         }
+    }
+
+    public override async Task AfterSideTurnEnd(PlayerChoiceContext context, CombatSide side, IEnumerable<Creature> participants)
+    {
+        if (side != CombatSide.Player) return;
+        foreach (var owner in participants)
+            if (owner.Player is { } player && ValoPlayerData.GetTurnFlags(player).LoseBlockAtEnd)
+                await CreatureCmd.LoseBlock(context, owner, owner.Block, owner);
+    }
+
+    private static async Task DamageAll(Player player, int amount, PlayerChoiceContext context)
+    {
+        foreach (var target in player.Creature.CombatState!.HittableEnemies.ToArray())
+            if (target.IsAlive) await ValoCombatDirector.DamageEnemyFromPowerAsync(player, target, amount, context);
     }
 
     internal static async Task<CardModel?> SelectToKeep(PlayerChoiceContext context, Player player, AbstractModel source,
@@ -148,7 +190,10 @@ public sealed class ChamberCombat() : CustomSingletonModel(HookType.Combat)
                 await PowerCmd.Apply<WeakPower>(context, enemy, 1, owner, null);
                 await PowerCmd.Apply<VulnerablePower>(context, enemy, 1, owner, null);
                 await Defend(player, context, trap: true);
-                if (player.GetRelic<TrademarkSensor>() is { } sensor)
+                if (owner.GetPower<CrossSetupPower>() is { } cross) await DamageAll(player, cross.Amount, context);
+                if (enemy.IsAlive && owner.GetPower<TrapDamagePower>() is { } boost)
+                    await ValoCombatDirector.DamageEnemyFromPowerAsync(player, enemy, boost.Amount, context);
+                if (enemy.IsAlive && player.GetRelic<TrademarkSensor>() is { } sensor)
                 {
                     sensor.Flash();
                     await ValoCombatDirector.DamageEnemyFromPowerAsync(player, enemy, 6, context);
@@ -162,7 +207,7 @@ public sealed class ChamberCombat() : CustomSingletonModel(HookType.Combat)
             flags.Intercepting = true;
             try
             {
-                await ValoCombatDirector.DamageEnemyFromPowerAsync(player, enemy, amount * multiplier, context);
+                await ValoCombatDirector.DamageEnemyFromPowerAsync(player, enemy, (amount + owner.GetPowerAmount<InterceptDamagePower>()) * multiplier, context);
             }
             finally
             {
@@ -173,7 +218,7 @@ public sealed class ChamberCombat() : CustomSingletonModel(HookType.Combat)
         }
     }
 
-    private static async Task Defend(Player player, PlayerChoiceContext context, bool trap)
+    internal static async Task Defend(Player player, PlayerChoiceContext context, bool trap)
     {
         var flags = ValoPlayerData.GetTurnFlags(player);
         var owner = player.Creature;

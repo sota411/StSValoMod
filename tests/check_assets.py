@@ -1,5 +1,6 @@
 """Check the mod's shipped portraits, icons and translations without raw assets."""
 import json
+import re
 from pathlib import Path
 
 from PIL import Image
@@ -16,9 +17,9 @@ FULL_ART = {
 errors = []
 expected_by_dir: dict[Path, set[str]] = {}
 for kind, folder, count, small, big in (
-    ("cards", "card_portraits", 157, (250, 190), (500, 380)),
+    ("cards", "card_portraits", 213, (250, 190), (500, 380)),
     ("relics", "relics", 12, (128, 128), (256, 256)),
-    ("powers", "powers", 39, (64, 64), (256, 256)),
+    ("powers", "powers", 55, (64, 64), (256, 256)),
 ):
     eng, jpn = [
         json.loads((MOD / "localization" / lang / f"{kind}.json").read_text(encoding="utf-8"))
@@ -31,6 +32,8 @@ for kind, folder, count, small, big in (
     for parent in (MOD / "images" / folder, MOD / "images" / folder / "big"):
         expected_by_dir.setdefault(parent, set()).add(fallback)
     if kind == "cards":
+        for key in eng:
+            assert set(re.findall(r"{(\w+):", eng[key])) == set(re.findall(r"{(\w+):", jpn[key])), key
         assert FULL_ART <= {key.removeprefix("STSVALOMOD-").lower() for key in ids}
         for loc in (eng, jpn):
             if "{Ult" not in loc["STSVALOMOD-OPERATOR_SHOT.description"]:

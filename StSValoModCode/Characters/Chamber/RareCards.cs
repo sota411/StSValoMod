@@ -93,13 +93,11 @@ public sealed class WeaponRequest() : ChamberCard(0, CardType.Skill, CardRarity.
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        if (!ValoPlayerData.GetCreds(Owner).TrySpendAmount(1000))
+        if (!await BlackCardPower.Pay(Owner, 1000, context))
         {
             await Credit(context, Value("Creds"));
             return;
         }
-        ValoPlayerData.PersistCreds(Owner);
-        await ValoCombatDirector.SyncHudPowersAsync(Owner, context);
         await Armory.Choose(context, Owner, Armory.Standard(4, 4), true, true);
     }
 

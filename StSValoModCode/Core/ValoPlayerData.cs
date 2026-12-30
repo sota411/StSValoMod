@@ -74,6 +74,12 @@ public static class ValoPlayerData
 public sealed class CombatTurnFlags
 {
     public DefenseState Defense { get; private set; } = new();
+    public Queue<(CardModel Template, bool Retain, bool Discount)> PendingWeapons { get; } = new();
+    public bool PrecisionUsed { get; set; }
+    public bool DiscountUsed { get; set; }
+    public bool LoseBlockAtEnd { get; set; }
+    public int EndTurnDamage { get; set; }
+    public int PendingRounds { get; set; }
     public bool ResolvingKeptWeapons { get; set; }
     public bool Intercepting { get; set; }
     public int VipDraws { get; set; }
@@ -103,6 +109,8 @@ public sealed class CombatTurnFlags
     public void ResetCombat()
     {
         Defense = new();
+        PendingRounds = 0;
+        PendingWeapons.Clear();
         ResetTurn();
         PendingOperatorReloadTurn = 0;
     }
@@ -110,6 +118,8 @@ public sealed class CombatTurnFlags
     public void ResetTurn()
     {
         Defense.ResetTurn();
+        PrecisionUsed = DiscountUsed = LoseBlockAtEnd = false;
+        EndTurnDamage = 0;
         ResolvingKeptWeapons = Intercepting = Retained = PlayedRendezvous = FirstBloodUsed = false;
         VipDraws = SlowTriggers = DebuffsStopped = 0;
         PlayedSkillThisTurn = false;

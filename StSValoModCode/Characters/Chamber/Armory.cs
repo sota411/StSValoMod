@@ -4,6 +4,7 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Extensions;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
+using StSValoMod.StSValoModCode.Core;
 using StSValoMod.StSValoModCode.Core.Rules;
 
 namespace StSValoMod.StSValoModCode.Characters.Chamber;
@@ -40,6 +41,29 @@ internal static class Armory
             if (result.success && result.cardAdded.Pile == hand) last = result.cardAdded;
         }
         return last;
+    }
+
+    internal static Task Keep(Player player, CardModel template, PlayerChoiceContext context) =>
+        Deal(player, template, context, retain: true);
+
+    internal static async Task Deal(Player player, CardModel template, PlayerChoiceContext context,
+        int count = 1, bool retain = false, bool discount = false)
+    {
+        var pending = ValoPlayerData.GetTurnFlags(player).PendingWeapons;
+        for (int i = 0; i < count; i++) pending.Enqueue((template, retain, discount));
+        await DeliverPending(player, context);
+    }
+
+    internal static async Task DeliverPending(Player player, PlayerChoiceContext context)
+    {
+        var pending = ValoPlayerData.GetTurnFlags(player).PendingWeapons;
+        while (player.PlayerCombatState!.Hand.Cards.Count < HandSpaceRules.MaxHandSize && pending.TryDequeue(out var item))
+        {
+            var card = await Add(player, item.Template);
+            if (card == null) continue;
+            if (item.Discount) card.EnergyCost.AddThisTurn(-1);
+            if (item.Retain) await ChamberCombat.Retain(context, card);
+        }
     }
 
     internal static async Task Choose(PlayerChoiceContext context, Player player, BespokeWeapon[] pool, bool upgraded, bool keep)

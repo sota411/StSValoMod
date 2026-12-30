@@ -493,6 +493,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
                     break;
             }
         }
+        if (player.Character is ChamberCharacter) await Armory.DeliverPending(player, choiceContext);
     }
 
     public static async Task AddKunaiToHandAsync(Player player, int requested, bool upgraded = false)

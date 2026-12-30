@@ -1,4 +1,5 @@
 using MegaCrit.Sts2.Core.Commands;
+using StSValoMod.StSValoModCode.Characters.Chamber;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
@@ -161,13 +162,11 @@ public sealed class FullBuyBlitz() : JettCardBase(1, CardType.Skill, CardRarity.
         HoverTipFactory.FromPower<StrengthPower>()
     ];
 
-    protected override bool IsPlayable => Owner != null && ValoPlayerData.GetCreds(Owner).Creds >= 1000;
+    protected override bool IsPlayable => Owner != null && BlackCardPower.CanPay(Owner, 1000);
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        if (!ValoPlayerData.GetCreds(Owner).TrySpendAmount(1000)) return;
-        ValoPlayerData.PersistCreds(Owner);
-        await ValoCombatDirector.SyncHudPowersAsync(Owner, choiceContext);
+        if (!await BlackCardPower.Pay(Owner, 1000, choiceContext)) return;
 
         await PowerCmd.Apply<StrengthPower>(choiceContext, Owner.Creature, DynamicVars.Strength.BaseValue, Owner.Creature, this);
         await PlayerCmd.GainEnergy(DynamicVars.Energy.IntValue, Owner);
