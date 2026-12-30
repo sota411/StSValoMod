@@ -135,7 +135,6 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
         }
 
         if (card.CanExhaustOnUnseal) await CardCmd.Exhaust(context, card);
-        else await CardPileCmd.Add(card, PileType.Discard);
         await ValoCombatDirector.FlushPendingReturnsAsync(player, context);
     }
 
