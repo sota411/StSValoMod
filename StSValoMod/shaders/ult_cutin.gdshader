@@ -64,6 +64,44 @@ vec4 draw_kunai(vec4 scene, vec2 p, vec2 pos, vec2 dir, float size, float spin, 
     return scene;
 }
 
+float hash11(float n) {
+    n = fract(n * 0.1031);
+    n *= n + 33.33;
+    n *= n + n;
+    return fract(n);
+}
+
+void draw_sweep(inout vec4 scene, vec2 p, float seed, float ord, float t,
+                float start_base, float start_step, float dur_min, float dur_max,
+                float size_base, float alpha_base, float trail, float angle_phase) {
+    float h1 = hash11(seed * 1.37 + 0.1);
+    float h2 = hash11(seed * 2.11 + 0.6);
+    float h3 = hash11(seed * 3.73 + 0.4);
+    float h4 = hash11(seed * 4.19 + 0.9);
+    float h5 = hash11(seed * 5.31 + 0.1);
+    float h6 = hash11(seed * 6.07 + 0.3);
+    float h7 = hash11(seed * 7.71 + 0.5);
+    float start = start_base + ord * start_step + (h1 - 0.5) * 0.06;
+    float dur = mix(dur_min, dur_max, h2);
+    float u = (t - start) / dur;
+    if (u <= 0.0 || u >= 1.0) return;
+    float ang = TAU * fract(ord * 0.61803398875 + angle_phase) + (h3 - 0.5) * 0.55;
+    vec2 dir = vec2(cos(ang), sin(ang));
+    vec2 center = vec2((h4 - 0.5) * 0.44, (h5 - 0.5) * 0.22);
+    vec2 a = center - dir * 0.95;
+    vec2 b = center + dir * 0.95;
+    if (h6 > 0.5) {
+        a = center + dir * 0.95;
+        b = center - dir * 0.95;
+        dir = -dir;
+    }
+    vec2 pos = mix(a, b, u);
+    float alpha = alpha_base * smoothstep(0.0, 0.06, u) * (1.0 - smoothstep(0.94, 1.0, u));
+    float size = size_base * mix(0.78, 1.24, h7);
+    float spin = 0.7 + 0.3 * sin(t * 7.0 + seed * 1.9);
+    scene = draw_kunai(scene, p, pos, dir, size, spin, trail, alpha);
+}
+
 void fragment() {
     float t = elapsed;
     vec2 q = UV - 0.5;
@@ -86,6 +124,12 @@ void fragment() {
     float cover = 0.90 * smoothstep(0.0, 0.12, t);
     vec4 scene = vec4(bg * cover, cover);
 
+    // Smaller, dimmer kunai zip through the background layer.
+    for (int i = 0; i < 10; i++) {
+        float ord = float(i);
+        draw_sweep(scene, p, 30.0 + ord, ord, t, -0.04, 0.085, 0.50, 0.68, 0.115, 0.62, 0.55, 0.37);
+    }
+
     // Cut-in eyes with the original diagonal reveal and spark.
     float diagonal = p.y + 0.115 * p.x;
     float open = smoothstep(0.0, 0.15, t - 0.055 - 0.065 * p.x) * (1.0 - smoothstep(0.92, 1.16, t - 0.06 * p.x));
@@ -105,31 +149,10 @@ void fragment() {
     scene.rgb += ICE * open * exp(-540.0 * abs(diagonal)) * 0.9;
     scene.rgb += vec3(0.7, 0.96, 1.0) * reveal * exp(-180.0 * abs(diagonal)) * 0.25;
 
-    // Five Blade Storm kunai crisscross the screen in straight lines.
-    for (int i = 0; i < 5; i++) {
-        float fi = float(i);
-        for (int j = 0; j < 2; j++) {
-            float sj = float(j);
-            float u = (t - (0.03 + fi * 0.03 + sj * 0.50)) / 0.48;
-            if (u > 0.0 && u < 1.0) {
-                float n = fi + sj * 5.0;
-                float ang = 0.38 + n * 1.17;
-                vec2 dir = vec2(cos(ang), sin(ang));
-                vec2 center = vec2(0.20 * sin(n * 1.9 + 0.4), 0.10 * cos(n * 2.3 + 0.2));
-                vec2 a = center - dir * 0.76;
-                vec2 b = center + dir * 0.76;
-                if (j == 1) {
-                    a = center + dir * 0.76;
-                    b = center - dir * 0.76;
-                    dir = -dir;
-                }
-                vec2 pos = mix(a, b, u);
-                float alpha = smoothstep(0.0, 0.06, u) * (1.0 - smoothstep(0.94, 1.0, u));
-                float size = 0.23 * (0.94 + 0.10 * sin(fi * 1.7));
-                float spin = 0.7 + 0.3 * sin(t * 7.0 + fi * 1.7 + sj * 2.1);
-                scene = draw_kunai(scene, p, pos, dir, size, spin, 0.95, alpha);
-            }
-        }
+    // Larger Blade Storm kunai crisscross the foreground at staggered times.
+    for (int i = 0; i < 8; i++) {
+        float ord = float(i);
+        draw_sweep(scene, p, 3.0 + ord, ord, t, 0.02, 0.095, 0.45, 0.62, 0.21, 1.0, 0.95, 0.13);
     }
     COLOR = scene * fade_in * fade_out;
 }
