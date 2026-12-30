@@ -21,13 +21,13 @@ public sealed class NightmaresEye : FadeRelic
 {
     public override RelicRarity Rarity => RelicRarity.Starter;
     public override RelicModel GetUpgradeReplacement() => ModelDb.Relic<MarkOfKarabasan>();
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => FadeCard.Rules;
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => FadeCard.Rules.Append(HoverTipFactory.FromPower<TrailPower>());
 }
 
 public sealed class MarkOfKarabasan : FadeRelic, IValoOperatorUnlockRelic
 {
     public override RelicRarity Rarity => RelicRarity.Starter;
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => FadeCard.Rules;
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => FadeCard.Rules.Append(HoverTipFactory.FromPower<TrailPower>());
 }
 
 public sealed class ProwlersCollar : FadeRelic
@@ -38,6 +38,7 @@ public sealed class ProwlersCollar : FadeRelic
 public sealed class BlackmailDossier : FadeRelic
 {
     public override RelicRarity Rarity => RelicRarity.Uncommon;
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<TrailPower>()];
 }
 
 public sealed class RangeCellKey : FadeRelic

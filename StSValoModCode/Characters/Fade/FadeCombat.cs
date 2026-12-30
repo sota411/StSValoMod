@@ -16,8 +16,10 @@ namespace StSValoMod.StSValoModCode.Characters.Fade;
 
 public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
 {
-    internal static bool Marked(Player player, Creature enemy) =>
-        enemy.GetPowerInstances<TrailPower>().Any(p => p.Applier == player.Creature);
+    private static int TrailAmount(Player player, Creature enemy) =>
+        enemy.GetPowerInstances<TrailPower>().FirstOrDefault(p => p.Applier == player.Creature)?.Amount ?? 0;
+
+    internal static bool Marked(Player player, Creature enemy) => TrailAmount(player, enemy) > 0;
 
     internal static Creature[] Enemies(Player player) => player.Creature.CombatState!.HittableEnemies.ToArray();
 
@@ -25,8 +27,10 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
     {
         var enemies = Enemies(player);
         if (enemies.Length == 0) return null;
-        var marked = enemies.Where(e => Marked(player, e)).ToArray();
-        return player.RunState.Rng.CombatTargets.NextItem(preferMarked && marked.Length > 0 ? marked : enemies);
+        var rng = player.RunState.Rng.CombatTargets;
+        if (!preferMarked) return rng.NextItem(enemies);
+        var highest = enemies.GroupBy(e => TrailAmount(player, e)).MaxBy(group => group.Key);
+        return rng.NextItem(highest!);
     }
 
     internal static Task Decay(Player player, PlayerChoiceContext context, Creature? target, int amount, CardModel? card = null) =>
@@ -41,7 +45,7 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
         bool applied = false;
         foreach (var enemy in targets.Where(e => e.IsAlive))
         {
-            int before = enemy.GetPowerInstances<TrailPower>().FirstOrDefault(p => p.Applier == owner)?.Amount ?? 0;
+            int before = TrailAmount(player, enemy);
             var trail = await PowerCmd.Apply<TrailPower>(context, enemy, amount, owner, card);
             if (trail == null || trail.Amount <= before) continue;
             applied = true;
@@ -116,9 +120,13 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
             await Decay(player, context, Target(player), 2);
         if (owner.GetPower<BugInTheWebPower>() is { } bug && Target(player) is { } enemy)
             await ValoCombatDirector.DamageEnemyFromPowerAsync(player, enemy, bug.Amount, context);
-        int decay = owner.GetPowerAmount<HazeOfIstanbulPower>();
-        if (flags.UnsealedThisTurn == 1 && player.GetRelic<AbyssalNightmare>() != null) decay += 2;
-        foreach (var target in Enemies(player)) await Decay(player, context, target, decay);
+        int haze = owner.GetPowerAmount<HazeOfIstanbulPower>();
+        bool abyssal = player.GetRelic<AbyssalNightmare>() != null;
+        foreach (var target in Enemies(player))
+        {
+            int amount = NightmareRules.UnsealDecay(flags.UnsealedThisTurn, TrailAmount(player, target), haze, abyssal);
+            await Decay(player, context, target, amount);
+        }
 
         if (card.CanExhaustOnUnseal) await CardCmd.Exhaust(context, card);
         else await CardPileCmd.Add(card, PileType.Discard);

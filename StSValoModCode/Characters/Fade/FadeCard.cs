@@ -36,7 +36,7 @@ public abstract class FadeCard(int cost, CardType type, CardRarity rarity, Targe
             if (this is LivingNightmare or NightmareSnare or CreepingGloom or NowhereToRun or Seize or FrayedNerves
                 or WakingTerror or SuffocatingDread or NightmareTakeThem or GiveHimBack or HazeOfIstanbul or NightmareHound or Nightfall)
                 yield return HoverTipFactory.FromPower<NightmareDecayPower>();
-            if (this is HauntEye or FollowTheTrail or NightmareSnare or ShadowBite or SleeplessNight or CreepingGloom
+            if (this is HauntEye or Prowler or ProwlerAmbush or NightmareHound or FollowTheTrail or NightmareSnare or ShadowBite or SleeplessNight or CreepingGloom
                 or DarkTide or BugInTheWeb or FrayedNerves or ShadowEco or WakingTerror or Blackmail or Nightfall)
                 yield return HoverTipFactory.FromPower<TrailPower>();
             if (this is HauntEye or RevealTheDark) yield return HoverTipFactory.FromPower<ReconCountPower>();

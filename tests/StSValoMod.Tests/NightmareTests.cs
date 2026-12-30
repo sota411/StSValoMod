@@ -22,6 +22,18 @@ public class NightmareTests
         Assert.False(b.Progress());
     }
 
+    [Theory]
+    [InlineData(1, 0, 0, false, 0)]
+    [InlineData(1, 1, 0, false, 1)]
+    [InlineData(1, 3, 0, false, 3)]
+    [InlineData(1, 3, 2, true, 7)]
+    [InlineData(2, 3, 2, true, 2)]
+    [InlineData(2, 3, 0, false, 0)]
+    public void TrailAndAbyssalApplyOnceButHazeRepeats(int count, int trail, int haze, bool abyssal, int expected)
+    {
+        Assert.Equal(expected, NightmareRules.UnsealDecay(count, trail, haze, abyssal));
+    }
+
     [Fact]
     public void ExecutionAndDecay()
     {

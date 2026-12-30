@@ -28,6 +28,9 @@ public sealed class ReconState
 
 public static class NightmareRules
 {
+    public static int UnsealDecay(int unsealedThisTurn, int trail, int haze, bool abyssal) =>
+        haze + (unsealedThisTurn == 1 ? trail + (abyssal ? 2 : 0) : 0);
+
     public static bool Executes(int hp, int decay) => hp > 0 && hp <= decay;
     public static int Remaining(int decay, bool haze, bool markedWithOdin)
     {

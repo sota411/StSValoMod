@@ -47,7 +47,7 @@
   "STSVALOMOD-PROWLERS_COLLAR.description": "The first time you Unseal each combat, gain 1 Energy and draw 1 card.",
   "STSVALOMOD-BLACKMAIL_DOSSIER.flavor": "Everyone has secrets.",
   "STSVALOMOD-BLACKMAIL_DOSSIER.title": "Blackmail Dossier",
-  "STSVALOMOD-BLACKMAIL_DOSSIER.description": "Whenever you Unseal, apply 2 Decay to a random enemy, prioritizing Trail.",
+  "STSVALOMOD-BLACKMAIL_DOSSIER.description": "Whenever you Unseal, apply 2 Decay to the enemy with the most Trail.",
   "STSVALOMOD-RANGE_CELL_KEY.flavor": "Something stirred behind the door.",
   "STSVALOMOD-RANGE_CELL_KEY.title": "Range Cell Key",
   "STSVALOMOD-RANGE_CELL_KEY.description": "After drawing each turn, if you hold no Nightmare, put a random one from your draw pile into your hand.",
