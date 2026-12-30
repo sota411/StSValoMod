@@ -101,12 +101,6 @@ public sealed class ChamberCombat() : CustomSingletonModel(HookType.Combat)
             if (creature.Player is not { } player || creature.IsDead) continue;
             var hand = PileType.Hand.GetPile(player);
             var flags = ValoPlayerData.GetTurnFlags(player);
-            int rounds = hand.Cards.Count(c => c is TriggerDiscipline);
-            if (rounds > 0)
-            {
-                flags.PendingRounds += rounds;
-                await PowerCmd.Apply<EnergyNextTurnPower>(context, creature, rounds, creature, null);
-            }
             if (flags.EndTurnDamage > 0) await DamageAll(player, flags.EndTurnDamage, context);
             var weapons = hand.Cards.OfType<BespokeWeapon>().ToArray();
             if (weapons.Length == 0) continue;

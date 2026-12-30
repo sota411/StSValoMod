@@ -384,15 +384,16 @@ public sealed class InfoPlay() : ChamberCard(0, CardType.Skill, CardRarity.Uncom
 
 public sealed class TriggerDiscipline() : ChamberCard(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
 {
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain];
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain, CardKeyword.Exhaust];
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [HoverTipFactory.FromCard<HeadhunterRound>()];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new EnergyVar(1)];
 
-    protected override Task OnPlay(PlayerChoiceContext context, CardPlay play)
+    protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        return Task.CompletedTask;
+        Flags.PendingRounds++;
+        await Gain<EnergyNextTurnPower>(context, DynamicVars.Energy.IntValue);
     }
 
     protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);

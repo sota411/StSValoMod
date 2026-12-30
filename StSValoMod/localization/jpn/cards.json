@@ -385,7 +385,7 @@
   "STSVALOMOD-INFO_PLAY.title": "情報戦",
   "STSVALOMOD-INFO_PLAY.description": "敵の意図が攻撃なら[gold]防衛カウント[/gold]を1進め、カードを2枚引く。\n{IfUpgraded:show:さらに3[gold]ブロック[/gold]を得る。|}それ以外なら{Block:diff()}[gold]ブロック[/gold]を得る。",
   "STSVALOMOD-TRIGGER_DISCIPLINE.title": "トリガーディシプリン",
-  "STSVALOMOD-TRIGGER_DISCIPLINE.description": "ターン終了時に手札にあれば、次ターン開始時に{Energy:energyIcons()}を得て[gold]ヘッドハンター弾[/gold]を1枚加える。",
+  "STSVALOMOD-TRIGGER_DISCIPLINE.description": "次のターン開始時に{Energy:energyIcons()}を得て、[gold]ヘッドハンター弾[/gold]を1枚手札に加える。",
   "STSVALOMOD-SPAM_THROUGH_SMOKE.title": "モク抜き",
   "STSVALOMOD-SPAM_THROUGH_SMOKE.description": "ランダムな敵に{Damage:diff()}ダメージを3回与える。\n[gold]ヘッドハンター弾[/gold]を1枚手札に加える。",
   "STSVALOMOD-VIP_ESCORT.title": "VIPの護衛",

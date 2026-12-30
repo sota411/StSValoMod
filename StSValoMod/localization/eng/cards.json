@@ -385,7 +385,7 @@
   "STSVALOMOD-INFO_PLAY.title": "Info Play",
   "STSVALOMOD-INFO_PLAY.description": "If the enemy intends to attack, advance [gold]Defense[/gold] by 1 and draw 2 cards.{IfUpgraded:show: Gain 3 [gold]Block[/gold].|} Otherwise, gain {Block:diff()} [gold]Block[/gold].",
   "STSVALOMOD-TRIGGER_DISCIPLINE.title": "Trigger Discipline",
-  "STSVALOMOD-TRIGGER_DISCIPLINE.description": "If in hand at turn end, gain {Energy:energyIcons()} and add a [gold]Headhunter Round[/gold] to your hand next turn.",
+  "STSVALOMOD-TRIGGER_DISCIPLINE.description": "At the start of your next turn, gain {Energy:energyIcons()} and add a [gold]Headhunter Round[/gold] to your hand.",
   "STSVALOMOD-SPAM_THROUGH_SMOKE.title": "Spam Through Smoke",
   "STSVALOMOD-SPAM_THROUGH_SMOKE.description": "Deal {Damage:diff()} damage to a random enemy 3 times.\nAdd a [gold]Headhunter Round[/gold] to your hand.",
   "STSVALOMOD-VIP_ESCORT.title": "VIP Escort",
