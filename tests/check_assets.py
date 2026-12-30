@@ -17,9 +17,9 @@ FULL_ART = {
 errors = []
 expected_by_dir: dict[Path, set[str]] = {}
 for kind, folder, count, small, big in (
-    ("cards", "card_portraits", 212, (250, 190), (500, 380)),
+    ("cards", "card_portraits", 216, (250, 190), (500, 380)),
     ("relics", "relics", 12, (128, 128), (256, 256)),
-    ("powers", "powers", 55, (64, 64), (256, 256)),
+    ("powers", "powers", 57, (64, 64), (256, 256)),
 ):
     eng, jpn = [
         json.loads((MOD / "localization" / lang / f"{kind}.json").read_text(encoding="utf-8"))

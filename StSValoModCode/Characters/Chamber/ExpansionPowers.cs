@@ -14,7 +14,6 @@ using StSValoMod.StSValoModCode.Core;
 namespace StSValoMod.StSValoModCode.Characters.Chamber;
 
 public sealed class TrapDamagePower : ChamberPower;
-public sealed class InterceptDamagePower : ChamberPower;
 public sealed class CrossSetupPower : ChamberPower;
 
 public sealed class MoneyGamePower : ChamberPower
@@ -155,18 +154,6 @@ public sealed class ArmsDealerPower : ChamberPower
         if (card.Owner != Owner.Player) return;
         await ChamberCombat.Credit(card.Owner, 250 * Amount, context);
         if (card is BespokeWeapon) await ValoCombatDirector.AddUltDirectAsync(card.Owner, Amount, context);
-    }
-}
-
-public sealed class AmericanChamberPower : ChamberPower
-{
-    public override decimal ModifyDamageAdditive(Creature? target, decimal amount, ValueProp props, Creature? dealer,
-        CardModel? cardSource, CardPlay? cardPlay) =>
-        dealer == Owner && props.IsPoweredAttack() && cardSource is BespokeWeapon or HeadhunterRound ? Amount : 0;
-
-    public override async Task AfterPlayerTurnStartEarly(PlayerChoiceContext context, Player player)
-    {
-        if (player == Owner.Player) await PowerCmd.Apply<VulnerablePower>(context, Owner, 1, Owner, null);
     }
 }
 

@@ -41,12 +41,12 @@ public sealed class ChamberCombat() : CustomSingletonModel(HookType.Combat)
         }
     }
 
-    internal static async Task FireWeapons(Player player, PlayerChoiceContext context)
+    internal static async Task FireWeapons(Player player, PlayerChoiceContext context, PileType source = PileType.Hand)
     {
-        var hand = PileType.Hand.GetPile(player);
-        foreach (var weapon in hand.Cards.OfType<BespokeWeapon>().ToArray())
+        var pile = source.GetPile(player);
+        foreach (var weapon in pile.Cards.OfType<BespokeWeapon>().ToArray())
         {
-            if (weapon.Pile != hand) continue;
+            if (weapon.Pile != pile) continue;
             if (CombatManager.Instance.IsOverOrEnding || player.Creature.IsDead) break;
             var target = weapon.TargetType == TargetType.AnyEnemy
                 ? player.Creature.CombatState!.HittableEnemies.OrderByDescending(Marked).ThenByDescending(e => e.CurrentHp).FirstOrDefault()
@@ -112,6 +112,10 @@ public sealed class ChamberCombat() : CustomSingletonModel(HookType.Combat)
             int keeps = creature.GetPowerAmount<FabronArmoryPower>();
             if (keeps > 0 && weapons.Any(w => !w.ShouldRetainThisTurn))
                 await SelectToKeep(context, player, creature.GetPower<FabronArmoryPower>()!, keeps, c => c is BespokeWeapon && !c.ShouldRetainThisTurn);
+            if (creature.HasPower<ChamberOperatorPower>() && weapons
+                .Where(w => w.Pile == hand && !w.ShouldRetainThisTurn)
+                .MaxBy(w => w.EnergyCost.GetResolved()) is { } best)
+                await Retain(context, best);
             foreach (var weapon in weapons)
                 if (weapon.Pile?.Type == PileType.Hand) await weapon.InHand(context);
         }
@@ -163,7 +167,7 @@ public sealed class ChamberCombat() : CustomSingletonModel(HookType.Combat)
 
     internal static decimal InterceptDamage(Creature owner, Creature enemy, int amount, bool expectTrap = false)
     {
-        decimal damage = amount + owner.GetPowerAmount<InterceptDamagePower>();
+        decimal damage = amount + (owner.HasPower<ChamberPhantomPower>() ? ChamberPhantomPower.Bonus : 0);
         if (!owner.HasPower<SiteLockPower>()) return damage;
         if (enemy.GetPower<VulnerablePower>() is { } vulnerable)
             return damage * vulnerable.ModifyDamageMultiplicative(enemy, amount, ValueProp.Move, owner, null, null);

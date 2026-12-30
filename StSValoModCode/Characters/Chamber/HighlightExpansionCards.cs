@@ -1,47 +1,40 @@
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.Models.Powers;
-using MegaCrit.Sts2.Core.ValueProps;
 
 namespace StSValoMod.StSValoModCode.Characters.Chamber;
 
-public sealed class AmericanChamber() : ChamberCard(2, CardType.Power, CardRarity.Rare, TargetType.Self)
+public sealed class AmericanChamber() : ChamberCard(0, CardType.Skill, CardRarity.Rare, TargetType.Self)
 {
-    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [BespokeWeapon.RuleTip, HoverTipFactory.FromCard<HeadhunterRound>()];
-    protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Bonus", 4)];
+    protected override bool HasEnergyCostX => true;
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [BespokeWeapon.RuleTip];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        await Gain<AmericanChamberPower>(context, Value("Bonus"));
+        int count = ResolveEnergyXValue() + (IsUpgraded ? 1 : 0);
+        foreach (var card in Hand.ToArray())
+        {
+            if (card is Rendezvous or HalfBuy or WeaponKeep or RadianiteUpgrade or ShoulderPeek or SaveRound
+                or SiteAnchor or RendezvousRecall or FabronArmory or TwinAnchors) continue;
+            if (card.Pile?.Type == PileType.Hand) await CardCmd.Exhaust(context, card);
+        }
+        for (int i = 0; i < count; i++)
+            await Armory.Deal(Owner, Armory.RandomWeapon(Owner, 1, 4), context, retain: count >= 5);
     }
 
-    protected override void OnUpgrade() => DynamicVars["Bonus"].UpgradeValueBy(2);
+    protected override void OnUpgrade() { }
 }
 
-public sealed class JapaneseChamber() : ChamberCard(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
+public sealed class JapaneseChamber() : ChamberCard(3, CardType.Skill, CardRarity.Rare, TargetType.Self)
 {
-    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [HoverTipFactory.FromPower<InterceptPower>()];
-    protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(20, ValueProp.Move), new IntVar("Bonus", 4)];
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [BespokeWeapon.RuleTip];
 
-    protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
-    {
-        bool attacking = play.Target!.Monster!.IntendsToAttack;
-        await Attack(context, play, damage: DynamicVars.Damage.BaseValue * (attacking ? 2 : 1));
-        if (attacking) await Gain<InterceptDamagePower>(context, Value("Bonus"));
-        else await Gain<NoBlockPower>(context, 1);
-    }
+    protected override Task OnPlay(PlayerChoiceContext context, CardPlay play) =>
+        ChamberCombat.FireWeapons(Owner, context, PileType.Exhaust);
 
-    protected override void OnUpgrade()
-    {
-        DynamicVars["Damage"].UpgradeValueBy(5);
-        DynamicVars["Bonus"].UpgradeValueBy(2);
-    }
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }
 
 public sealed class TwinAnchors() : ChamberCard(2, CardType.Power, CardRarity.Rare, TargetType.Self)

@@ -5,7 +5,9 @@ public enum WeaponTier
     Eco = 0,
     Sheriff = 1,
     Vandal = 2,
-    Operator = 3
+    Operator = 3,
+    Ghost = 4,
+    Phantom = 5
 }
 
 public enum VictoryType
@@ -41,8 +43,8 @@ public sealed class CredsState
     public static int GetWeaponCost(WeaponTier tier) => tier switch
     {
         WeaponTier.Eco => 0,
-        WeaponTier.Sheriff => 1000,
-        WeaponTier.Vandal => 2000,
+        WeaponTier.Sheriff or WeaponTier.Ghost => 1000,
+        WeaponTier.Vandal or WeaponTier.Phantom => 2000,
         WeaponTier.Operator => 3000,
         _ => throw new ArgumentOutOfRangeException(nameof(tier), tier, null)
     };

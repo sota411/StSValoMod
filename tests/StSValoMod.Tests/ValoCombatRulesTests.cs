@@ -38,6 +38,22 @@ public class ValoCombatRulesTests
         Assert.Equal(4000, state.Creds);
     }
 
+    [Theory]
+    [InlineData(WeaponTier.Ghost, 1000)]
+    [InlineData(WeaponTier.Phantom, 2000)]
+    public void ChamberPurchase_RequiresFullPriceAndCountsAsPaid(WeaponTier tier, int price)
+    {
+        var state = new CredsState(price - 1);
+        Assert.False(state.CanSelectWeapon(tier, false));
+        Assert.False(state.TrySpend(tier));
+        state.AddCreds(1);
+        Assert.True(state.CanSelectWeapon(tier, false));
+        Assert.True(state.TrySpend(tier));
+        Assert.Equal(0, state.Creds);
+        Assert.Equal(tier, state.EquippedWeapon);
+        Assert.True(state.IsPaidWeaponEquipped);
+    }
+
     [Fact]
     public void Creds_WeaponCostsAndSpending_RespectOperatorUnlockAndSingleCombat()
     {

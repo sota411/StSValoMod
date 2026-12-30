@@ -6,7 +6,7 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
-using StSValoMod.StSValoModCode.Characters.Jett.Cards;
+using StSValoMod.StSValoModCode.Characters.Chamber;
 using StSValoMod.StSValoModCode.Characters.Jett.Relics;
 using StSValoMod.StSValoModCode.Core.Rules;
 
@@ -21,14 +21,32 @@ public static class BuyMenuHelper
 
         var creds = ValoPlayerData.GetCreds(player);
         bool hasOperatorUnlock = player.Relics.Any(r => r is IValoOperatorUnlockRelic);
-        var options = new List<CardModel>
+        var creature = player.Creature;
+        var options = new List<CardModel>();
+        var choices = new Dictionary<CardModel, (WeaponTier Tier, PowerModel Power)>();
+        void Offer<TCard, TPower>(WeaponTier tier)
+            where TCard : ValoBuyOptionCard where TPower : ValoWeaponPowerBase
         {
-            combatState.CreateCard<BuyEcoCard>(player)
-        };
+            if (!creds.CanSelectWeapon(tier, hasOperatorUnlock)) return;
+            var card = combatState.CreateCard<TCard>(player);
+            options.Add(card);
+            choices.Add(card, (tier, ModelDb.Power<TPower>()));
+        }
 
-        if (creds.CanSelectWeapon(WeaponTier.Sheriff, hasOperatorUnlock)) options.Add(combatState.CreateCard<BuySheriffCard>(player));
-        if (creds.CanSelectWeapon(WeaponTier.Vandal, hasOperatorUnlock)) options.Add(combatState.CreateCard<BuyVandalCard>(player));
-        if (creds.CanSelectWeapon(WeaponTier.Operator, hasOperatorUnlock)) options.Add(combatState.CreateCard<BuyOperatorCard>(player));
+        if (player.Character is ChamberCharacter)
+        {
+            Offer<ChamberBuyEco, ChamberEcoPower>(WeaponTier.Eco);
+            Offer<ChamberBuyGhost, ChamberGhostPower>(WeaponTier.Ghost);
+            Offer<ChamberBuyPhantom, ChamberPhantomPower>(WeaponTier.Phantom);
+            Offer<ChamberBuyOperator, ChamberOperatorPower>(WeaponTier.Operator);
+        }
+        else
+        {
+            Offer<BuyEcoCard, EcoWeaponPower>(WeaponTier.Eco);
+            Offer<BuySheriffCard, SheriffWeaponPower>(WeaponTier.Sheriff);
+            Offer<BuyVandalCard, VandalWeaponPower>(WeaponTier.Vandal);
+            Offer<BuyOperatorCard, OperatorWeaponPower>(WeaponTier.Operator);
+        }
 
         var prompt = new LocString("cards", "STSVALOMOD-BUY_MENU.prompt");
         prompt.Add("Creds", creds.Creds);
@@ -37,77 +55,25 @@ public static class BuyMenuHelper
         var selectedList = (await CardSelectCmd.FromSimpleGrid(choiceContext, options, player, prefs)).ToList();
         var picked = selectedList.FirstOrDefault() ?? options.First();
 
-        await ApplySelectionAsync(player, picked, choiceContext);
+        var (tier, power) = choices[picked];
+        if (!creds.TrySpend(tier)) throw new InvalidOperationException("Unaffordable weapon selection.");
+        ValoPlayerData.GetPending(player).Operator = false;
+        foreach (var equipped in creature.Powers.OfType<ValoWeaponPowerBase>().ToArray())
+            await PowerCmd.Remove(equipped);
+        await PowerCmd.Apply(choiceContext, power.ToMutable(), creature, 1, creature, null, silent: true);
+
+        if (picked is ChamberBuyEco) creds.AddCreds(250);
+        if (picked is ChamberBuyGhost) await Armory.Deal(player, ModelDb.Card<HeadhunterRound>(), choiceContext);
+
+        if (creds.IsPaidWeaponEquipped && !creds.BuyBonusTriggeredThisCombat &&
+            player.GetRelic<RadiantGunBuddy>() is { } buddy)
+        {
+            creds.BuyBonusTriggeredThisCombat = true;
+            buddy.Flash();
+            await CardPileCmd.Draw(choiceContext, 2m, player);
+            await ValoCombatDirector.AddUltDirectAsync(player, 2, choiceContext);
+        }
         ValoPlayerData.PersistCreds(player);
         await ValoCombatDirector.SyncHudPowersAsync(player, choiceContext);
-    }
-
-    private static async Task ApplySelectionAsync(Player player, CardModel picked, PlayerChoiceContext choiceContext)
-    {
-        var creds = ValoPlayerData.GetCreds(player);
-        bool hasOperatorUnlock = player.Relics.Any(r => r is IValoOperatorUnlockRelic);
-        ValoPlayerData.GetPending(player).Operator = false;
-        await RemoveExistingWeaponsAsync(player);
-
-        switch (picked)
-        {
-            case BuySheriffCard when creds.TrySpend(WeaponTier.Sheriff):
-                await GrantWeaponAsync(player, WeaponTier.Sheriff, isPurchase: true, choiceContext);
-                break;
-
-            case BuyVandalCard when creds.TrySpend(WeaponTier.Vandal):
-                await GrantWeaponAsync(player, WeaponTier.Vandal, isPurchase: true, choiceContext);
-                break;
-
-            case BuyOperatorCard when hasOperatorUnlock && creds.TrySpend(WeaponTier.Operator):
-                await GrantWeaponAsync(player, WeaponTier.Operator, isPurchase: true, choiceContext);
-                break;
-
-            default:
-                creds.Equip(WeaponTier.Eco);
-                await PowerCmd.Apply<EcoWeaponPower>(choiceContext, player.Creature, 1m, player.Creature, null, silent: true);
-                break;
-        }
-    }
-
-    private static async Task RemoveExistingWeaponsAsync(Player player)
-    {
-        var creature = player.Creature;
-        if (creature.HasPower<EcoWeaponPower>()) await PowerCmd.Remove<EcoWeaponPower>(creature);
-        if (creature.HasPower<SheriffWeaponPower>()) await PowerCmd.Remove<SheriffWeaponPower>(creature);
-        if (creature.HasPower<VandalWeaponPower>()) await PowerCmd.Remove<VandalWeaponPower>(creature);
-        if (creature.HasPower<OperatorWeaponPower>()) await PowerCmd.Remove<OperatorWeaponPower>(creature);
-    }
-
-    private static async Task GrantWeaponAsync(Player player, WeaponTier tier, bool isPurchase, PlayerChoiceContext choiceContext)
-    {
-        var creature = player.Creature;
-        switch (tier)
-        {
-            case WeaponTier.Sheriff:
-                await PowerCmd.Apply<SheriffWeaponPower>(choiceContext, creature, 1m, creature, null, silent: true);
-                break;
-            case WeaponTier.Vandal:
-                await PowerCmd.Apply<VandalWeaponPower>(choiceContext, creature, 1m, creature, null, silent: true);
-                break;
-            case WeaponTier.Operator:
-                await PowerCmd.Apply<OperatorWeaponPower>(choiceContext, creature, 1m, creature, null, silent: true);
-                break;
-            default:
-                await PowerCmd.Apply<EcoWeaponPower>(choiceContext, creature, 1m, creature, null, silent: true);
-                return;
-        }
-
-        if (isPurchase && !ValoPlayerData.GetCreds(player).BuyBonusTriggeredThisCombat)
-        {
-            var buddy = player.Relics.OfType<RadiantGunBuddy>().FirstOrDefault();
-            if (buddy != null)
-            {
-                ValoPlayerData.GetCreds(player).BuyBonusTriggeredThisCombat = true;
-                buddy.Flash();
-                await CardPileCmd.Draw(choiceContext, 2m, player);
-                await ValoCombatDirector.AddUltDirectAsync(player, 2, choiceContext);
-            }
-        }
     }
 }

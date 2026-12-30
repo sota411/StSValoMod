@@ -431,12 +431,20 @@
   "STSVALOMOD-ARMS_DEALER.title": "Arms Dealer",
   "STSVALOMOD-ARMS_DEALER.description": "Whenever a card is Exhausted, gain 250 Creds.\nIf it is a [gold]Bespoke Weapon[/gold], also gain 1 Ultimate Point.",
   "STSVALOMOD-AMERICAN_CHAMBER.title": "El Diablo",
-  "STSVALOMOD-AMERICAN_CHAMBER.description": "[gold]Bespoke Weapons[/gold] and [gold]Headhunter Rounds[/gold] deal {Bonus:diff()} extra damage.\nAt turn start, gain 1 [gold]Vulnerable[/gold].",
+  "STSVALOMOD-AMERICAN_CHAMBER.description": "[gold]Exhaust[/gold] your hand except cards that grant [gold]Retain[/gold] to cards in hand.\nAdd X{IfUpgraded:show:+1|} random [gold]Bespoke Weapons[/gold] to your hand. If you add 5 or more, [gold]Retain[/gold] them.",
   "STSVALOMOD-JAPANESE_CHAMBER.title": "Clutch King",
-  "STSVALOMOD-JAPANESE_CHAMBER.description": "Deal {Damage:diff()} damage.\nIf the enemy intends to attack, deal double and increase [gold]Intercept[/gold] damage by {Bonus:diff()} this combat. Otherwise, gain no [gold]Block[/gold] from cards this turn.",
+  "STSVALOMOD-JAPANESE_CHAMBER.description": "Play all [gold]Bespoke Weapons[/gold] in your [gold]Exhaust[/gold] pile.",
   "STSVALOMOD-TWIN_ANCHORS.title": "Twin Anchors",
   "STSVALOMOD-TWIN_ANCHORS.description": "At turn end, [gold]Retain[/gold] up to 2 cards and gain {Shield:diff()} [gold]Block[/gold].\nAt turn start, gain 1 [gold]Weak[/gold].",
   "STSVALOMOD-SPARE_MAGAZINE.prompt": "Choose a Bespoke Weapon to copy.",
   "STSVALOMOD-ARMORY_INSPECTION.prompt": "Choose a Bespoke Weapon to return.",
-  "STSVALOMOD-TWIN_ANCHORS.prompt": "Choose up to 2 cards to Retain."
+  "STSVALOMOD-TWIN_ANCHORS.prompt": "Choose up to 2 cards to Retain.",
+  "STSVALOMOD-CHAMBER_BUY_ECO.title": "Eco (0)",
+  "STSVALOMOD-CHAMBER_BUY_ECO.description": "Gain 250 Credits.",
+  "STSVALOMOD-CHAMBER_BUY_GHOST.title": "Ghost (1000)",
+  "STSVALOMOD-CHAMBER_BUY_GHOST.description": "Add a [gold]Headhunter Round[/gold] to your hand.\nOnce per turn, if your first Attack deals at least 12 unblocked damage in a single hit, apply 1 [gold]Weak[/gold] to that enemy.",
+  "STSVALOMOD-CHAMBER_BUY_PHANTOM.title": "Phantom (2000)",
+  "STSVALOMOD-CHAMBER_BUY_PHANTOM.description": "[gold]Bespoke Weapons[/gold] and [gold]Intercept[/gold] deal 3 extra damage.\nAt the end of your turn, gain 2 [gold]Block[/gold] per card you [gold]Retain[/gold].",
+  "STSVALOMOD-CHAMBER_BUY_OPERATOR.title": "Operator (3000)",
+  "STSVALOMOD-CHAMBER_BUY_OPERATOR.description": "Your first Attack each turn deals 10 extra damage.\nAt the end of your turn, [gold]Retain[/gold] your highest-cost [gold]Bespoke Weapon[/gold] without Retain."
 }

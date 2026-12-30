@@ -63,7 +63,7 @@ public static class Gallery
         foreach (var group in models.GroupBy(c => (
             Agent: c switch
             {
-                ChamberCard => "chamber",
+                ChamberCard or ChamberBuyOption => "chamber",
                 JettCardBase or ValoBuyOptionCard => "jett",
                 _ => throw new InvalidDataException(c.Id.ToString())
             },
