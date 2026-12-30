@@ -175,6 +175,19 @@ public sealed class ChamberCombat() : CustomSingletonModel(HookType.Combat)
         return Task.CompletedTask;
     }
 
+    internal static decimal InterceptDamage(Creature owner, Creature enemy, int amount, bool expectTrap = false)
+    {
+        decimal damage = amount + owner.GetPowerAmount<InterceptDamagePower>();
+        if (!owner.HasPower<SiteLockPower>()) return damage;
+        if (enemy.GetPower<VulnerablePower>() is { } vulnerable)
+            return damage * vulnerable.ModifyDamageMultiplicative(enemy, amount, ValueProp.Move, owner, null, null);
+
+        // Trademark applies Weak, then Vulnerable, before the counter fires.
+        return expectTrap && enemy.GetPowerAmount<ArtifactPower>() < 2
+            ? damage * ModelDb.Power<VulnerablePower>().DynamicVars["DamageIncrease"].BaseValue
+            : damage;
+    }
+
     public override async Task BeforeAttack(AttackCommand command)
     {
         if (command.Attacker is not { IsEnemy: true, IsAlive: true } enemy) return;
@@ -202,12 +215,10 @@ public sealed class ChamberCombat() : CustomSingletonModel(HookType.Combat)
             if (enemy.IsDead || owner.GetPower<InterceptPower>() is not { } counter) continue;
             var flags = ValoPlayerData.GetTurnFlags(player);
             int amount = counter.Amount;
-            decimal multiplier = owner.HasPower<SiteLockPower>() && enemy.GetPower<VulnerablePower>() is { } vulnerable
-                ? vulnerable.ModifyDamageMultiplicative(enemy, amount, ValueProp.Move, owner, null, null) : 1m;
             flags.Intercepting = true;
             try
             {
-                await ValoCombatDirector.DamageEnemyFromPowerAsync(player, enemy, (amount + owner.GetPowerAmount<InterceptDamagePower>()) * multiplier, context);
+                await ValoCombatDirector.DamageEnemyFromPowerAsync(player, enemy, InterceptDamage(owner, enemy, amount), context);
             }
             finally
             {

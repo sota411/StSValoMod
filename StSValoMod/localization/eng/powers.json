@@ -101,7 +101,7 @@
   "STSVALOMOD-TRADEMARK_POWER.smartDescription": "[blue]{Amount}[/blue] Before an enemy attacks you, spend 1 to apply 1 Weak and 1 Vulnerable to it.",
   "STSVALOMOD-INTERCEPT_POWER.title": "Intercept",
   "STSVALOMOD-INTERCEPT_POWER.description": "Before an enemy attacks you, deal damage equal to Intercept to it. Halve Intercept, rounded down.",
-  "STSVALOMOD-INTERCEPT_POWER.smartDescription": "[blue]{Amount}[/blue] Before an enemy attacks you, deal damage equal to Intercept to it. Halve Intercept, rounded down.",
+  "STSVALOMOD-INTERCEPT_POWER.smartDescription": "Deal [blue]{Amount}[/blue] damage before an enemy attacks you. Halve Intercept after each trigger, rounded down. Gold on enemy HP bars shows predicted HP loss from Intercept.",
   "STSVALOMOD-SLOW_FIELD_POWER.title": "Slow Field",
   "STSVALOMOD-SLOW_FIELD_POWER.description": "Gain Block when Trademark or Intercept triggers, up to 3 times per turn.",
   "STSVALOMOD-SLOW_FIELD_POWER.smartDescription": "[blue]{Amount}[/blue] Gain Block when Trademark or Intercept triggers, up to 3 times per turn.",

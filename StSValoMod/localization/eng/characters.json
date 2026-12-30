@@ -2,7 +2,7 @@
   "STSVALOMOD-JETT_CHARACTER.title": "Jett",
   "STSVALOMOD-JETT_CHARACTER.titleObject": "Jett",
   "STSVALOMOD-JETT_CHARACTER.shortTitle": "Jett",
-  "STSVALOMOD-JETT_CHARACTER.description": "A swift wind duelist from Seoul. Take high ground with Airborne, reload Kunai on kills, buy a weapon each combat, and unleash Blade Storm.",
+  "STSVALOMOD-JETT_CHARACTER.description": "A wind duelist from Seoul. Deal more damage while Airborne and reload Kunai on kills.",
   "STSVALOMOD-JETT_CHARACTER.pronounObject": "her",
   "STSVALOMOD-JETT_CHARACTER.possessiveAdjective": "her",
   "STSVALOMOD-JETT_CHARACTER.pronounPossessive": "hers",
@@ -18,7 +18,7 @@
   "STSVALOMOD-CHAMBER_CHARACTER.title": "Chamber",
   "STSVALOMOD-CHAMBER_CHARACTER.titleObject": "Chamber",
   "STSVALOMOD-CHAMBER_CHARACTER.shortTitle": "Chamber",
-  "STSVALOMOD-CHAMBER_CHARACTER.description": "A weapons designer from France. Retain Bespoke Weapons to play them for free next turn. Set traps, intercept attacks and earn 7 Ultimate Points to unleash Tour de Force.",
+  "STSVALOMOD-CHAMBER_CHARACTER.description": "A French weapons designer. Retained Bespoke Weapons play for free next turn. Set traps and intercept attacks.",
   "STSVALOMOD-CHAMBER_CHARACTER.pronounObject": "him",
   "STSVALOMOD-CHAMBER_CHARACTER.possessiveAdjective": "his",
   "STSVALOMOD-CHAMBER_CHARACTER.pronounPossessive": "his",
@@ -28,6 +28,6 @@
   "STSVALOMOD-CHAMBER_CHARACTER.aromaPrinciple": "Polished leather and a hint of gunpowder.",
   "STSVALOMOD-CHAMBER_CHARACTER.cardsModifierTitle": "Chamber Cards",
   "STSVALOMOD-CHAMBER_CHARACTER.cardsModifierDescription": "Add cards featuring bespoke weapons and traps to the reward pool.",
-  "STSVALOMOD-CHAMBER_CHARACTER.banter.alive.endTurnPing": "Ready, my friend? I have all the angles covered.",
+  "STSVALOMOD-CHAMBER_CHARACTER.banter.alive.endTurnPing": "Don't get distracted by my looks. Focus.",
   "STSVALOMOD-CHAMBER_CHARACTER.banter.dead.endTurnPing": "Mind the rifle, please. It was expensive."
 }

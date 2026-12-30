@@ -16,13 +16,15 @@ internal sealed class AgentMotion
 {
     private static readonly ConditionalWeakTable<Creature, AgentMotion> Active = new();
     private readonly Node2D _rig;
+    private readonly bool _chamber;
     private readonly ShaderMaterial[] _parts;
     private readonly Dictionary<string, Tween> _tracks = [];
     private Action? _restorePose;
 
-    private AgentMotion(Node2D rig)
+    private AgentMotion(Node2D rig, bool chamber)
     {
         _rig = rig;
+        _chamber = chamber;
         _parts = rig.GetChildren().OfType<MeshInstance2D>()
             .Select(mesh => (ShaderMaterial)mesh.Material).ToArray();
     }
@@ -33,7 +35,7 @@ internal sealed class AgentMotion
         var creature = __instance.Entity;
         if (creature.Player?.Character is not (JettCharacter or ChamberCharacter)) return;
 
-        var motion = new AgentMotion(__instance.Visuals.GetNode<Node2D>("%Visuals"));
+        var motion = new AgentMotion(__instance.Visuals.GetNode<Node2D>("%Visuals"), creature.Player.Character is ChamberCharacter);
         Active.AddOrUpdate(creature, motion);
         if (creature.Player.Character is JettCharacter)
         {
@@ -45,8 +47,8 @@ internal sealed class AgentMotion
         motion.Set("ult", 0f);
         creature.Died += motion.OnDied;
         creature.CurrentHpChanged += motion.OnHpChanged;
-        if (creature.IsDead && creature.Player.RunState.Players.Count > 1)
-            motion._restorePose = AgentFall.Play(motion._rig, creature.Player.Character is ChamberCharacter, immediate: true);
+        if (creature.IsDead)
+            motion._restorePose = AgentFall.Play(motion._rig, motion._chamber, immediate: true);
         __instance.TreeExiting += () =>
         {
             creature.PowerApplied -= motion.OnApplied;
@@ -58,16 +60,19 @@ internal sealed class AgentMotion
         };
     }
 
-    private void OnDied(Creature creature)
-    {
-        if (creature.Player?.RunState is { Players.Count: > 1 } or { CurrentRoom.IsVictoryRoom: true })
-            _restorePose ??= AgentFall.Play(_rig, creature.Player.Character is ChamberCharacter);
-    }
+    private void OnDied(Creature creature) => Fall();
+
+    private void Fall() => _restorePose ??= AgentFall.Play(_rig, _chamber);
 
     private void OnHpChanged(int previous, int current)
     {
-        // Direct HP changes can revive a player without raising Creature.Revived.
-        if (previous > 0 || current <= 0) return;
+        // Synchronized HP updates may arrive without a death or revival event.
+        if (current <= 0)
+        {
+            Fall();
+            return;
+        }
+        if (previous > 0) return;
         _restorePose?.Invoke();
         _restorePose = null;
     }

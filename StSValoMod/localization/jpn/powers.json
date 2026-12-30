@@ -101,7 +101,7 @@
   "STSVALOMOD-TRADEMARK_POWER.smartDescription": "[blue]{Amount}[/blue] 敵の攻撃直前に1消費し、その敵に脱力1と弱体1を付与する。",
   "STSVALOMOD-INTERCEPT_POWER.title": "迎撃",
   "STSVALOMOD-INTERCEPT_POWER.description": "敵の攻撃直前に、迎撃の数値分のダメージをその敵に与える。その後、迎撃が半分になる（端数切り捨て）。",
-  "STSVALOMOD-INTERCEPT_POWER.smartDescription": "[blue]{Amount}[/blue] 敵の攻撃直前に、迎撃の数値分のダメージをその敵に与える。その後、迎撃が半分になる（端数切り捨て）。",
+  "STSVALOMOD-INTERCEPT_POWER.smartDescription": "攻撃してくる敵に[blue]{Amount}[/blue]ダメージ。迎撃するたびに半減する（端数切り捨て）。敵のHPバーの金色の部分は、迎撃で失うHPの目安。",
   "STSVALOMOD-SLOW_FIELD_POWER.title": "スロウフィールド",
   "STSVALOMOD-SLOW_FIELD_POWER.description": "トレードマークか迎撃が作動するたび、ブロックを得る（毎ターン3回まで）。",
   "STSVALOMOD-SLOW_FIELD_POWER.smartDescription": "[blue]{Amount}[/blue] トレードマークか迎撃が作動するたび、ブロックを得る（毎ターン3回まで）。",
