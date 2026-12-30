@@ -7,5 +7,9 @@
   "THE_ARCHITECT.talk.STSVALOMOD-CHAMBER_CHARACTER.0-0r.char": "見事な設計だね。ひとつだけ、隙がある。",
   "THE_ARCHITECT.talk.STSVALOMOD-CHAMBER_CHARACTER.0-0r.next": "その目で、己の死角も見えるか。",
   "THE_ARCHITECT.talk.STSVALOMOD-CHAMBER_CHARACTER.0-1r.ancient": "では、そこを試してみよう。",
-  "THE_ARCHITECT.talk.STSVALOMOD-CHAMBER_CHARACTER.0-attack": "相手になろう。"
+  "THE_ARCHITECT.talk.STSVALOMOD-CHAMBER_CHARACTER.0-attack": "相手になろう。",
+  "THE_ARCHITECT.talk.STSVALOMOD-FADE_CHARACTER.0-0r.char": "あんたの恐怖も見えるよ。",
+  "THE_ARCHITECT.talk.STSVALOMOD-FADE_CHARACTER.0-0r.next": "ならば、目をそらすな。",
+  "THE_ARCHITECT.talk.STSVALOMOD-FADE_CHARACTER.0-1r.ancient": "お前自身の恐怖からもな。",
+  "THE_ARCHITECT.talk.STSVALOMOD-FADE_CHARACTER.0-attack": "逃がさない。"
 }

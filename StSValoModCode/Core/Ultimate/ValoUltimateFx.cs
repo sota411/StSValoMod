@@ -1,3 +1,4 @@
+using StSValoMod.StSValoModCode.Characters.Fade;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Helpers;
@@ -26,12 +27,13 @@ internal static class ValoUltimateFx
                 NCombatRoom.Instance.CombatVfxContainer.AddChildSafely(finale);
         }
 
-        var overlayColor = player.Character is ChamberCharacter ? VfxColor.Gold : VfxColor.Cyan;
+        var overlayColor = player.Character is FadeCharacter ? VfxColor.Purple : player.Character is ChamberCharacter ? VfxColor.Gold : VfxColor.Cyan;
         var overlay = NAdditiveOverlayVfx.Create(overlayColor);
         if (overlay != null)
             NGame.Instance?.AddChildSafely(overlay);
 
         if (NGame.Instance is not { } game) return;
+        if (player.Character is FadeCharacter) AgentCutIn.Play(game, chamber: false, fade: true);
         if (player.Character is ChamberCharacter)
             AgentCutIn.Play(game, chamber: true);
         else if (player.Character is JettCharacter)

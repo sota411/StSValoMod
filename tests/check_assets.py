@@ -17,9 +17,9 @@ FULL_ART = {
 errors = []
 expected_by_dir: dict[Path, set[str]] = {}
 for kind, folder, count, small, big in (
-    ("cards", "card_portraits", 216, (250, 190), (500, 380)),
-    ("relics", "relics", 12, (128, 128), (256, 256)),
-    ("powers", "powers", 57, (64, 64), (256, 256)),
+    ("cards", "card_portraits", 260, (250, 190), (500, 380)),
+    ("relics", "relics", 18, (128, 128), (256, 256)),
+    ("powers", "powers", 70, (64, 64), (256, 256)),
 ):
     eng, jpn = [
         json.loads((MOD / "localization" / lang / f"{kind}.json").read_text(encoding="utf-8"))
@@ -82,14 +82,16 @@ for table in ("characters", "ancients", "static_hover_tips"):
         for loc in (en, ja):
             for field in ("title", "retainedTitle", "description", "retainedDescription"):
                 assert loc[f"STSVALOMOD-BESPOKE_WEAPON.{field}"].strip()
-    assert {k.replace("JETT_CHARACTER", "CHAMBER_CHARACTER") for k in en if "JETT_CHARACTER" in k} <= en.keys()
-for name, size in {"chamber_text_energy": (24, 24), "map_marker_chamber": (49, 64), "char_select_chamber": (132, 195),
-                   "character_icon_chamber": (64, 64), "char_select_chamber_locked": (132, 195)}.items():
-    with Image.open(charui / f"{name}.png") as im:
-        assert im.size == size
-with Image.open(charui / "chamber_fall.png") as sheet:
-    assert sheet.width == sheet.height and sheet.width % 3 == 0
-    cell = sheet.width // 3
-    for y in range(3):
-        for x in range(3):
-            assert sheet.crop((x*cell, y*cell, (x+1)*cell, (y+1)*cell)).getchannel("A").getextrema() == (0, 255)
+    for agent in ("CHAMBER_CHARACTER", "FADE_CHARACTER"):
+        assert {k.replace("JETT_CHARACTER", agent) for k in en if "JETT_CHARACTER" in k} <= en.keys()
+for agent in ("chamber", "fade"):
+    for name, size in {f"{agent}_text_energy": (24, 24), f"map_marker_{agent}": (49, 64), f"char_select_{agent}": (132, 195),
+                       f"character_icon_{agent}": (64, 64), f"char_select_{agent}_locked": (132, 195)}.items():
+        with Image.open(charui / f"{name}.png") as im:
+            assert im.size == size
+    with Image.open(charui / f"{agent}_fall.png") as sheet:
+        assert sheet.width == sheet.height and sheet.width % 3 == 0
+        cell = sheet.width // 3
+        for y in range(3):
+            for x in range(3):
+                assert sheet.crop((x*cell, y*cell, (x+1)*cell, (y+1)*cell)).getchannel("A").getextrema() == (0, 255)

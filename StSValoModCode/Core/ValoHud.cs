@@ -41,7 +41,7 @@ internal static class ValoHud
         label.AddThemeColorOverride("font_color", new Color("e3d1ff"));
         label.AddThemeConstantOverride("outline_size", 5);
         label.AddThemeColorOverride("font_outline_color", new Color("081525"));
-        var counter = Counter("ult_charge_power", 32, label);
+        var counter = Counter("ult_charge_power", 32, label, player.Character is Characters.Fade.FadeCharacter);
         var powers = __instance.GetNode<Control>("%PowerContainer");
         powers.AddChild(counter);
         counter.Position = new Vector2(-90, 2);
@@ -64,13 +64,14 @@ internal static class ValoHud
         }
     }
 
-    private static HBoxContainer Counter(string icon, int size, Label label)
+    private static HBoxContainer Counter(string icon, int size, Label label, bool fade = false)
     {
         var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass };
-        var key = $"STSVALOMOD-{icon.ToUpperInvariant()}";
+        var key = fade ? "STSVALOMOD-FADE_ULT" : $"STSVALOMOD-{icon.ToUpperInvariant()}";
         row.MouseEntered += () =>
         {
-            var tip = new HoverTip(new LocString("powers", key + ".title"), new LocString("powers", key + ".description"));
+            var table = fade ? "static_hover_tips" : "powers";
+            var tip = new HoverTip(new LocString(table, key + ".title"), new LocString(table, key + ".description"));
             var offset = new Vector2(0, row.Size.Y + 12);
             NHoverTipSet.CreateAndShow(row, tip)?.SetAlignmentBelow(row.GlobalPosition + offset);
         };

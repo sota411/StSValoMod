@@ -1,3 +1,4 @@
+using StSValoMod.StSValoModCode.Characters.Fade;
 using System.Runtime.CompilerServices;
 using Godot;
 using HarmonyLib;
@@ -34,7 +35,7 @@ internal sealed class AgentMotion
     private static void Attach(NCreature __instance)
     {
         var creature = __instance.Entity;
-        if (creature.Player?.Character is not (JettCharacter or ChamberCharacter)) return;
+        if (creature.Player?.Character is not (JettCharacter or ChamberCharacter or FadeCharacter)) return;
 
         var motion = new AgentMotion(__instance.Visuals.GetNode<Node2D>("%Visuals"), creature.Player.Character is ChamberCharacter);
         Active.AddOrUpdate(creature, motion);

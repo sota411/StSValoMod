@@ -1,3 +1,4 @@
+using StSValoMod.StSValoModCode.Characters.Fade;
 using System;
 using System.IO;
 using System.Linq;
@@ -49,10 +50,12 @@ public static class Gallery
         MegaCrit.Sts2.Core.Context.LocalContext.NetId = 1;
         var jett = Player.CreateForNewRun<JettCharacter>(UnlockState.all, 1);
         var chamber = Player.CreateForNewRun<ChamberCharacter>(UnlockState.all, 2);
-        var run = RunState.CreateForTest(new[] { jett, chamber }, seed: "GALLERY");
+        var fade = Player.CreateForNewRun<FadeCharacter>(UnlockState.all, 3);
+        var run = RunState.CreateForTest(new[] { jett, chamber, fade }, seed: "GALLERY");
         var state = new CombatState(ModelDb.Encounter<BattlewornDummyEventV1Encounter>().ToMutable(), run);
         state.AddPlayer(jett);
         state.AddPlayer(chamber);
+        state.AddPlayer(fade);
         TestMode.IsOn = false;
 
         // Freeze the animated foil only in this disposable renderer.
@@ -63,6 +66,7 @@ public static class Gallery
         foreach (var group in models.GroupBy(c => (
             Agent: c switch
             {
+                FadeCard or FadeBuyOption => "fade",
                 ChamberCard or ChamberBuyOption => "chamber",
                 JettCardBase or ValoBuyOptionCard => "jett",
                 _ => throw new InvalidDataException(c.Id.ToString())
@@ -88,7 +92,7 @@ public static class Gallery
                 viewport.AddChild(new ColorRect { Color = new Color("101b27"), Size = viewport.Size });
                 for (int i = 0; i < chunk.Length; i++)
                 {
-                    var card = state.CreateCard(chunk[i], agent == "jett" ? jett : chamber);
+                    var card = state.CreateCard(chunk[i], agent == "jett" ? jett : agent == "fade" ? fade : chamber);
                     var node = NCard.Create(card);
                     viewport.AddChild(node);
                     node.UpdateVisuals(PileType.Deck, CardPreviewMode.Normal);

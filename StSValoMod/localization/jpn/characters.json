@@ -29,5 +29,20 @@
   "STSVALOMOD-CHAMBER_CHARACTER.cardsModifierTitle": "チェンバーのカード",
   "STSVALOMOD-CHAMBER_CHARACTER.cardsModifierDescription": "チェンバーの特注武器や罠を扱うカードを報酬に追加する。",
   "STSVALOMOD-CHAMBER_CHARACTER.banter.alive.endTurnPing": "見惚れるなよ、集中しろ",
-  "STSVALOMOD-CHAMBER_CHARACTER.banter.dead.endTurnPing": "私の銃を頼むよ。高いんだ。"
+  "STSVALOMOD-CHAMBER_CHARACTER.banter.dead.endTurnPing": "私の銃を頼むよ。高いんだ。",
+  "STSVALOMOD-FADE_CHARACTER.title": "フェイド",
+  "STSVALOMOD-FADE_CHARACTER.titleObject": "フェイド",
+  "STSVALOMOD-FADE_CHARACTER.shortTitle": "フェイド",
+  "STSVALOMOD-FADE_CHARACTER.description": "手札の悪夢を解呪し、敵を追い詰める。\nHPが侵食以下になった敵は即死する。",
+  "STSVALOMOD-FADE_CHARACTER.pronounObject": "彼女",
+  "STSVALOMOD-FADE_CHARACTER.possessiveAdjective": "彼女の",
+  "STSVALOMOD-FADE_CHARACTER.pronounPossessive": "彼女のもの",
+  "STSVALOMOD-FADE_CHARACTER.pronounSubject": "彼女",
+  "STSVALOMOD-FADE_CHARACTER.goldMonologue": "これで情報が買える。",
+  "STSVALOMOD-FADE_CHARACTER.eventDeathPrevention": "まだ夢の途中だ。",
+  "STSVALOMOD-FADE_CHARACTER.aromaPrinciple": "雨上がりの石畳と濃いコーヒーの香り。",
+  "STSVALOMOD-FADE_CHARACTER.cardsModifierTitle": "フェイドのカード",
+  "STSVALOMOD-FADE_CHARACTER.cardsModifierDescription": "悪夢と解呪を扱うカードを報酬に追加する。",
+  "STSVALOMOD-FADE_CHARACTER.banter.alive.endTurnPing": "急かすな。痕跡を追ってる。",
+  "STSVALOMOD-FADE_CHARACTER.banter.dead.endTurnPing": "まだ聞こえてるよ。"
 }

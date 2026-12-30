@@ -12,6 +12,13 @@ internal static class AgentFall
         (0.55, 119, 369), (0.62, 104, 369), (0.75, 102, 368)
     ];
 
+    private static readonly (double Time, int X, int Y)[] FadePoses =
+    [
+        (0.00, 240, 479), (0.10, 225, 479), (0.19, 212, 479),
+        (0.26, 213, 479), (0.39, 201, 479), (0.47, 188, 479),
+        (0.55, 178, 479), (0.62, 166, 479), (0.75, 146, 479)
+    ];
+
     private static readonly (double Time, int X, int Y)[] ChamberPoses =
     [
         (0.00, 251, 464), (0.10, 226, 464), (0.19, 209, 464),
@@ -21,8 +28,9 @@ internal static class AgentFall
 
     public static Action? Play(Node2D rig, bool chamber, bool immediate = false)
     {
-        var poses = chamber ? ChamberPoses : JettPoses;
-        var file = chamber ? "chamber_fall.png" : "jett_fall.png";
+        bool fade = rig.IsInGroup("FadeRig");
+        var poses = fade ? FadePoses : chamber ? ChamberPoses : JettPoses;
+        var file = fade ? "fade_fall.png" : chamber ? "chamber_fall.png" : "jett_fall.png";
         var sheet = ResourceLoader.Load<Texture2D>($"res://StSValoMod/images/charui/{file}");
         if (sheet == null)
         {
@@ -33,7 +41,7 @@ internal static class AgentFall
         var sprite = new Sprite2D
         {
             Texture = sheet, Hframes = 3, Vframes = 3, Centered = false,
-            Scale = Vector2.One * (chamber ? 0.74f : 0.8f)
+            Scale = Vector2.One * (chamber || fade ? 0.74f : 0.8f)
         };
         rig.AddChild(sprite);
         var parts = rig.GetChildren().OfType<MeshInstance2D>().Where(part => part.Visible).ToArray();

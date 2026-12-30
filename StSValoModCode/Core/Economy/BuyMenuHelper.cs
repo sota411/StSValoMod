@@ -1,3 +1,4 @@
+using StSValoMod.StSValoModCode.Characters.Fade;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
@@ -33,7 +34,14 @@ public static class BuyMenuHelper
             choices.Add(card, (tier, ModelDb.Power<TPower>()));
         }
 
-        if (player.Character is ChamberCharacter)
+        if (player.Character is FadeCharacter)
+        {
+            Offer<FadeBuyEco, FadeEcoPower>(WeaponTier.Eco);
+            Offer<FadeBuyFrenzy, FadeFrenzyPower>(WeaponTier.Frenzy);
+            Offer<FadeBuyBulldog, FadeBulldogPower>(WeaponTier.Bulldog);
+            Offer<FadeBuyOdin, FadeOdinPower>(WeaponTier.Odin);
+        }
+        else if (player.Character is ChamberCharacter)
         {
             Offer<ChamberBuyEco, ChamberEcoPower>(WeaponTier.Eco);
             Offer<ChamberBuyGhost, ChamberGhostPower>(WeaponTier.Ghost);

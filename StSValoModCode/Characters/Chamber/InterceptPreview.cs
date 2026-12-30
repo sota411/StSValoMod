@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Models.Powers;
+using StSValoMod.StSValoModCode.Characters.Fade;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.ValueProps;
 
@@ -25,12 +26,13 @@ internal static class InterceptPreview
         if (____hpForeground.Material != null && material?.Shader?.ResourcePath != ShaderPath) return;
         if (material != null) ____hpForeground.Material = null;
         var enemy = ____creature;
-        if (!____hpForeground.Visible || enemy is not { IsAlive: true, IsEnemy: true, Monster.IntendsToAttack: true } ||
+        if (!____hpForeground.Visible || enemy is not { IsAlive: true, IsEnemy: true } ||
             enemy.HpDisplay.IsInfinite() || enemy.CombatState?.CurrentSide != CombatSide.Player ||
             LocalContext.GetMe(enemy.CombatState) is not { Creature.IsAlive: true } player) return;
 
-        int loss = Forecast(player.Creature, enemy);
-        if (loss <= 0) return;
+        int decay = enemy.GetPowerInstances<NightmareDecayPower>().Select(p => p.Amount).DefaultIfEmpty().Max();
+        int loss = enemy.Monster?.IntendsToAttack == true ? Forecast(player.Creature, enemy) : 0;
+        if (loss <= 0 && decay <= 0) return;
 
         // Poison shortens the foreground. Reserve the left edge for Doom.
         int remaining = enemy.CurrentHp - (enemy.GetPower<PoisonPower>()?.CalculateTotalDamageNextTurn() ?? 0);
@@ -38,6 +40,7 @@ internal static class InterceptPreview
         if (available <= 0) return;
         material ??= new ShaderMaterial { Shader = ResourceLoader.Load<Shader>(ShaderPath) };
         float width = ____hpForeground.Size.X;
+        material.SetShaderParameter("decay_x", width * Math.Min(decay, remaining) / remaining);
         material.SetShaderParameter("start_x", width * (remaining - Math.Min(loss, available)) / remaining);
         ____hpForeground.Material = material;
     }

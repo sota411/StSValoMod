@@ -8,7 +8,8 @@ public enum ValoAgentRole
 {
     Duelist,
     Controller,
-    Sentinel
+    Sentinel,
+    Initiator
 }
 
 public interface IValoAgentCharacter

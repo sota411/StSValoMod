@@ -5,6 +5,8 @@ using MegaCrit.Sts2.Core.Assets;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.UI;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Localization;
+using StSValoMod.StSValoModCode.Characters.Fade;
 using MegaCrit.Sts2.Core.Nodes.Cards;
 
 namespace StSValoMod.StSValoModCode.Characters.Chamber;
@@ -14,11 +16,18 @@ internal static class WeaponVisual
 {
     // The game sizes the plaque on the next frame. Keep its localized attack/skill label.
     [HarmonyPostfix, HarmonyPatch("UpdateTypePlaque")]
-    private static void ShowWeaponTag(NCard __instance)
+    private static void ShowCardTag(NCard __instance)
     {
-        if (!__instance.IsNodeReady() || __instance.Body == null || __instance.Model is not BespokeWeapon) return;
+        if (!__instance.IsNodeReady() || __instance.Body == null) return;
+        var tag = __instance.Model switch
+        {
+            BespokeWeapon => BespokeWeapon.TagName,
+            NightmareCard => new LocString("static_hover_tips", "STSVALOMOD-NIGHTMARE_CARD.title"),
+            _ => null
+        };
+        if (tag == null) return;
         var label = __instance.GetNode<MegaLabel>("%TypeLabel");
-        label.SetTextAutoSize($"{label.Text} · {BespokeWeapon.TagName.GetFormattedText()}");
+        label.SetTextAutoSize($"{label.Text} · {tag.GetFormattedText()}");
     }
 
     // Preserve Token rarity for rewards and combat. Only the view uses the Ancient layout.

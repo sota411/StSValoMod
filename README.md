@@ -2,7 +2,7 @@
 
 ![JETT — VALORANT × SLAY THE SPIRE 2](docs/media/hero-v8.jpg)
 
-『Slay the Spire 2』に『VALORANT』のジェットとチェンバーを追加する非公式Modです。ジェットは滞空とクナイで攻め、チェンバーは特注武器を保留して次のターンに備え、敵の攻撃に合わせて迎撃します。
+『Slay the Spire 2』に『VALORANT』のジェット、チェンバー、フェイドを追加する非公式Modです。ジェットは滞空とクナイで攻め、チェンバーは特注武器を保留して次のターンに備え、敵の攻撃に合わせて迎撃します。フェイドは手札の悪夢を解呪し、侵食で敵を仕留めます。
 
 **StSValoModは非営利のファンプロジェクトです。Mod本体とすべての更新版を無料で配布します。**
 
@@ -93,6 +93,7 @@ python scripts/package_release.py --output dist/StSValoMod.zip
 
 - [ジェットのカード一覧](docs/cards/jett.md)には、武器購入の選択肢も掲載しています。
 - [チェンバーのカード一覧](docs/cards/chamber.md)には、特注武器と専用の弾も掲載しています。
+- [フェイドのカード一覧](docs/cards/fade.md)では、悪夢の解呪効果と専用の購入武器を確認できます。
 
 [カードの仕組みと効果](docs/DESIGN.md) · [一覧の自動更新を設定する](scripts/card_gallery/README.md)
 

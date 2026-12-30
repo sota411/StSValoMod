@@ -1,0 +1,176 @@
+using BaseLib.Abstracts;
+using MegaCrit.Sts2.Core.CardSelection;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.ValueProps;
+using StSValoMod.StSValoModCode.Core;
+using StSValoMod.StSValoModCode.Core.Rules;
+
+namespace StSValoMod.StSValoModCode.Characters.Fade;
+
+public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
+{
+    internal static bool Marked(Player player, Creature enemy) =>
+        enemy.GetPowerInstances<TrailPower>().Any(p => p.Applier == player.Creature);
+
+    internal static Creature[] Enemies(Player player) => player.Creature.CombatState!.HittableEnemies.ToArray();
+
+    internal static Creature? Target(Player player, bool preferMarked = true)
+    {
+        var enemies = Enemies(player);
+        if (enemies.Length == 0) return null;
+        var marked = enemies.Where(e => Marked(player, e)).ToArray();
+        return player.RunState.Rng.CombatTargets.NextItem(preferMarked && marked.Length > 0 ? marked : enemies);
+    }
+
+    internal static Task Decay(Player player, PlayerChoiceContext context, Creature? target, int amount, CardModel? card = null) =>
+        target is { IsAlive: true } && amount > 0
+            ? PowerCmd.Apply<NightmareDecayPower>(context, target, amount, player.Creature, card)
+            : Task.CompletedTask;
+
+    internal static async Task Trail(Player player, PlayerChoiceContext context, IEnumerable<Creature> targets,
+        int amount, CardModel? card = null, bool recon = true)
+    {
+        var owner = player.Creature;
+        bool applied = false;
+        foreach (var enemy in targets.Where(e => e.IsAlive))
+        {
+            int before = enemy.GetPowerInstances<TrailPower>().FirstOrDefault(p => p.Applier == owner)?.Amount ?? 0;
+            var trail = await PowerCmd.Apply<TrailPower>(context, enemy, amount, owner, card);
+            if (trail == null || trail.Amount <= before) continue;
+            applied = true;
+            if (owner.HasPower<FadeOdinPower>() && enemy.IsAlive)
+                await ValoCombatDirector.DamageEnemyFromPowerAsync(player, enemy, 4, context, pierce: true);
+            await Decay(player, context, enemy, owner.GetPowerAmount<FrayedNervesPower>(), card);
+        }
+        if (applied && recon && card is not HauntEye) await Recon(player, context);
+    }
+
+    internal static async Task Recon(Player player, PlayerChoiceContext context, bool manual = false)
+    {
+        if (player.Character is not FadeCharacter agent) return;
+        var state = ValoPlayerData.GetTurnFlags(player).Recon;
+        if (manual ? state.TryReturn() : state.Progress())
+            await ValoCombatDirector.QueueOrRechargeSignatureAsync(player, agent, context);
+        var power = player.Creature.GetPower<ReconCountPower>();
+        if (state.Count == 0 && power != null) await PowerCmd.Remove(power);
+        if (state.Count > 0 && power == null)
+            await PowerCmd.Apply<ReconCountPower>(context, player.Creature, state.Count, player.Creature, null);
+    }
+
+    internal static NightmareCard[] Nightmares(Player player, params PileType[] piles) =>
+        piles.SelectMany(pile => pile.GetPile(player).Cards).OfType<NightmareCard>().ToArray();
+
+    internal static async Task Fetch(Player player, PlayerChoiceContext context, bool fallback, params PileType[] piles)
+    {
+        await ValoCombatDirector.FlushPendingReturnsAsync(player, context);
+        if (player.PlayerCombatState!.Hand.Cards.Count >= HandSpaceRules.MaxHandSize) return;
+        var cards = Nightmares(player, piles);
+        if (cards.Length > 0)
+            await CardPileCmd.Add(player.RunState.Rng.CombatCardSelection.NextItem(cards)!, PileType.Hand);
+        else if (fallback)
+            await CardPileCmd.AddGeneratedCardToCombat(player.Creature.CombatState!.CreateCard<LivingNightmare>(player), PileType.Hand, player);
+    }
+
+    internal static async Task<IEnumerable<CardModel>> Choose(Player player, PlayerChoiceContext context,
+        NightmareCard[] cards, int max = 1, bool optional = false)
+    {
+        if (cards.Length == 0 || max <= 0) return [];
+        if (!optional && cards.Length == 1) return cards;
+        var prefs = new CardSelectorPrefs(new LocString("cards", "STSVALOMOD-NIGHTMARE.prompt"),
+            optional ? 0 : 1, Math.Min(max, cards.Length));
+        return await CardSelectCmd.FromSimpleGrid(context, cards, player, prefs);
+    }
+
+    internal static async Task Unseal(NightmareCard card, PlayerChoiceContext context, Func<Task>? bonus, bool fromNightfall)
+    {
+        var player = card.Owner;
+        var owner = player.Creature;
+        if (card.Pile?.Type != PileType.Hand || !owner.IsAlive) return;
+        var flags = ValoPlayerData.GetTurnFlags(player);
+        flags.Unsealed++;
+        flags.UnsealedThisTurn++;
+        await card.OnUnsealed(context);
+        if (!owner.IsAlive) return;
+        if (bonus != null) await bonus();
+
+        if (!fromNightfall) await ValoCombatDirector.AddUltDirectAsync(player, 1, context);
+        await Recon(player, context);
+        if (flags.Unsealed == 1 && player.GetRelic<ProwlersCollar>() != null)
+        {
+            await PlayerCmd.GainEnergy(1, player);
+            await CardPileCmd.Draw(context, 1, player);
+        }
+        if (flags.UnsealedThisTurn == 1 && owner.HasPower<FadeFrenzyPower>())
+        {
+            await CreatureCmd.GainBlock(owner, 4, ValueProp.Unpowered, null);
+            await CardPileCmd.Draw(context, 1, player);
+        }
+        if (player.GetRelic<BlackmailDossier>() != null)
+            await Decay(player, context, Target(player), 2);
+        if (owner.GetPower<BugInTheWebPower>() is { } bug && Target(player) is { } enemy)
+            await ValoCombatDirector.DamageEnemyFromPowerAsync(player, enemy, bug.Amount, context);
+        int decay = owner.GetPowerAmount<HazeOfIstanbulPower>();
+        if (flags.UnsealedThisTurn == 1 && player.GetRelic<AbyssalNightmare>() != null) decay += 2;
+        foreach (var target in Enemies(player)) await Decay(player, context, target, decay);
+
+        if (card.CanExhaustOnUnseal) await CardCmd.Exhaust(context, card);
+        else await CardPileCmd.Add(card, PileType.Discard);
+        await ValoCombatDirector.FlushPendingReturnsAsync(player, context);
+    }
+
+    public override async Task BeforeHandDraw(Player player, PlayerChoiceContext context, ICombatState combatState)
+    {
+        if (player.Character is not FadeCharacter) return;
+        if (player.PlayerCombatState!.TurnNumber == 1 &&
+            (player.GetRelic<NightmaresEye>() != null || player.GetRelic<MarkOfKarabasan>() != null))
+        {
+            await Fetch(player, context, true, PileType.Draw);
+            await Trail(player, context, Enemies(player), 1, recon: false);
+        }
+        if (player.GetRelic<AbyssalNightmare>() != null) await PlayerCmd.GainEnergy(1, player);
+        for (int i = 0; i < player.Creature.GetPowerAmount<EndlessNightmarePower>(); i++)
+            await Fetch(player, context, true, PileType.Exhaust, PileType.Discard);
+    }
+
+    internal static async Task AfterDraw(Player player, PlayerChoiceContext context)
+    {
+        if (player.Creature.HasPower<FadeBulldogPower>() && Target(player, false) is { } target)
+            await Trail(player, context, [target], 1);
+        if (player.GetRelic<RangeCellKey>() != null && Nightmares(player, PileType.Hand).Length == 0)
+            await Fetch(player, context, false, PileType.Draw);
+    }
+
+    public override async Task BeforeSideTurnEnd(PlayerChoiceContext context, CombatSide side, IEnumerable<Creature> participants)
+    {
+        if (side != CombatSide.Player) return;
+        foreach (var owner in participants)
+        {
+            if (owner.Player is not { } player) continue;
+            int blocked = 0;
+            foreach (var card in Nightmares(player, PileType.Hand))
+            {
+                if (!owner.IsAlive) break;
+                if (card is HeavyPrice)
+                {
+                    if (NightmareRules.MaxHpLoss(owner.MaxHp) > 0) await CreatureCmd.LoseMaxHp(context, owner, 1, card);
+                    continue;
+                }
+                if (card is not GiveHimBack && owner.GetPower<DeeperShadowPower>() is { } shadow)
+                {
+                    if (++blocked <= 3) await CreatureCmd.GainBlock(owner, shadow.Amount, ValueProp.Unpowered, null);
+                    continue;
+                }
+                bool upgraded = card is not GiveHimBack && player.GetRelic<MarkOfKarabasan>() != null;
+                await CreatureCmd.Damage(context, owner, card is GiveHimBack ? 4 : upgraded ? 1 : 2,
+                    upgraded ? ValueProp.Unpowered : ValueProp.Unblockable | ValueProp.Unpowered, owner, card, null);
+            }
+        }
+    }
+}

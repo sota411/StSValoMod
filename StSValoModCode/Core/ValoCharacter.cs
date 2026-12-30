@@ -18,7 +18,7 @@ public abstract class ValoCharacter<TUlt, TSignature> : PlaceholderCharacterMode
     public abstract ValoAgentRole AgentRole { get; }
     public override Color MapDrawingColor => NameColor;
     public abstract override string CustomIconTexturePath { get; }
-    public int UltThreshold => 7;
+    public virtual int UltThreshold => 7;
     public override int StartingGold => 99;
     protected virtual bool CanRecharge(Player player) => true;
 
@@ -74,6 +74,7 @@ public abstract class ValoCharacter<TUlt, TSignature> : PlaceholderCharacterMode
             return res.success;
         }
 
+        if (AgentRole == ValoAgentRole.Initiator) return false;
         // Fallback only if zero copies exist anywhere in combat
         var created = combatState.CreateCard<TSignature>(player);
         var addRes = await CardPileCmd.AddGeneratedCardToCombat(created, PileType.Hand, player);

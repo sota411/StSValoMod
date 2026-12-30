@@ -7,5 +7,9 @@
   "THE_ARCHITECT.talk.STSVALOMOD-CHAMBER_CHARACTER.0-0r.char": "Impressive design. I see just one opening.",
   "THE_ARCHITECT.talk.STSVALOMOD-CHAMBER_CHARACTER.0-0r.next": "Can you see your own blind spot?",
   "THE_ARCHITECT.talk.STSVALOMOD-CHAMBER_CHARACTER.0-1r.ancient": "Let us put it to the test.",
-  "THE_ARCHITECT.talk.STSVALOMOD-CHAMBER_CHARACTER.0-attack": "You want to play?"
+  "THE_ARCHITECT.talk.STSVALOMOD-CHAMBER_CHARACTER.0-attack": "You want to play?",
+  "THE_ARCHITECT.talk.STSVALOMOD-FADE_CHARACTER.0-0r.char": "I see your fear, too.",
+  "THE_ARCHITECT.talk.STSVALOMOD-FADE_CHARACTER.0-0r.next": "Then do not look away.",
+  "THE_ARCHITECT.talk.STSVALOMOD-FADE_CHARACTER.0-1r.ancient": "Not even from your own.",
+  "THE_ARCHITECT.talk.STSVALOMOD-FADE_CHARACTER.0-attack": "You won’t escape."
 }

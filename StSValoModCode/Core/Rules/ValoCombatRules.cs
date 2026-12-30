@@ -7,7 +7,10 @@ public enum WeaponTier
     Vandal = 2,
     Operator = 3,
     Ghost = 4,
-    Phantom = 5
+    Phantom = 5,
+    Frenzy = 6,
+    Bulldog = 7,
+    Odin = 8
 }
 
 public enum VictoryType
@@ -43,9 +46,9 @@ public sealed class CredsState
     public static int GetWeaponCost(WeaponTier tier) => tier switch
     {
         WeaponTier.Eco => 0,
-        WeaponTier.Sheriff or WeaponTier.Ghost => 1000,
-        WeaponTier.Vandal or WeaponTier.Phantom => 2000,
-        WeaponTier.Operator => 3000,
+        WeaponTier.Sheriff or WeaponTier.Ghost or WeaponTier.Frenzy => 1000,
+        WeaponTier.Vandal or WeaponTier.Phantom or WeaponTier.Bulldog => 2000,
+        WeaponTier.Operator or WeaponTier.Odin => 3000,
         _ => throw new ArgumentOutOfRangeException(nameof(tier), tier, null)
     };
 
@@ -83,7 +86,7 @@ public sealed class CredsState
 
     public bool CanSelectWeapon(WeaponTier tier, bool hasOperatorUnlock)
     {
-        if (tier == WeaponTier.Operator && !hasOperatorUnlock) return false;
+        if (!hasOperatorUnlock && tier is WeaponTier.Operator or WeaponTier.Odin) return false;
         return CanAfford(tier);
     }
 

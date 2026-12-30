@@ -1,3 +1,4 @@
+using StSValoMod.StSValoModCode.Characters.Fade;
 using BaseLib.Abstracts;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
@@ -91,6 +92,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         await FlushPendingReturnsAsync(player, choiceContext);
         if (player.Character is ChamberCharacter)
             await ChamberCombat.AfterDraw(player, choiceContext);
+        if (player.Character is FadeCharacter) await FadeCombat.AfterDraw(player, choiceContext);
         await SyncHudPowersAsync(player, choiceContext);
     }
 
@@ -136,7 +138,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
             if (!player.Creature.IsAlive) continue;
 
             // Kill rewards apply to Valo agent credit owner (card source owner, sourceless Slipstream dealer, or solo fallback)
-            bool creditPlayer = combatState.Players.Count == 1 ||
+            bool creditPlayer = (combatState.Players.Count == 1 && player.Character is not FadeCharacter) ||
                                 source?.Owner == player ||
                                 (source == null && ActiveDirectDamageDealers.TryGetValue(creature, out var directDealer) && directDealer == player);
             if (!creditPlayer) continue;
@@ -209,7 +211,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         if (cardPlay.Card.Type == CardType.Attack && player.Character is IValoAgentCharacter)
             AgentMotion.Attack(player.Creature);
         // Use the slot freed by this play before its effect generates a new card.
-        return player.Character is ChamberCharacter
+        return player.Character is ChamberCharacter or FadeCharacter
             ? FlushPendingReturnsAsync(player, new BlockingPlayerChoiceContext())
             : Task.CompletedTask;
     }
@@ -220,6 +222,8 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         if (player == null || player.Character is not IValoAgentCharacter) return;
 
         var flags = ValoPlayerData.GetTurnFlags(player);
+        if (player.Character is FadeCharacter && cardPlay.Card is NightmareCard)
+            await AddUltDirectAsync(player, 1, choiceContext);
         if (flags.ResolvingKeptWeapons && cardPlay.Card is BespokeWeapon)
             await ChamberCombat.WeaponFired(player, choiceContext);
         if (cardPlay.Card is not ValoBuyOptionCard)
@@ -341,7 +345,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         }
 
         var ult = ValoPlayerData.GetUlt(player);
-        if (ult.OnAttackHit(brokeBlock, hpLost, isMine: true))
+        if (player.Character is not FadeCharacter && ult.OnAttackHit(brokeBlock, hpLost, isMine: true))
         {
             await QueueOrCreateUltAsync(player, agent, choiceContext);
         }
@@ -365,7 +369,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         }
 
         var ult = ValoPlayerData.GetUlt(player);
-        if (ult.OnDirectBlockBreak(isMine: true))
+        if (player.Character is not FadeCharacter && ult.OnDirectBlockBreak(isMine: true))
         {
             await QueueOrCreateUltAsync(player, agent, choiceContext);
         }
@@ -542,13 +546,20 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         await DamageEnemyFromPowerAsync(player, target, damage, choiceContext);
     }
 
-    internal static async Task DamageEnemyFromPowerAsync(Player player, Creature target, decimal damage, PlayerChoiceContext choiceContext)
+    internal static Task DamageEnemyFromPowerAsync(Player player, Creature target, decimal damage, PlayerChoiceContext choiceContext, bool pierce = false) =>
+        WithDealer(player, target, () => CreatureCmd.Damage(choiceContext, target, damage,
+            pierce ? ValueProp.Unpowered | ValueProp.Unblockable : ValueProp.Unpowered, player.Creature, null, null));
+
+    internal static Task ExecuteEnemyAsync(Player player, Creature target) =>
+        WithDealer(player, target, () => CreatureCmd.Kill(target));
+
+    private static async Task WithDealer(Player player, Creature target, Func<Task> apply)
     {
         bool hadPrev = ActiveDirectDamageDealers.TryGetValue(target, out var prevDealer);
         ActiveDirectDamageDealers[target] = player;
         try
         {
-            await CreatureCmd.Damage(choiceContext, target, damage, ValueProp.Unpowered, player.Creature, null, null);
+            await apply();
         }
         finally
         {

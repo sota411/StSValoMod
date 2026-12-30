@@ -1,3 +1,4 @@
+using StSValoMod.StSValoModCode.Characters.Fade;
 using System.Runtime.CompilerServices;
 using Godot;
 using HarmonyLib;
@@ -21,13 +22,14 @@ internal static class UltCardVisual
 
     private static readonly Lazy<ShaderMaterial> RifleShine = new(() => CreateFoil(chamber: true, portrait: true));
 
-    internal static ShaderMaterial CreateFoil(bool chamber, bool portrait = false)
+    internal static ShaderMaterial CreateFoil(bool chamber, bool portrait = false, bool fade = false)
     {
         var material = new ShaderMaterial
         {
             Shader = ResourceLoader.Load<Shader>("res://StSValoMod/shaders/ultimate_card_frame.gdshader")
         };
         material.SetShaderParameter("chamber", chamber);
+        material.SetShaderParameter("fade", fade);
         material.SetShaderParameter("portrait", portrait);
         return material;
     }
@@ -45,7 +47,7 @@ internal static class UltCardVisual
         if (__instance.Model.Rarity == CardRarity.Ancient || isChamberUlt || __instance.Model is BespokeWeapon)
             ApplyFullArtFrame(__instance);
 
-        bool isUlt = __instance.Model is BladeStorm || isChamberUlt;
+        bool isUlt = __instance.Model is BladeStorm or Nightfall || isChamberUlt;
         var body = __instance.Body;
         var glow = body.GetNodeOrNull<NCardRareGlow>("UltGlow");
 
@@ -74,7 +76,7 @@ internal static class UltCardVisual
             sparkles.Visible = isUlt;
             sparkles.Modulate = !isUlt
                 ? new Color(1f, 1f, 1f, 0.752941f)
-                : isChamberUlt
+                : __instance.Model is Nightfall ? new Color("d58bff") : isChamberUlt
                     ? new Color(1f, 0.88f, 0.55f, 0.9f)
                     : new Color(0.82f, 0.96f, 1f, 0.9f);
         }
@@ -85,7 +87,7 @@ internal static class UltCardVisual
     {
         void Tint(CanvasItem node, float opacity)
         {
-            if (card.Model is ChamberCard or JettCardBase)
+            if (card.Model is ChamberCard or JettCardBase or FadeCard)
             {
                 var original = OriginalStyles.GetValue(node, static n => new(n.SelfModulate, n.Material));
                 bool ultimate = card.Model is TourDeForce;
@@ -106,9 +108,9 @@ internal static class UltCardVisual
     [HarmonyPostfix, HarmonyPatch(typeof(NCard), "UpdateTitleLabel")]
     private static void AfterUpdateTitle(NCard __instance)
     {
-        if (!__instance.IsNodeReady() || __instance.Model is not (BladeStorm or TourDeForce)) return;
+        if (!__instance.IsNodeReady() || __instance.Model is not (BladeStorm or TourDeForce or Nightfall)) return;
         var label = __instance.GetNode<Label>("%TitleLabel");
         label.AddThemeColorOverride("font_color", UltTitleColor);
-        label.AddThemeColorOverride("font_outline_color", __instance.Model is TourDeForce ? ChamberOutlineColor : JettOutlineColor);
+        label.AddThemeColorOverride("font_outline_color", __instance.Model is TourDeForce ? ChamberOutlineColor : __instance.Model is Nightfall ? new Color("47116c") : JettOutlineColor);
     }
 }

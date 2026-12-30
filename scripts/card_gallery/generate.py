@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 STEAM = Path.home() / ".local/share/Steam/steamapps"
 GAME = Path(os.environ.get("Sts2Path", STEAM / "common/Slay the Spire 2"))
 BASELIB = Path(os.environ.get("BASELIB_PATH", STEAM / "workshop/content/2868840/3737335127/BaseLib"))
-AGENTS = {"jett": "ジェット", "chamber": "チェンバー"}
+AGENTS = {"jett": "ジェット", "chamber": "チェンバー", "fade": "フェイド"}
 SECTIONS = {"Basic": "基本カード", "Token": "トークン", "Common": "コモン",
             "Uncommon": "アンコモン", "Rare": "レア", "Ancient": "エンシェント",
             "Buy": "武器購入", "Weapon": "特注武器"}
@@ -57,6 +57,9 @@ def render(source, game):
         "--audio-driver", "Dummy", "--fixed-fps", "30", "--windowed", "--resolution", "960x540",
         "--log-file", game / "render.log"], cwd=game, env=env, stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT, text=True)
+    for line in result.stdout.splitlines():
+        if line.startswith(("ERROR: System.", "SHADER ERROR:")):
+            raise RuntimeError(line)
     if result.returncode or "GALLERY PASS" not in result.stdout:
         failure = result.stdout.partition("GALLERY FAIL")[2]
         raise RuntimeError(failure[:2000] or result.stdout[-3000:])
@@ -82,9 +85,9 @@ def pages(source, game, output):
         total = sum(len(cards) for sheets in sections.values() for cards in sheets.values())
         if not total:
             raise ValueError(f"No cards for {name}")
-        other = next(key for key in AGENTS if key != agent)
+        others = " · ".join(f"[{label}のカード一覧]({key}.md)" for key, label in AGENTS.items() if key != agent)
         lines = ["<!-- scripts/card_gallery/generate.py -->", f"# {name}のカード一覧（全{total}枚）", "",
-                 f"[README](../../README.md#カード一覧) · [{AGENTS[other]}のカード一覧]({other}.md)", "",
+                 f"[README](../../README.md#カード一覧) · {others}", "",
                  " ｜ ".join(f"[{text}](#{text})" for key, text in SECTIONS.items() if key in sections), ""]
         for section, label in SECTIONS.items():
             if section not in sections:

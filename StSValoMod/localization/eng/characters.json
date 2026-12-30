@@ -29,5 +29,20 @@
   "STSVALOMOD-CHAMBER_CHARACTER.cardsModifierTitle": "Chamber Cards",
   "STSVALOMOD-CHAMBER_CHARACTER.cardsModifierDescription": "Add cards featuring bespoke weapons and traps to the reward pool.",
   "STSVALOMOD-CHAMBER_CHARACTER.banter.alive.endTurnPing": "Don't get distracted by my looks. Focus.",
-  "STSVALOMOD-CHAMBER_CHARACTER.banter.dead.endTurnPing": "Mind the rifle, please. It was expensive."
+  "STSVALOMOD-CHAMBER_CHARACTER.banter.dead.endTurnPing": "Mind the rifle, please. It was expensive.",
+  "STSVALOMOD-FADE_CHARACTER.title": "Fade",
+  "STSVALOMOD-FADE_CHARACTER.titleObject": "Fade",
+  "STSVALOMOD-FADE_CHARACTER.shortTitle": "Fade",
+  "STSVALOMOD-FADE_CHARACTER.description": "Unseal Nightmares in hand.\nEnemies die when HP falls to their Decay or below.",
+  "STSVALOMOD-FADE_CHARACTER.pronounObject": "her",
+  "STSVALOMOD-FADE_CHARACTER.possessiveAdjective": "her",
+  "STSVALOMOD-FADE_CHARACTER.pronounPossessive": "hers",
+  "STSVALOMOD-FADE_CHARACTER.pronounSubject": "she",
+  "STSVALOMOD-FADE_CHARACTER.goldMonologue": "This buys information.",
+  "STSVALOMOD-FADE_CHARACTER.eventDeathPrevention": "The dream is not over.",
+  "STSVALOMOD-FADE_CHARACTER.aromaPrinciple": "Rain on stone and strong coffee.",
+  "STSVALOMOD-FADE_CHARACTER.cardsModifierTitle": "Fade Cards",
+  "STSVALOMOD-FADE_CHARACTER.cardsModifierDescription": "Add Nightmare and Unseal cards to rewards.",
+  "STSVALOMOD-FADE_CHARACTER.banter.alive.endTurnPing": "Patience. I’m tracking them.",
+  "STSVALOMOD-FADE_CHARACTER.banter.dead.endTurnPing": "I can still hear you."
 }

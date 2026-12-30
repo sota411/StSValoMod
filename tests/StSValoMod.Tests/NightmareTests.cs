@@ -1,0 +1,57 @@
+using StSValoMod.StSValoModCode.Core.Rules;
+using Xunit;
+
+namespace StSValoMod.Tests;
+
+public class NightmareTests
+{
+    [Fact]
+    public void ReconSharesManualLimitAndResetsPerPlayer()
+    {
+        var a = new ReconState();
+        var b = new ReconState();
+        Assert.False(a.Progress());
+        Assert.True(a.Progress());
+        Assert.True(a.TryReturn());
+        Assert.False(a.Progress());
+        Assert.False(a.Progress());
+        Assert.False(a.TryReturn());
+        Assert.Equal(0, b.Count);
+        a.ResetTurn();
+        Assert.True(a.Progress());
+        Assert.False(b.Progress());
+    }
+
+    [Fact]
+    public void ExecutionAndDecay()
+    {
+        Assert.False(NightmareRules.Executes(8, 7));
+        Assert.True(NightmareRules.Executes(7, 7));
+        Assert.False(NightmareRules.Executes(0, 7));
+        Assert.Equal(3, NightmareRules.Remaining(7, false, false));
+        Assert.Equal(6, NightmareRules.Remaining(7, true, false));
+        Assert.Equal(7, NightmareRules.Remaining(7, true, true));
+        Assert.Equal(0, NightmareRules.Remaining(1, false, false));
+    }
+
+    [Fact]
+    public void HeavyPriceCapsBeforeOverflow()
+    {
+        Assert.Equal(new[] {1, 1, 2, 6, 24, 120, 720, 5040, 9999}, Enumerable.Range(0,9).Select(NightmareRules.Price));
+        Assert.Equal(9999, NightmareRules.Price(int.MaxValue));
+        Assert.Equal(0, NightmareRules.MaxHpLoss(1));
+        Assert.Equal(1, NightmareRules.MaxHpLoss(2));
+    }
+
+    [Fact]
+    public void PurchasesRespectUnlockAndCost()
+    {
+        var creds = new CredsState(3000);
+        Assert.False(creds.CanSelectWeapon(WeaponTier.Odin, false));
+        Assert.True(creds.CanSelectWeapon(WeaponTier.Odin, true));
+        Assert.True(creds.TrySpend(WeaponTier.Frenzy));
+        Assert.False(creds.CanSelectWeapon(WeaponTier.Odin, true));
+        Assert.True(creds.TrySpend(WeaponTier.Bulldog));
+        Assert.Equal(0, creds.Creds);
+    }
+}

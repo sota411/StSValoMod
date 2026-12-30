@@ -22,12 +22,12 @@ internal static class AgentCutIn
         ("they_are_so_dead.mp3", 1.5f) // Match Jett's -19.0 LUFS target (from -20.5 LUFS, peak -8.1 -> -6.6 dBFS).
     ];
 
-    public static void Play(CanvasItem game, bool chamber)
+    public static void Play(CanvasItem game, bool chamber, bool fade = false)
     {
-        var texture = ResourceLoader.Load<Texture2D>(chamber ? ChamberTexture : TexturePath);
-        var jett = chamber ? null : ResourceLoader.Load<Texture2D>("res://StSValoMod/images/charui/jett_full.png");
-        var shader = ResourceLoader.Load<Shader>(chamber ? ChamberShader : ShaderPath);
-        if (texture == null || (!chamber && jett == null) || shader == null)
+        var texture = ResourceLoader.Load<Texture2D>(fade ? "res://StSValoMod/images/charui/fade_cutin.png" : chamber ? ChamberTexture : TexturePath);
+        var jett = chamber || fade ? null : ResourceLoader.Load<Texture2D>("res://StSValoMod/images/charui/jett_full.png");
+        var shader = ResourceLoader.Load<Shader>(fade ? "res://StSValoMod/shaders/fade_cutin.gdshader" : chamber ? ChamberShader : ShaderPath);
+        if (texture == null || (!fade && !chamber && jett == null) || shader == null)
         {
             GD.PushError("Could not load the ultimate cut-in.");
             return;
@@ -36,6 +36,7 @@ internal static class AgentCutIn
         var layer = new CanvasLayer { Layer = 100 };
         var material = new ShaderMaterial { Shader = shader };
         if (jett != null) material.SetShaderParameter("jett", jett);
+        if (fade) material.SetShaderParameter("prowler", ResourceLoader.Load<Texture2D>("res://StSValoMod/images/card_portraits/prowler.png"));
         layer.AddChild(new TextureRect
         {
             Texture = texture,
@@ -45,7 +46,7 @@ internal static class AgentCutIn
             MouseFilter = Control.MouseFilterEnum.Ignore
         });
         game.AddChild(layer);
-        PlayVoice(game, chamber ? ChamberVoices : JettVoices);
+        if (!fade) PlayVoice(game, chamber ? ChamberVoices : JettVoices);
 
         const float duration = 0.88f;
         var tween = layer.CreateTween();
