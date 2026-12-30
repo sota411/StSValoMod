@@ -27,16 +27,6 @@ float swirl(vec2 p, float arms, float twist, float t) {
         * smoothstep(0.08, 0.24, r) * (1.0 - smoothstep(0.70, 1.02, r));
 }
 
-void wind_burst(inout vec4 scene, vec2 p, vec2 center, float age) {
-    if (age < 0.0 || age > 1.0) return;
-    float r = length(p - center);
-    float radius = 0.02 + 0.17 * (1.0 - (1.0 - age) * (1.0 - age) * (1.0 - age));
-    float width = 0.004 + 0.014 * age;
-    float d = (r - radius) / width;
-    float ring = exp(-d * d) * (1.0 - age);
-    scene.rgb += ICE * ring * 0.9;
-}
-
 // Reuse the floating kunai from the combat rig, including its luminous ring.
 vec4 draw_kunai(vec4 scene, vec2 p, vec2 pos, vec2 dir, float size, float spin, float trail, float alpha) {
     if (alpha <= 0.001) return scene;
@@ -96,33 +86,6 @@ void fragment() {
     float cover = 0.90 * smoothstep(0.0, 0.12, t);
     vec4 scene = vec4(bg * cover, cover);
 
-    // Five orbiting Blade Storm kunai, then a radial volley.
-    float gather = smoothstep(0.05, 0.40, t);
-    float orbit_r = mix(0.60, 0.34, gather);
-    float rot = -0.70 + t * 2.5;
-    for (int i = 0; i < 5; i++) {
-        float fi = float(i);
-        float theta = rot + fi * TAU / 5.0;
-        vec2 radial = vec2(cos(theta), sin(theta));
-        vec2 dir = normalize(radial + vec2(-radial.y, radial.x) * 0.15);
-        float appear = smoothstep(0.05 + fi * 0.04, 0.21 + fi * 0.04, t);
-        float age = t - (0.58 + fi * 0.07);
-        vec2 pos = radial * orbit_r;
-        if (age > 0.0) {
-            pos += radial * (age * 2.6 + age * age * 1.6);
-            dir = radial;
-            wind_burst(scene, p, radial * orbit_r, age / 0.35);
-        }
-        float trail = appear * (0.30 + 0.75 * gather);
-        float size = mix(0.08, 0.26, appear) * (1.0 + 0.15 * max(age, 0.0));
-        scene = draw_kunai(scene, p, pos, dir, size, 0.7 + 0.3 * sin(t * 6.0 + fi * 1.7), trail, appear);
-        float od = (r - orbit_r) / 0.007;
-        float orbit_wake = exp(-od * od)
-            * (1.0 - smoothstep(0.0, 0.75, mod(theta - a, TAU)))
-            * appear * (1.0 - smoothstep(0.50, 0.66, t));
-        scene.rgb += ICE * orbit_wake * 0.55;
-    }
-
     // Cut-in eyes with the original diagonal reveal and spark.
     float diagonal = p.y + 0.115 * p.x;
     float open = smoothstep(0.0, 0.15, t - 0.055 - 0.065 * p.x) * (1.0 - smoothstep(0.92, 1.16, t - 0.06 * p.x));
@@ -141,5 +104,32 @@ void fragment() {
     scene = mix(scene, vec4(face.rgb, 1.0), reveal * face.a);
     scene.rgb += ICE * open * exp(-540.0 * abs(diagonal)) * 0.9;
     scene.rgb += vec3(0.7, 0.96, 1.0) * reveal * exp(-180.0 * abs(diagonal)) * 0.25;
+
+    // Five Blade Storm kunai crisscross the screen in straight lines.
+    for (int i = 0; i < 5; i++) {
+        float fi = float(i);
+        for (int j = 0; j < 2; j++) {
+            float sj = float(j);
+            float u = (t - (0.03 + fi * 0.03 + sj * 0.50)) / 0.48;
+            if (u > 0.0 && u < 1.0) {
+                float n = fi + sj * 5.0;
+                float ang = 0.38 + n * 1.17;
+                vec2 dir = vec2(cos(ang), sin(ang));
+                vec2 center = vec2(0.20 * sin(n * 1.9 + 0.4), 0.10 * cos(n * 2.3 + 0.2));
+                vec2 a = center - dir * 0.76;
+                vec2 b = center + dir * 0.76;
+                if (j == 1) {
+                    a = center + dir * 0.76;
+                    b = center - dir * 0.76;
+                    dir = -dir;
+                }
+                vec2 pos = mix(a, b, u);
+                float alpha = smoothstep(0.0, 0.06, u) * (1.0 - smoothstep(0.94, 1.0, u));
+                float size = 0.23 * (0.94 + 0.10 * sin(fi * 1.7));
+                float spin = 0.7 + 0.3 * sin(t * 7.0 + fi * 1.7 + sj * 2.1);
+                scene = draw_kunai(scene, p, pos, dir, size, spin, 0.95, alpha);
+            }
+        }
+    }
     COLOR = scene * fade_in * fade_out;
 }
