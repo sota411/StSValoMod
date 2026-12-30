@@ -87,6 +87,7 @@ public sealed class HauntEye() : FadeCard(0, CardType.Skill, CardRarity.Basic, T
 
 public sealed class Prowler() : FadeCard(1, CardType.Attack, CardRarity.Basic, TargetType.AnyEnemy), ITranscendenceCard
 {
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Innate, CardKeyword.Retain];
     public CardModel GetTranscendenceTransformedCard() => ModelDb.Card<NightmareHound>();
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new DamageVar(6, ValueProp.Move), new IntVar("Bonus", 8), new IntVar("Amount", 1)];
