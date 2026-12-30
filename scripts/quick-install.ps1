@@ -1,8 +1,13 @@
 & {
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue'
-    $url = 'https://github.com/sota411/StSValoMod/releases/download/v0.1.0/StSValoMod.zip'
-    $sha256 = '9a9baea692a2d52fa166e64ee09c82c4d2842db09aa77db106d45e3b6fedfd0f'
+    $release = Invoke-RestMethod -UseBasicParsing 'https://api.github.com/repos/sota411/StSValoMod/releases/latest'
+    if ($release.tag_name -eq 'v0.1.0') { throw 'Auto-update release is not available yet. Please try again later.' }
+    $asset = @($release.assets | Where-Object { $_.name -ceq 'StSValoMod.zip' })
+    if ($release.tag_name -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$' -or $asset.Count -ne 1 -or
+        $asset[0].digest -cnotmatch '^sha256:[0-9a-f]{64}$') { throw 'Invalid release tag or SHA256' }
+    $url = "https://github.com/sota411/StSValoMod/releases/download/$($release.tag_name)/StSValoMod.zip"
+    $sha256 = $asset[0].digest.Substring(7)
     $dir = Join-Path ([IO.Path]::GetTempPath()) "StSValoMod-$([guid]::NewGuid())"
     New-Item -ItemType Directory -Path $dir | Out-Null
     try {
