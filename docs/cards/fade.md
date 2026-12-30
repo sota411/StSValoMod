@@ -11,7 +11,7 @@
 
 ## トークン
 
-![ナイトフォール](fade-token-1-52a67da82b2f.jpg)
+![ナイトフォール](fade-token-1-1b57c3ff7afb.jpg)
 
 ## コモン
 
@@ -31,7 +31,7 @@
 
 ## エンシェント
 
-![重い代償、黒夢の猟犬](fade-ancient-1-af363a3aef78.jpg)
+![重い代償、黒夢の猟犬](fade-ancient-1-cdb8ff0e463a.jpg)
 
 ## 武器購入
 

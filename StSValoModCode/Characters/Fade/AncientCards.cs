@@ -13,6 +13,7 @@ namespace StSValoMod.StSValoModCode.Characters.Fade;
 
 public sealed class NightmareHound() : FadeCard(1, CardType.Attack, CardRarity.Ancient, TargetType.AnyEnemy)
 {
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Innate, CardKeyword.Retain];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new DamageVar(10, ValueProp.Move), new IntVar("Bonus", 12), new IntVar("Decay", 5)];
 
