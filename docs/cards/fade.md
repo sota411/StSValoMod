@@ -11,7 +11,7 @@
 
 ## トークン
 
-![ナイトフォール](fade-token-1-1b57c3ff7afb.jpg)
+![ナイトフォール](fade-token-1-e7ae2b43c250.jpg)
 
 ## コモン
 

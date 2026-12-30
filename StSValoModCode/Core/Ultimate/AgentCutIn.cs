@@ -22,6 +22,11 @@ internal static class AgentCutIn
         ("they_are_so_dead.mp3", 1.5f) // Match Jett's -19.0 LUFS target (from -20.5 LUFS, peak -8.1 -> -6.6 dBFS).
     ];
 
+    private static readonly (string Clip, float GainDb)[] FadeVoices =
+    [
+        ("nightmare_take_them.mp3", -2.7f) // Match Jett/Chamber's -19.0 LUFS target (from -16.3 LUFS, peak -5.0 -> -7.7 dBFS).
+    ];
+
     public static void Play(CanvasItem game, bool chamber, bool fade = false)
     {
         var texture = ResourceLoader.Load<Texture2D>(fade ? "res://StSValoMod/images/charui/fade_cutin.png" : chamber ? ChamberTexture : TexturePath);
@@ -45,7 +50,7 @@ internal static class AgentCutIn
             MouseFilter = Control.MouseFilterEnum.Ignore
         });
         game.AddChild(layer);
-        if (!fade) PlayVoice(game, chamber ? ChamberVoices : JettVoices);
+        PlayVoice(game, fade ? FadeVoices : chamber ? ChamberVoices : JettVoices);
 
         const float duration = 1.35f;
         var tween = layer.CreateTween();
