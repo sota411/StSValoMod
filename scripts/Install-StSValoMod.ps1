@@ -172,6 +172,7 @@ foreach ($File in @('StSValoMod.dll', 'StSValoMod.json', 'StSValoMod.pck')) {
         Fail "ファイルのコピーに失敗しました: $File"
     }
 }
+[IO.File]::WriteAllText((Join-Path $TargetDir '.auto-update'), '')
 Write-Info "StSValoMod を $TargetDir にインストールしました。"
 
 $script:ModSettingState = 'none'

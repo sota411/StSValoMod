@@ -26,6 +26,9 @@ README_TEXT = """StSValoMod かんたん導入
    「サブスクライブ」を押してください。導入が終わるまで自動で待ちます。
 4. インストール完了後、Steam から Slay the Spire 2 を起動します。
 
+インストーラーを使うと、起動時に新版を取得し、ゲーム終了後に更新します。
+自動更新を止めるには mods/StSValoMod/.auto-update を削除してください。
+
 メモ:
 - 初回起動時だけ、ゲーム内の「Mods」で BaseLib と StSValoMod を有効にして再起動してください。
 - ゲームを起動したことがある場合は、Modの有効化設定も自動で更新します。
@@ -46,6 +49,7 @@ def main() -> None:
         type=Path,
         help="output ZIP path (default: dist/StSValoMod-<version>.zip)",
     )
+    parser.add_argument("--version", help="release tag to embed in the packaged manifest")
     args = parser.parse_args()
 
     source: Path = args.source
@@ -59,14 +63,19 @@ def main() -> None:
         if not (SCRIPTS / name).is_file():
             raise SystemExit(f"Installer is missing: {SCRIPTS / name}")
 
-    manifest = json.loads((source / "StSValoMod.json").read_text(encoding="utf-8"))
-    version = str(manifest.get("version", "latest"))
+    manifest = json.loads((source / "StSValoMod.json").read_text(encoding="utf-8-sig"))
+    if args.version:
+        manifest["version"] = args.version
+    version = manifest["version"]
     output: Path = args.output or ROOT / "dist" / f"StSValoMod-{version}.zip"
     output.parent.mkdir(parents=True, exist_ok=True)
 
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for name in REQUIRED_FILES:
-            archive.write(source / name, f"StSValoMod/{name}")
+            if name == "StSValoMod.json" and args.version:
+                archive.writestr(f"StSValoMod/{name}", json.dumps(manifest, indent=2) + "\n")
+            else:
+                archive.write(source / name, f"StSValoMod/{name}")
         for name in INSTALLERS:
             if name.endswith((".bat", ".ps1")):
                 data = (SCRIPTS / name).read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")

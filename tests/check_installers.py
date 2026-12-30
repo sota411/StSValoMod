@@ -1,6 +1,7 @@
 """Exercise the installers and release packaging in isolated temporary environments."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -101,6 +102,7 @@ def check_installer(root: Path) -> None:
     target = game / "mods/StSValoMod"
     for file_name in BUILT_FILES:
         assert (target / file_name).read_bytes() == f"dummy-{file_name}".encode()
+    assert (target / ".auto-update").is_file()
     settings_path = user_data / "steam/123/settings.save"
     updated = json.loads(settings_path.read_text(encoding="utf-8"))
     assert updated["language"] == "jpn"
@@ -142,6 +144,32 @@ def check_installer(root: Path) -> None:
     assert (game / "mods/StSValoMod/StSValoMod.pck").exists()
 
 
+def check_quick_install(root: Path) -> None:
+    base, home, package, fakebin, game, _ = make_case(root, "quick", baselib=True, settings=True)
+    archive = base / "latest.zip"
+    with zipfile.ZipFile(archive, "w") as out:
+        for path in package.rglob("*"):
+            if path.is_file():
+                out.write(path, path.relative_to(package))
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    write_exec(fakebin / "curl", f"""#!/bin/sh
+case "$2" in
+  https://api.github.com/repos/sota411/StSValoMod/releases/latest) cat "{base}/latest.json" ;;
+  https://github.com/sota411/StSValoMod/releases/download/v0.1.23/StSValoMod.zip) cp "{archive}" "$4" ;;
+  *) exit 1 ;;
+esac
+""")
+    quick = base / "quick"
+    quick.mkdir()
+    shutil.copy2(ROOT / "scripts/quick-install.sh", quick / INSTALLER.name)
+    for valid in (False, True):
+        asset = {"name": "StSValoMod.zip", "digest": "sha256:" + (digest if valid else "0" * 64)}
+        (base / "latest.json").write_text(json.dumps({"tag_name": "v0.1.23", "assets": [asset]}))
+        result = run_installer(home, quick, fakebin)
+        assert (result.returncode == 0) == valid, result.stderr
+        assert (game / "mods/StSValoMod/.auto-update").exists() == valid
+
+
 def check_package(root: Path) -> None:
     source = root / "built/StSValoMod"
     source.mkdir(parents=True)
@@ -155,6 +183,7 @@ def check_package(root: Path) -> None:
         [
             sys.executable,
             str(ROOT / "scripts/package_release.py"),
+            "--version", "v0.1.42",
             "--source",
             str(source),
             "--output",
@@ -166,6 +195,7 @@ def check_package(root: Path) -> None:
     )
     assert result.returncode == 0, (result.stdout, result.stderr)
     with zipfile.ZipFile(output) as archive:
+        assert json.loads(archive.read("StSValoMod/StSValoMod.json"))["version"] == "v0.1.42"
         names = set(archive.namelist())
         assert {"StSValoMod/StSValoMod.dll", "StSValoMod/StSValoMod.json", "StSValoMod/StSValoMod.pck"} <= names
         assert {"Install-StSValoMod.bat", "Install-StSValoMod.ps1", "install-stsvalomod.sh"} <= names
@@ -183,6 +213,7 @@ def main() -> None:
         root = Path(tmp)
         check_installer(root)
         check_package(root)
+        check_quick_install(root)
     print("OK: installer and release packaging checks passed")
 
 

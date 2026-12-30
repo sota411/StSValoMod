@@ -1,0 +1,75 @@
+name: Release
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  windows-update:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - run: dotnet test tests/StSValoMod.Tests/StSValoMod.Tests.csproj --filter FullyQualifiedName~AutoUpdateTests
+
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - run: |
+          python3 -m pip install Pillow
+          dotnet test tests/StSValoMod.Tests/StSValoMod.Tests.csproj
+          python3 tests/check_assets.py
+          python3 tests/check_installers.py
+      - name: Build against public-beta reference assemblies
+        run: |
+          curl -fsSL https://api.nuget.org/v3-flatcontainer/book.sts2.reflib/0.115.0-beta/book.sts2.reflib.0.115.0-beta.nupkg -o refs.zip
+          echo '5a9797f714b21607fdbab8c05c121273723d05e1064354678c966980890b7cf0  refs.zip' | sha256sum -c -
+          unzip refs.zip 'ref/net9.0/*.dll'
+          dotnet build -c Release -p:Sts2DataDir="$PWD/ref/net9.0" -p:ModsPath=tmp/dist/
+          python3 scripts/build_pck.py tmp/dist/StSValoMod/StSValoMod.pck
+          python3 scripts/package_release.py --version "v0.1.$GITHUB_RUN_NUMBER" --output dist/StSValoMod.zip
+          grep '^> ' README.md > dist/notes.md
+          echo '本Modと更新版は無料で配布します。Free, non-commercial fan project.' >> dist/notes.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: dist/
+          retention-days: 1
+
+  publish:
+    needs: [build, windows-update]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          head=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "A newer commit is on main. Skipping this release."
+            exit 0
+          fi
+          tag="v0.1.$GITHUB_RUN_NUMBER"
+          gh release create "$tag" StSValoMod.zip --target "$GITHUB_SHA" --latest \
+            --title "StSValoMod $tag" --notes-file notes.md

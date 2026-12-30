@@ -32,18 +32,22 @@
 
 ## かんたん導入（Steam版のWindows・Linux）
 
-ゲームを終了し、使っているOSのコマンドを1行コピーして実行してください。[配布用ZIP（v0.1.0）](https://github.com/sota411/StSValoMod/releases/download/v0.1.0/StSValoMod.zip) のダウンロードから、Steamのゲームフォルダーへの配置まで自動で進みます。
+ゲームを終了し、使っているOSのコマンドを1行コピーして実行してください。[最新版のZIP](https://github.com/sota411/StSValoMod/releases/latest/download/StSValoMod.zip) のダウンロードから、Steamのゲームフォルダーへの配置まで自動で進みます。
+
+**v0.1.0 を導入済みの方も、以下のコマンドを一度だけ実行してください。** 以降はModの起動時にGitHubで新版を確認し、新版があればバックグラウンドでダウンロードします。SHA-256を照合し、ゲーム終了後に更新するので、次の起動から新版を遊べます。通信に失敗した場合は今の版で遊べます。
+
+自動更新を止めるには、ゲームフォルダーの `mods/StSValoMod/.auto-update` を削除してください。手動でファイルを配置しただけの場合、自動更新は無効です。
 
 **Windows** では、PowerShellを開いて実行します。
 
 ```powershell
-Invoke-RestMethod -UseBasicParsing https://raw.githubusercontent.com/sota411/StSValoMod/1fa2d5fb961acf7702b429840e24340f6851018d/scripts/quick-install.ps1 | Invoke-Expression
+Invoke-RestMethod -UseBasicParsing https://raw.githubusercontent.com/sota411/StSValoMod/551f79e206d05859f55f33959703609d111d8bb7/scripts/quick-install.ps1 | Invoke-Expression
 ```
 
-**Linux** では、ターミナルで実行します（Bash、curl、sha256sum、unzipが必要です）。
+**Linux** では、ターミナルで実行します（Bash、curl、sha256sum、unzip、Python 3、pgrepが必要です）。
 
 ```bash
-(script=$(curl -fsSL https://raw.githubusercontent.com/sota411/StSValoMod/1fa2d5fb961acf7702b429840e24340f6851018d/scripts/quick-install.sh) && bash -c "$script")
+(script=$(curl -fsSL https://raw.githubusercontent.com/sota411/StSValoMod/551f79e206d05859f55f33959703609d111d8bb7/scripts/quick-install.sh) && bash -c "$script")
 ```
 
 - **BaseLibのページが開いたら**「サブスクライブ」を押してください。ダウンロードが終わると、インストールが自動で再開します。
@@ -59,6 +63,10 @@ Invoke-RestMethod -UseBasicParsing https://raw.githubusercontent.com/sota411/StS
 4. ゲームを起動し、Mod管理画面で `BaseLib` と `StSValoMod` を有効にします。再起動後、キャラクター選択画面にジェットが表示されれば完了です。
 
 表示されない場合は、`mods/StSValoMod/` の直下に `StSValoMod.dll`、`StSValoMod.json`、`StSValoMod.pck` の3ファイルがあるか確認してください。
+
+## リリースの自動作成
+
+`main` にpushすると、[GitHub Actions](.github/workflows/release.yml) がテストとビルドを実行します。公開時点で対象が `main` の先頭なら、タグとZIP内のバージョンを `v0.1.<実行番号>` に揃えて公開します。失敗した場合は前回の公開版が残ります。CIではゲーム本体の代わりに [Book.StS2.RefLib](https://www.nuget.org/packages/Book.StS2.RefLib/0.115.0-beta) の参照用DLLを使います。
 
 ## ソースからビルドし、配布用ZIPを作る場合
 

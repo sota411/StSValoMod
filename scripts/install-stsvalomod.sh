@@ -160,6 +160,7 @@ for file in StSValoMod.dll StSValoMod.json StSValoMod.pck; do
     cp -f "$source_dir/$file" "$target_dir/$file"
     [[ -f "$target_dir/$file" ]] || fail "ファイルのコピーに失敗しました: $file"
 done
+touch "$target_dir/.auto-update"
 info "StSValoMod を $target_dir にインストールしました。"
 
 settings_state="none"

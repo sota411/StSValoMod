@@ -20,5 +20,8 @@ public partial class MainFile : Node
         Harmony harmony = new(ModId);
         harmony.PatchAll(assembly);
         Logger.Info("StSValoMod initialized.");
+        _ = Task.Run(() => AutoUpdate.CheckAsync(message => Logger.Info(message)))
+            .ContinueWith(task => Logger.Info($"Auto-update failed: {task.Exception!.GetBaseException().Message}"),
+                TaskContinuationOptions.OnlyOnFaulted);
     }
 }
