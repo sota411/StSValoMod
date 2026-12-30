@@ -209,6 +209,7 @@ public sealed class ChamberCombat() : CustomSingletonModel(HookType.Combat)
             if (enemy.IsDead || owner.GetPower<InterceptPower>() is not { } counter) continue;
             var flags = ValoPlayerData.GetTurnFlags(player);
             int amount = counter.Amount;
+            await AgentMotion.Intercept(owner, enemy);
             flags.Intercepting = true;
             try
             {

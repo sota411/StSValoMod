@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using Godot;
 using HarmonyLib;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Combat;
@@ -81,6 +82,38 @@ internal sealed class AgentMotion
     {
         if (Active.TryGetValue(creature, out var motion))
             motion.Pulse("strike", 0.13, 0.29);
+    }
+
+    internal static async Task Intercept(Creature owner, Creature enemy)
+    {
+        if (!Active.TryGetValue(owner, out var motion) || !motion._chamber) return;
+        motion.Track("strike").TweenMethod(motion.Setter("strike"), motion.Value("strike"), 0.6f, 0.06);
+        await Cmd.CustomScaledWait(0.06f, 0.09f);
+        if (!Active.TryGetValue(owner, out var current) || current != motion) return;
+        var shot = motion.Track("strike");
+        motion.Set("strike", 1f);
+        shot.TweenInterval(0.11);
+        shot.TweenMethod(motion.Setter("strike"), 1f, 0f, 0.25);
+        if (enemy.GetCreatureNode() is { } target)
+            motion.TraceShot(target.VfxSpawnPosition);
+    }
+
+    private void TraceShot(Vector2 target)
+    {
+        // Muzzle in the firing frame, transformed by chamber_pose.gdshader.
+        var tracer = new Line2D
+        {
+            Points = [new Vector2(160, -292), _rig.ToLocal(target)],
+            Width = 5,
+            DefaultColor = new Color("ffcb52"),
+            Antialiased = true,
+            ZIndex = 1
+        };
+        _rig.AddChild(tracer);
+        var fade = tracer.CreateTween().SetParallel();
+        fade.TweenProperty(tracer, "width", 0f, 0.14);
+        fade.TweenProperty(tracer, "modulate:a", 0f, 0.14);
+        fade.Chain().TweenCallback(Callable.From(tracer.QueueFree));
     }
 
     internal static void Hit(Creature creature, bool blocked)
