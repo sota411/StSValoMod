@@ -63,7 +63,7 @@ public sealed class ISeeYourMind() : NightmareCard(-1, CardType.Skill, CardRarit
 public sealed class Seize() : FadeCard(1, CardType.Skill, CardRarity.Uncommon, TargetType.AllEnemies)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Decay", 5)];
+        [new IntVar("Decay", 6)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -233,7 +233,7 @@ public sealed class RevealTheDark() : FadeCard(1, CardType.Skill, CardRarity.Unc
 public sealed class WakingTerror() : NightmareCard(2, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(18, ValueProp.Move), new IntVar("Decay", 8), new IntVar("Bonus", 4)];
+        [new DamageVar(18, ValueProp.Move), new IntVar("Decay", 9), new IntVar("Bonus", 5)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {

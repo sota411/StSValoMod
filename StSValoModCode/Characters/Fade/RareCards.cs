@@ -14,7 +14,7 @@ namespace StSValoMod.StSValoModCode.Characters.Fade;
 public sealed class NightmareTakeThem() : NightmareCard(4, CardType.Skill, CardRarity.Rare, TargetType.AllEnemies)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Decay", 14), new IntVar("Vulnerable", 2), new IntVar("Bonus", 8), new EnergyVar(1)];
+        [new IntVar("Decay", 15), new IntVar("Vulnerable", 2), new IntVar("Bonus", 9), new EnergyVar(1)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -46,7 +46,7 @@ public sealed class GiveHimBack() : NightmareCard(-1, CardType.Skill, CardRarity
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Unplayable];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Bonus", 20), new IntVar("Decay", 6)];
+        [new IntVar("Bonus", 20), new IntVar("Decay", 7)];
 
     internal override async Task OnUnsealed(PlayerChoiceContext context)
     {

@@ -14,7 +14,7 @@ namespace StSValoMod.StSValoModCode.Characters.Fade;
 public sealed class NightmareHound() : FadeCard(1, CardType.Attack, CardRarity.Ancient, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(10, ValueProp.Move), new IntVar("Bonus", 12), new IntVar("Decay", 4)];
+        [new DamageVar(10, ValueProp.Move), new IntVar("Bonus", 12), new IntVar("Decay", 5)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {

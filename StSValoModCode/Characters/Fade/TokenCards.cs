@@ -17,7 +17,7 @@ public sealed class Nightfall() : FadeCard(0, CardType.Skill, CardRarity.Token, 
     public override Godot.Material CreateCustomFrameMaterial => UltCardVisual.CreateFoil(chamber: false, fade: true);
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain, CardKeyword.Exhaust];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Decay", 8), new IntVar("Weak", 2)];
+        [new IntVar("Decay", 9), new IntVar("Weak", 2)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {

@@ -29,8 +29,12 @@ public sealed class ReconState
 public static class NightmareRules
 {
     public static bool Executes(int hp, int decay) => hp > 0 && hp <= decay;
-    public static int Remaining(int decay, bool haze, bool markedWithOdin) =>
-        markedWithOdin ? decay : haze ? decay - decay / 4 : decay / 2;
+    public static int Remaining(int decay, bool haze, bool markedWithOdin)
+    {
+        if (markedWithOdin || decay == 0) return decay;
+        if (haze) return decay - decay / 4;
+        return decay - Math.Max(1, (int)(decay * 2L / 5));
+    }
 
     public static int MaxHpLoss(int maxHp) => maxHp > 1 ? 1 : 0;
 

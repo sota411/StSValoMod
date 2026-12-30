@@ -107,7 +107,7 @@ public sealed class NightmareSnare() : FadeCard(1, CardType.Skill, CardRarity.Co
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(6, ValueProp.Move), new IntVar("Decay", 4)];
+        [new BlockVar(6, ValueProp.Move), new IntVar("Decay", 5)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -186,7 +186,7 @@ public sealed class CreepingGloom() : NightmareCard(-1, CardType.Skill, CardRari
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Unplayable];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Decay", 6)];
+        [new IntVar("Decay", 7)];
 
     internal override async Task OnUnsealed(PlayerChoiceContext context)
     {
@@ -221,7 +221,7 @@ public sealed class ColdBlackmail() : FadeCard(1, CardType.Attack, CardRarity.Co
 public sealed class NowhereToRun() : FadeCard(1, CardType.Skill, CardRarity.Common, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Vulnerable", 1), new IntVar("Decay", 5)];
+        [new IntVar("Vulnerable", 1), new IntVar("Decay", 6)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {

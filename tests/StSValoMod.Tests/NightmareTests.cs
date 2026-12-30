@@ -28,7 +28,12 @@ public class NightmareTests
         Assert.False(NightmareRules.Executes(8, 7));
         Assert.True(NightmareRules.Executes(7, 7));
         Assert.False(NightmareRules.Executes(0, 7));
-        Assert.Equal(3, NightmareRules.Remaining(7, false, false));
+        Assert.Equal(5, NightmareRules.Remaining(7, false, false));
+        Assert.Equal(6, NightmareRules.Remaining(10, false, false));
+        Assert.Equal(0, NightmareRules.Remaining(0, false, false));
+        Assert.Equal(1, NightmareRules.Remaining(2, false, false));
+        Assert.Equal(4, NightmareRules.Remaining(6, false, false));
+        Assert.Equal(10, NightmareRules.Remaining(10, false, true));
         Assert.Equal(6, NightmareRules.Remaining(7, true, false));
         Assert.Equal(7, NightmareRules.Remaining(7, true, true));
         Assert.Equal(0, NightmareRules.Remaining(1, false, false));
