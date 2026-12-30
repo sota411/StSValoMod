@@ -80,20 +80,32 @@ internal sealed class AgentMotion
 
     internal static void Attack(Creature creature)
     {
-        if (Active.TryGetValue(creature, out var motion))
+        if (!Active.TryGetValue(creature, out var motion)) return;
+        if (!motion._chamber)
+        {
             motion.Pulse("strike", 0.13, 0.29);
+            return;
+        }
+        var shot = motion.Track("strike");
+        shot.TweenMethod(motion.Setter("strike"), motion.Value("strike"), 1f, 0.22);
+        motion.HoldAndRecover(shot);
+    }
+
+    private void HoldAndRecover(Tween shot)
+    {
+        shot.TweenInterval(0.28);
+        shot.TweenMethod(Setter("strike"), 1f, 0f, 0.46).SetEase(Tween.EaseType.InOut);
     }
 
     internal static async Task Intercept(Creature owner, Creature enemy)
     {
         if (!Active.TryGetValue(owner, out var motion) || !motion._chamber) return;
-        motion.Track("strike").TweenMethod(motion.Setter("strike"), motion.Value("strike"), 0.6f, 0.06);
-        await Cmd.CustomScaledWait(0.06f, 0.09f);
+        motion.Track("strike").TweenMethod(motion.Setter("strike"), motion.Value("strike"), 0.6f, 0.15);
+        await Cmd.CustomScaledWait(0.2f, 0.32f);
         if (!Active.TryGetValue(owner, out var current) || current != motion) return;
         var shot = motion.Track("strike");
         motion.Set("strike", 1f);
-        shot.TweenInterval(0.11);
-        shot.TweenMethod(motion.Setter("strike"), 1f, 0f, 0.25);
+        motion.HoldAndRecover(shot);
         if (enemy.GetCreatureNode() is { } target)
             motion.TraceShot(target.VfxSpawnPosition);
     }
@@ -111,8 +123,8 @@ internal sealed class AgentMotion
         };
         _rig.AddChild(tracer);
         var fade = tracer.CreateTween().SetParallel();
-        fade.TweenProperty(tracer, "width", 0f, 0.14);
-        fade.TweenProperty(tracer, "modulate:a", 0f, 0.14);
+        fade.TweenProperty(tracer, "width", 0f, 0.32);
+        fade.TweenProperty(tracer, "modulate:a", 0f, 0.32);
         fade.Chain().TweenCallback(Callable.From(tracer.QueueFree));
     }
 
