@@ -243,11 +243,38 @@ public sealed class NightmareOrb() : FadeCard(1, CardType.Skill, CardRarity.Comm
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
         await ValoCombatDirector.AddUltDirectAsync(Owner, 2, context);
-        await FadeCombat.Fetch(Owner, context, false, PileType.Draw);
+        await FadeCombat.Fetch(Owner, context, true, PileType.Draw);
     }
 
     protected override void OnUpgrade()
     {
         EnergyCost.UpgradeBy(-1);
     }
+}
+
+public sealed class DoublePeek() : FadeCard(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
+{
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(8, ValueProp.Move)];
+
+    protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
+    {
+        await Attack(context, play);
+        await SupplyNightmare<StareIntoTheDark>(context);
+    }
+
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3);
+}
+
+public sealed class SiteHold() : FadeCard(1, CardType.Skill, CardRarity.Common, TargetType.Self)
+{
+    public override bool GainsBlock => true;
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(7, ValueProp.Move)];
+
+    protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
+    {
+        await Block(play);
+        await SupplyNightmare<SleeplessNight>(context);
+    }
+
+    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(3);
 }

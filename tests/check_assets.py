@@ -23,7 +23,7 @@ FULL_ART = {
 errors = []
 expected_by_dir: dict[Path, set[str]] = {}
 for kind, folder, count, small, big in (
-    ("cards", "card_portraits", 279, (250, 190), (500, 380)),
+    ("cards", "card_portraits", 281, (250, 190), (500, 380)),
     ("relics", "relics", 18, (128, 128), (256, 256)),
     ("powers", "powers", 70, (64, 64), (256, 256)),
 ):

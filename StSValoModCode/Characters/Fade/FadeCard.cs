@@ -39,6 +39,12 @@ public abstract class FadeCard(int cost, CardType type, CardRarity rarity, Targe
             if (this is HauntEye or Prowler or ProwlerAmbush or NightmareHound or FollowTheTrail or NightmareSnare or ShadowBite or SleeplessNight or CreepingGloom
                 or DarkTide or BugInTheWeb or FrayedNerves or ShadowEco or WakingTerror or Blackmail or Nightfall)
                 yield return HoverTipFactory.FromPower<TrailPower>();
+            if (this is DoublePeek or HauntEye or WhisperOfDread)
+                yield return HoverTipFactory.FromCard<StareIntoTheDark>();
+            if (this is SiteHold or HauntEye or WhisperOfDread)
+                yield return HoverTipFactory.FromCard<SleeplessNight>();
+            if (this is NightmareOrb)
+                yield return HoverTipFactory.FromCard<LivingNightmare>();
             if (this is HauntEye or RevealTheDark) yield return HoverTipFactory.FromPower<ReconCountPower>();
         }
     }
@@ -73,12 +79,28 @@ public abstract class FadeCard(int cost, CardType type, CardRarity rarity, Targe
             await CreatureCmd.Damage(context, enemy, damage, ValueProp.Move, Owner.Creature, this, null);
     }
 
+    protected async Task SupplyNightmare<T>(PlayerChoiceContext context) where T : NightmareCard
+    {
+        if (Enemies.Length == 0) return;
+        await ValoCombatDirector.FlushPendingReturnsAsync(Owner, context);
+        if (!Owner.PlayerCombatState!.Hand.Cards.Any(c => c is NightmareCard))
+            await CardPileCmd.AddGeneratedCardToCombat(CombatState!.CreateCard<T>(Owner), PileType.Hand, Owner);
+    }
+
     protected async Task Retrieve(PlayerChoiceContext context, bool exhausted = false)
     {
         await ValoCombatDirector.FlushPendingReturnsAsync(Owner, context);
         int space = HandSpaceRules.MaxHandSize - Owner.PlayerCombatState!.Hand.Cards.Count;
         var pool = exhausted ? FadeCombat.Nightmares(Owner, PileType.Exhaust)
             : FadeCombat.Nightmares(Owner, PileType.Draw, PileType.Discard);
+        if (!exhausted && pool.Length == 0 && space > 0)
+        {
+            var choice = await CardSelectCmd.FromChooseACardScreen(context,
+                [CombatState!.CreateCard<StareIntoTheDark>(Owner), CombatState.CreateCard<SleeplessNight>(Owner)],
+                Owner, canSkip: true);
+            if (choice != null) await CardPileCmd.AddGeneratedCardToCombat(choice, PileType.Hand, Owner);
+            return;
+        }
         foreach (var card in await FadeCombat.Choose(Owner, context, pool, Math.Min(space, exhausted ? 2 : 1), exhausted))
             await CardPileCmd.Add(card, PileType.Hand);
     }
