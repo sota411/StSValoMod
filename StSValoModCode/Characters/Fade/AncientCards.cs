@@ -41,9 +41,9 @@ public sealed class NightmareHound() : FadeCard(1, CardType.Attack, CardRarity.A
 public sealed class HeavyPrice() : NightmareCard(2, CardType.Attack, CardRarity.Ancient, TargetType.AnyEnemy), ITomeCard
 {
     internal override bool CanExhaustOnUnseal => false;
-    private int _count;
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(1, ValueProp.Move)];
+        [new DamageVar(1, ValueProp.Move), new IntVar("Unseals", 0)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -52,7 +52,8 @@ public sealed class HeavyPrice() : NightmareCard(2, CardType.Attack, CardRarity.
 
     internal override async Task OnUnsealed(PlayerChoiceContext context)
     {
-        DynamicVars.Damage.BaseValue = NightmareRules.Price(++_count);
+        DynamicVars["Unseals"].BaseValue++;
+        DynamicVars.Damage.BaseValue = NightmareRules.Price(Value("Unseals"));
         await CreatureCmd.Damage(context, Owner.Creature, 5, ValueProp.Unpowered | ValueProp.Unblockable, Owner.Creature, this, null);
     }
 

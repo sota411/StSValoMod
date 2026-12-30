@@ -31,7 +31,7 @@
 
 ## エンシェント
 
-![重い代償、黒夢の猟犬](fade-ancient-1-4f31ac23b73c.jpg)
+![重い代償、黒夢の猟犬](fade-ancient-1-af363a3aef78.jpg)
 
 ## 武器購入
 
