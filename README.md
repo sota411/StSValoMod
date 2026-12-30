@@ -2,7 +2,7 @@
 
 ![JETT — VALORANT × SLAY THE SPIRE 2](docs/media/hero-v8.jpg)
 
-『Slay the Spire 2』に『VALORANT』のジェットを追加する非公式Modです。ジェット固有のカード101枚、滞空とクナイ、戦闘ごとの武器購入、アルティメット「ブレードストーム」を追加します。
+『Slay the Spire 2』に『VALORANT』のジェットとチェンバーを追加する非公式Modです。ジェットは滞空とクナイで攻め、チェンバーは特注武器を保留して次のターンに備え、敵の攻撃に合わせて迎撃します。
 
 **StSValoModは非営利のファンプロジェクトです。Mod本体とすべての更新版を無料で配布します。**
 
@@ -24,9 +24,8 @@
 
 アルティメットポイントが7貯まると、専用カットインとともに「ブレードストーム」が手札に加わります。
 
-## 特徴
+## ジェットの特徴
 
-- **101枚のカード**: 基本・トークン・コモン・アンコモン・レア・エンシェント・武器購入
 - **滞空とクナイ**: 滞空でダメージを伸ばし、クナイで敵を倒すと使ったクナイを補充
 - **武器購入**: 戦闘ごとにクレジットで武器を選び、専用カードを得る
 - **ブレードストーム**: アルティメットポイント7で発動する切り札
@@ -82,30 +81,12 @@ python scripts/package_release.py --output dist/StSValoMod.zip
 
 ## カード一覧
 
-ゲーム内と同じカード形式で掲載しています。効果の詳細は [docs/DESIGN.md](docs/DESIGN.md) を参照してください。全101枚です。
+ゲーム内のカードを強化前の状態で掲載しています。
 
-### 基本カード（4枚）
-![基本カード](docs/media/cards-basic-v2.jpg)
+- [ジェットのカード一覧](docs/cards/jett.md)には、武器購入の選択肢も掲載しています。
+- [チェンバーのカード一覧](docs/cards/chamber.md)には、特注武器と専用の弾も掲載しています。
 
-### トークン（3枚）
-![トークン](docs/media/cards-token-v2.jpg)
-
-### コモンカード（20枚）
-![コモンカード](docs/media/cards-common-v2.jpg)
-
-### アンコモンカード（38枚）
-![アンコモンカード 1/2](docs/media/cards-uncommon-1-v2.jpg)
-![アンコモンカード 2/2](docs/media/cards-uncommon-2-v2.jpg)
-
-### レアカード（30枚）
-![レアカード 1/2](docs/media/cards-rare-1-v2.jpg)
-![レアカード 2/2](docs/media/cards-rare-2-v2.jpg)
-
-### エンシェント（2枚）
-![エンシェント](docs/media/cards-ancient-v2.jpg)
-
-### 武器購入（4枚）
-![武器購入](docs/media/cards-weapons-v2.jpg)
+[カードの仕組みと効果](docs/DESIGN.md) · [一覧の自動更新を設定する](scripts/card_gallery/README.md)
 
 ## レリック
 ![レリック](docs/media/relics.jpg)
