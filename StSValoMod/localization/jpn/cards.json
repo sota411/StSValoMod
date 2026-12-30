@@ -680,10 +680,10 @@
   "STSVALOMOD-TWIN_GUARDIANS.description": "悪夢を[gold]解呪[/gold]するたびに{Amount:diff()}[gold]ブロック[/gold]を得る。",
   "STSVALOMOD-EYES_IN_THE_SKY.title": "空を覆う瞳",
   "STSVALOMOD-EYES_IN_THE_SKY.description": "敵全体に[gold]痕跡[/gold]{Trail:diff()}を付与する。獣の遠吠えか金縛りを1枚選んで手札に加える。",
-  "STSVALOMOD-BIND_BREACH.title": "バインドの奔流",
+  "STSVALOMOD-BIND_BREACH.title": "悪夢を継ぐ者",
   "STSVALOMOD-BIND_BREACH.description": "敵全体に[gold]侵食[/gold]{Decay:diff()}と[gold]痕跡[/gold]2を付与する。手札に悪夢がなければHPを3失う。",
-  "STSVALOMOD-BOATHOUSE_DUEL.title": "ボートハウスの決闘",
+  "STSVALOMOD-BOATHOUSE_DUEL.title": "六秒の逆転劇",
   "STSVALOMOD-BOATHOUSE_DUEL.description": "{Damage:diff()}ダメージを与える。このターンに[gold]解呪[/gold]していればもう一度与え、していなければHPを3失う。",
-  "STSVALOMOD-DEFUSE_UNDER_FIRE.title": "決死の解除",
+  "STSVALOMOD-DEFUSE_UNDER_FIRE.title": "黄黒の悪夢",
   "STSVALOMOD-DEFUSE_UNDER_FIRE.description": "{Block:diff()}[gold]ブロック[/gold]を得る。手札の悪夢を1枚選んで[gold]解呪[/gold]する。なければHPを4失う。"
 }
