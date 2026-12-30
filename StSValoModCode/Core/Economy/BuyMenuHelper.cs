@@ -92,7 +92,6 @@ public static class BuyMenuHelper
                 break;
             case WeaponTier.Operator:
                 await PowerCmd.Apply<OperatorWeaponPower>(choiceContext, creature, 1m, creature, null, silent: true);
-                await ValoCombatDirector.AddOrQueueOperatorShotAsync(player, purchase: true);
                 break;
             default:
                 await PowerCmd.Apply<EcoWeaponPower>(choiceContext, creature, 1m, creature, null, silent: true);

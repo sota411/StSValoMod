@@ -26,7 +26,7 @@ public enum PendingReturnKind
 public sealed class CredsState
 {
     public const int StartingCreds = 1000;
-    public const int MaxCreds = 5000;
+    public const int MaxCreds = 4000;
 
     public int Creds { get; private set; }
     public WeaponTier EquippedWeapon { get; private set; } = WeaponTier.Eco;

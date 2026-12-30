@@ -66,8 +66,7 @@ public sealed class GalewalkersCrest : JettRelicBase, IValoOperatorUnlockRelic
     [
         HoverTipFactory.FromPower<AirbornePower>(),
         HoverTipFactory.FromCard<Kunai>(),
-        HoverTipFactory.FromPower<OperatorWeaponPower>(),
-        HoverTipFactory.FromCard<OperatorShot>()
+        HoverTipFactory.FromPower<OperatorWeaponPower>()
     ];
 
     public override RelicRarity Rarity => RelicRarity.Starter;

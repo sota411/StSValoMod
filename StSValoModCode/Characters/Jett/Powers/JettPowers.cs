@@ -52,8 +52,9 @@ public sealed class AirbornePower : StSValoModPower
         }
     }
 
-    public override async Task AfterApplied(Creature? applier, CardModel? cardSource)
+    public override async Task AfterPowerAmountChanged(PlayerChoiceContext choiceContext, PowerModel power, decimal amount, Creature? applier, CardModel? cardSource)
     {
+        if (power != this || amount <= 0m) return;
         var player = Owner.Player;
         if (player == null) return;
         var flags = ValoPlayerData.GetTurnFlags(player);

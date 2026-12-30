@@ -152,7 +152,7 @@ public sealed class BladeStorm() : JettCardBase(0, CardType.Skill, CardRarity.To
     protected override void OnUpgrade() => DynamicVars.Cards.UpgradeValueBy(1m);
 }
 
-public sealed class OperatorShot() : JettCardBase(2, CardType.Attack, CardRarity.Token, TargetType.AnyEnemy)
+public sealed class OperatorShot() : JettCardBase(2, CardType.Attack, CardRarity.Token, TargetType.AnyEnemy, showInCardLibrary: false)
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain];
     protected override IEnumerable<DynamicVar> CanonicalVars =>

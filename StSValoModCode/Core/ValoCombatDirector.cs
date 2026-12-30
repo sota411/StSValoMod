@@ -87,10 +87,6 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
             creds.InitialBuyCompletedThisCombat = true;
             await BuyMenuHelper.OpenBuyMenuAsync(player, choiceContext);
         }
-        else if (player.Creature.HasPower<OperatorWeaponPower>())
-        {
-            ValoPlayerData.GetPending(player).Operator = true;
-        }
 
         await FlushPendingReturnsAsync(player, choiceContext);
         if (player.Character is ChamberCharacter)

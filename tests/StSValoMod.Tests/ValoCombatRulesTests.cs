@@ -33,9 +33,9 @@ public class ValoCombatRulesTests
         state.AddVictoryReward(VictoryType.Elite);
         Assert.Equal(4000, state.Creds);
 
-        // Total Creds cap at 5000
+        // Total Creds cap at 4000
         state.AddVictoryReward(VictoryType.Boss);
-        Assert.Equal(5000, state.Creds);
+        Assert.Equal(4000, state.Creds);
     }
 
     [Fact]
@@ -78,12 +78,15 @@ public class ValoCombatRulesTests
         Assert.Equal(WeaponTier.Operator, state.EquippedWeapon);
         Assert.Equal(0, state.Creds);
 
-        // Save round-trip preserves Creds only.
-        state.SetCredsForTest(4500);
+        // Save round-trip preserves Creds only (clamped to MaxCreds).
+        state.SetCredsForTest(3500);
         var loaded = new CredsState();
-        loaded.LoadFromSave(4500);
-        Assert.Equal(4500, loaded.Creds);
+        loaded.LoadFromSave(3500);
+        Assert.Equal(3500, loaded.Creds);
         Assert.Equal(WeaponTier.Eco, loaded.EquippedWeapon);
+
+        loaded.LoadFromSave(4500);
+        Assert.Equal(4000, loaded.Creds);
     }
 
     [Fact]
