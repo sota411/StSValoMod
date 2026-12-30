@@ -13,11 +13,17 @@ FULL_ART = {
     "osty_doom_rifle", "tailwind_twin_guns", "demon_form_rifle",
     "noxious_fumes_dart_gun", "defrag_core_blaster", "one_in_the_chamber",
     "tour_de_force",
+    "glitchpop_classic", "araxys_shorty", "oni_frenzy", "sovereign_ghost",
+    "ion_spectre", "kuronami_marshal", "overdrive_bucky", "spectrum_classic",
+    "gaias_vengeance_ghost", "sentinels_of_light_sheriff", "ruination_ghost",
+    "prelude_to_chaos_stinger", "cryostasis_classic",
+    "reaver_vandal", "chrono_void_judge", "mystbloom_phantom", "forsaken_vandal",
+    "singularity_ares", "elderflame_operator",
 }
 errors = []
 expected_by_dir: dict[Path, set[str]] = {}
 for kind, folder, count, small, big in (
-    ("cards", "card_portraits", 260, (250, 190), (500, 380)),
+    ("cards", "card_portraits", 279, (250, 190), (500, 380)),
     ("relics", "relics", 18, (128, 128), (256, 256)),
     ("powers", "powers", 70, (64, 64), (256, 256)),
 ):

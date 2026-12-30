@@ -15,10 +15,25 @@ internal static class Armory
     {
         BespokeWeapon[] weapons =
         [
+            // Cost 1 (15)
             ModelDb.Card<FinesseClassic>(), ModelDb.Card<NeoFrontierSheriff>(),
+            ModelDb.Card<GlitchpopClassic>(), ModelDb.Card<AraxysShorty>(),
+            ModelDb.Card<OniFrenzy>(), ModelDb.Card<SovereignGhost>(),
+            ModelDb.Card<IonSpectre>(), ModelDb.Card<KuronamiMarshal>(),
+            ModelDb.Card<OverdriveBucky>(), ModelDb.Card<SpectrumClassic>(),
+            ModelDb.Card<GaiasVengeanceGhost>(), ModelDb.Card<SentinelsOfLightSheriff>(),
+            ModelDb.Card<RuinationGhost>(), ModelDb.Card<PreludeToChaosStinger>(),
+            ModelDb.Card<CryostasisClassic>(),
+            // Cost 2 (6)
             ModelDb.Card<MagepunkGuardian>(), ModelDb.Card<ReconPhantom>(),
+            ModelDb.Card<ReaverVandal>(), ModelDb.Card<ChronoVoidJudge>(),
+            ModelDb.Card<MystbloomPhantom>(), ModelDb.Card<ForsakenVandal>(),
+            // Cost 3 (3)
             ModelDb.Card<RgxOutlaw>(), ModelDb.Card<ProtocolBulldog>(),
-            ModelDb.Card<OriginOperator>(), ModelDb.Card<PrimeOdin>()
+            ModelDb.Card<SingularityAres>(),
+            // Cost 4 (3)
+            ModelDb.Card<OriginOperator>(), ModelDb.Card<PrimeOdin>(),
+            ModelDb.Card<ElderflameOperator>()
         ];
         return weapons.Where(w => w.Tier >= min && w.Tier <= max).ToArray();
     }

@@ -54,8 +54,8 @@ public abstract class ChamberCard(int cost, CardType type, CardRarity rarity, Ta
     protected Task Credit(PlayerChoiceContext context, int amount) => ChamberCombat.Credit(Owner, amount, context);
 }
 
-public abstract class BespokeWeapon(int tier, TargetType target = TargetType.AnyEnemy)
-    : ChamberCard(tier, target == TargetType.Self ? CardType.Skill : CardType.Attack, CardRarity.Token, target)
+public abstract class BespokeWeapon(int tier, TargetType target = TargetType.AnyEnemy, CardType? type = null)
+    : ChamberCard(tier, type ?? (target == TargetType.Self ? CardType.Skill : CardType.Attack), CardRarity.Token, target)
 {
     [CustomEnum] public static CardTag Bespoke;
     protected override HashSet<CardTag> CanonicalTags => [Bespoke];
