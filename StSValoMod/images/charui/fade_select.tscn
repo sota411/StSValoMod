@@ -1,14 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Texture2D" path="res://StSValoMod/images/charui/skyline.png" id="1_sky"]
 
 [ext_resource type="PackedScene" path="res://StSValoMod/images/charui/fade_rig.tscn" id="2_portrait"]
-
-[ext_resource type="Shader" path="res://StSValoMod/images/charui/fade_pose.gdshader" id="3_pose"]
-
-[sub_resource type="ShaderMaterial" id="Idle"]
-shader = ExtResource("3_pose")
-shader_parameter/selection = true
 
 [node name="FadeSelect" type="TextureRect"]
 anchors_preset = 15
@@ -31,8 +25,3 @@ mouse_filter = 2
 
 [node name="Fade" parent="Portrait" instance=ExtResource("2_portrait")]
 scale = Vector2(2.18, 2.18)
-
-[node name="Body" parent="Portrait/Fade" index="1"]
-material = SubResource("Idle")
-
-[editable path="Portrait/Fade"]

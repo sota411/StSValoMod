@@ -2,7 +2,7 @@ shader_type canvas_item;
 uniform float strike = 0.0;
 uniform float recoil = 0.0;
 uniform float ult = 0.0;
-uniform bool selection = false;
+uniform bool forearms = false;
 
 vec2 turn(vec2 p, vec2 pivot, float angle) {
     float c = cos(angle);
@@ -13,34 +13,67 @@ vec2 turn(vec2 p, vec2 pivot, float angle) {
 void vertex() {
     vec2 p = UV * vec2(587.0, 900.0);
     vec2 q = p;
-    float t = TIME * 2.15;
-    float breath = sin(t);
-    float sway = sin(t * 0.56) * (selection ? 1.15 : 1.0);
-    float cast = max(strike, 0.0);
-    float draw = max(-strike, 0.0);
-    float upper = 1.0 - smoothstep(290.0, 480.0, p.y);
-    float planted = smoothstep(385.0, 752.0, p.y);
-
-    // Open the collar from the elbows. Keep the face out of the wrist weights.
-    float left = (1.0 - smoothstep(191.0, 242.0, p.x)) * smoothstep(68.0, 128.0, p.y);
-    float right = smoothstep(321.0, 384.0, p.x) * smoothstep(103.0, 158.0, p.y);
-    float arms = 1.0 - smoothstep(260.0, 319.0, p.y);
-    float spread = 0.085 * sin(t - 0.62) + 0.16 * ult - 0.19 * draw;
-    q = turn(q, vec2(162.0, 245.0), left * arms * (-spread - 0.18 * cast));
-    q = turn(q, vec2(377.0, 272.0), right * arms * (spread + 0.26 * cast));
-    q.x += arms * (right - left) * (7.0 * breath + 13.0 * ult + 12.0 * cast);
-
-    float head = 1.0 - smoothstep(122.0, 183.0, p.y);
-    float hair = smoothstep(283.0, 360.0, p.x) * smoothstep(23.0, 102.0, p.y);
-    q.x += hair * head * (9.0 * sin(t * 1.5 - p.y * 0.015) - 7.0 * cast);
-    q = turn(q, vec2(278.0, 144.0), head * (0.055 * sin(t - 0.8) - 0.14 * ult - 0.10 * recoil));
-    q = turn(q, vec2(282.0, 365.0), upper * (0.055 * sway + 0.19 * strike - 0.15 * recoil));
-    q.y -= upper * (10.0 * breath + 17.0 * ult);
-    q += (1.0 - planted) * vec2(11.0 * sway + 64.0 * strike - 39.0 * recoil,
-                                  21.0 * cast + 36.0 * draw + 24.0 * recoil);
+    float breath = sin(TIME * 2.1);
+    // Loosen the collar one hand at a time, then rest between gestures.
+    float reach = max(strike, 0.0);
+    float left = 1.0 - smoothstep(0.0, 1.25, abs(mod(TIME, 6.4) - 1.6));
+    float right = 1.0 - smoothstep(0.0, 1.5, abs(mod(TIME, 6.4) - 4.3));
+    float upper = 1.0 - smoothstep(303.0, 465.0, p.y);
+    if (forearms) {
+        if (p.x < 280.0) {
+            q = turn(q, vec2(222.0, 170.0), -0.13 * left + 0.12 * recoil);
+            q = turn(q, vec2(161.0, 242.0), -0.35 * left - 0.50 * ult - 0.30 * strike);
+        } else {
+            q = turn(q, vec2(371.0, 189.0), 0.21 * right + 0.27 * reach);
+            q = turn(q, vec2(379.0, 270.0), 0.39 * right + 0.48 * ult + 1.05 * reach);
+        }
+        upper = 1.0;
+    } else {
+        float head = 1.0 - smoothstep(127.0, 180.0, p.y);
+        q = turn(q, vec2(279.0, 145.0), head * (0.09 * left - 0.14 * right - 0.19 * ult + 0.12 * recoil));
+    }
+    q = turn(q, vec2(282.0, 365.0), upper * (0.015 * breath + 0.14 * strike - 0.14 * recoil));
+    q.y -= upper * (5.0 * breath + 12.0 * ult);
+    q += (1.0 - smoothstep(385.0, 752.0, p.y)) *
+         vec2(44.0 * strike - 32.0 * recoil, 22.0 * abs(strike) + 24.0 * recoil);
     VERTEX = (q - vec2(285.0, 892.0)) * 0.37;
 }
 
 void fragment() {
+    // Trace the glove and sleeve edges in the source portrait. Overlap at the elbows.
+    vec2 p = UV * vec2(587.0, 900.0);
+    bool left = p.y > 112.0 && p.y < 269.0 && p.x > min(207.0, 416.0 - 1.15 * p.y)
+                && p.x < min(243.0, 374.0 - 0.74 * p.y);
+    bool right = p.y > 126.0 && p.y < 307.0 && p.x > clamp(258.0 + 0.56 * p.y, 339.0, 362.0)
+                 && p.x < 416.0 && (p.y > 153.0 || p.x < 375.0);
+    if (forearms) {
+        if (!left && !right) { discard; }
+        if (left && p.y < 112.0 + 0.55 * abs(p.x - 222.0)) { discard; }
+        if (right && p.y < 126.0 + 0.65 * abs(p.x - 359.0)) { discard; }
+    } else {
+        // Reconstruct the upper sleeves hidden behind the original fists.
+        bool is_left = p.x < 280.0;
+        vec2 shoulder = is_left ? vec2(212.0, 166.0) : vec2(353.0, 168.0);
+        vec2 elbow = is_left ? vec2(161.0, 242.0) : vec2(379.0, 270.0);
+        vec2 axis = normalize(elbow - shoulder);
+        vec2 delta = p - shoulder;
+        float along = dot(delta, axis);
+        float side = dot(delta, vec2(axis.y, -axis.x)) * (is_left ? -1.0 : 1.0);
+        float edge = length(delta - axis * clamp(along, 0.0, distance(elbow, shoulder)));
+        if (!is_left && p.x >= 375.0 && p.y < 154.0) { discard; }
+        if (left || right || edge < 24.0) {
+            if (edge > 24.0) {
+                float collar = is_left ? 102.0 + (p.x - 207.0) * 0.86 : 150.0 - (p.x - 340.0) * 0.6;
+                if (side > 0.0 || p.y < collar || p.y > 206.0) { discard; }
+                COLOR = vec4(p.y < collar + 5.0 ? vec3(0.27, 0.31, 0.41) : vec3(0.085, 0.077, 0.14), 1.0);
+            } else {
+                vec3 cloth = side < -7.0 ? vec3(0.06, 0.05, 0.10) : vec3(0.12, 0.11, 0.20);
+                if (side > 10.0 && along < 63.0) { cloth = vec3(0.20, 0.21, 0.36); }
+                if (along < 12.0 - 0.42 * side) { cloth = vec3(0.24, 0.27, 0.41); }
+                if (edge > 20.0) { cloth = side > 0.0 && along < 54.0 ? vec3(0.55, 0.62, 0.82) : vec3(0.04, 0.03, 0.08); }
+                COLOR = vec4(cloth, 1.0);
+            }
+        }
+    }
     COLOR.rgb += vec3(0.5, 0.13, 0.06) * recoil + vec3(0.65, 0.16, 1.0) * ult;
 }
