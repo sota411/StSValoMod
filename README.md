@@ -1,6 +1,6 @@
 # StSValoMod
 
-![StSValoMod — VALORANT × SLAY THE SPIRE 2](docs/media/hero-v9.jpg)
+![StSValoMod — VALORANT × SLAY THE SPIRE 2](docs/media/hero-v10.jpg)
 
 『Slay the Spire 2』に『VALORANT』のジェット、チェンバー、フェイドを追加する非公式Modです。3人のエージェントは、クレジットで武器を購入するバイフェーズと、専用カットイン付きのアルティメットに加えて、それぞれ異なる戦い方を持ちます。
 
