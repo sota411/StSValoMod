@@ -211,6 +211,8 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         var player = cardPlay.Card.Owner;
         if (cardPlay.Card.Type == CardType.Attack && player.Character is IValoAgentCharacter)
             AgentMotion.Attack(player.Creature);
+        if (cardPlay.Card is BespokeWeapon weapon)
+            WeaponVisual.PunchThrough(weapon);
         // Use the slot freed by this play before its effect generates a new card.
         return player.Character is ChamberCharacter or FadeCharacter
             ? FlushPendingReturnsAsync(player, new BlockingPlayerChoiceContext())

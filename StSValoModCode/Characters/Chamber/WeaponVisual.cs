@@ -8,12 +8,43 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Localization;
 using StSValoMod.StSValoModCode.Characters.Fade;
 using MegaCrit.Sts2.Core.Nodes.Cards;
+using MegaCrit.Sts2.Core.Saves;
+using MegaCrit.Sts2.Core.Settings;
+using MegaCrit.Sts2.Core.TestSupport;
 
 namespace StSValoMod.StSValoModCode.Characters.Chamber;
 
 [HarmonyPatch(typeof(NCard))]
 internal static class WeaponVisual
 {
+    private static readonly Lazy<Shader> ImpactShader = new(() =>
+        ResourceLoader.Load<Shader>("res://StSValoMod/shaders/weapon_impact.gdshader"));
+
+    internal static void PunchThrough(BespokeWeapon weapon)
+    {
+        if (TestMode.IsOn || NCard.FindOnTable(weapon, PileType.Play) is not { Visibility: ModelVisibility.Visible } card ||
+            !card.IsNodeReady() || card.Body == null) return;
+
+        var portrait = card.GetNode<TextureRect>("%AncientPortrait");
+        var impact = new ShaderMaterial { Shader = ImpactShader.Value };
+        portrait.Material = impact;
+        float delay = SaveManager.Instance.PrefsSave.FastMode == FastModeType.Normal ? 0.20f : 0.06f;
+        portrait.CreateTween().TweenMethod(Callable.From<float>(t => impact.SetShaderParameter("elapsed", t)),
+            0f, 0.32f, 0.32f).SetDelay(delay);
+    }
+
+    // UpdateVisuals can switch piles without reloading the card.
+    [HarmonyPostfix, HarmonyPatch(nameof(NCard.UpdateVisuals))]
+    private static void ClearImpact(NCard __instance)
+    {
+        if (!__instance.IsNodeReady() || __instance.Body == null || __instance.Model is not BespokeWeapon ||
+            __instance.DisplayingPile == PileType.Play || !ImpactShader.IsValueCreated) return;
+
+        var portrait = __instance.GetNode<TextureRect>("%AncientPortrait");
+        if (portrait.Material is ShaderMaterial material && material.Shader == ImpactShader.Value)
+            portrait.Material = null;
+    }
+
     // The game sizes the plaque on the next frame. Keep its localized attack/skill label.
     [HarmonyPostfix, HarmonyPatch("UpdateTypePlaque")]
     private static void ShowCardTag(NCard __instance)
