@@ -144,7 +144,7 @@ public sealed class AllEyesOnYou() : FadeCard(1, CardType.Skill, CardRarity.Rare
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Trail", 2)];
+        [new IntVar("Trail", 3)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {

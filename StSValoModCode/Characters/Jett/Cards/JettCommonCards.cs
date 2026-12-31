@@ -183,7 +183,7 @@ public sealed class AerialSlash() : JettCardBase(1, CardType.Attack, CardRarity.
 
 public sealed class KnifePouch() : JettCardBase(1, CardType.Skill, CardRarity.Common, TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(5m, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(4m, ValueProp.Move)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromCard<Kunai>()];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
@@ -192,7 +192,7 @@ public sealed class KnifePouch() : JettCardBase(1, CardType.Skill, CardRarity.Co
         await ValoCombatDirector.AddKunaiToHandAsync(Owner, 2, upgraded: IsUpgraded);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(3m);
+    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(2m);
 }
 
 public sealed class Drift() : JettCardBase(0, CardType.Skill, CardRarity.Common, TargetType.Self)
@@ -232,7 +232,7 @@ public sealed class JigglePeek() : JettCardBase(1, CardType.Skill, CardRarity.Co
 
 public sealed class BurstTap() : JettCardBase(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(4m, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(3m, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -242,7 +242,7 @@ public sealed class BurstTap() : JettCardBase(1, CardType.Attack, CardRarity.Com
             .Targeting(cardPlay.Target).WithHitFx("vfx/vfx_attack_slash").Execute(choiceContext);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(1m);
 }
 
 public sealed class UltOrbPickup() : JettCardBase(1, CardType.Skill, CardRarity.Common, TargetType.Self)

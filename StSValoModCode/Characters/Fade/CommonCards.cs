@@ -46,7 +46,7 @@ public sealed class StareIntoTheDark() : PlayableNightmare(2, CardType.Attack, C
 public sealed class ProwlerAmbush() : FadeCard(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(7, ValueProp.Move), new IntVar("Bonus", 9), new IntVar("Amount", 1)];
+        [new DamageVar(7, ValueProp.Move), new IntVar("Bonus", 6), new IntVar("Amount", 1)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {

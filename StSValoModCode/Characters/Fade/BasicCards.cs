@@ -90,7 +90,7 @@ public sealed class Prowler() : FadeCard(1, CardType.Attack, CardRarity.Basic, T
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Innate, CardKeyword.Retain];
     public CardModel GetTranscendenceTransformedCard() => ModelDb.Card<NightmareHound>();
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(6, ValueProp.Move), new IntVar("Bonus", 8), new IntVar("Amount", 1)];
+        [new DamageVar(6, ValueProp.Move), new IntVar("Bonus", 5), new IntVar("Amount", 1)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {

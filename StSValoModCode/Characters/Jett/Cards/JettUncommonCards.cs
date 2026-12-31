@@ -334,7 +334,7 @@ public sealed class SecondWind() : JettCardBase(1, CardType.Skill, CardRarity.Un
 
 public sealed class KunaiRain() : JettCardBase(1, CardType.Attack, CardRarity.Uncommon, TargetType.AllEnemies)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(6m, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(5m, ValueProp.Move)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromCard<Kunai>()];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
@@ -347,5 +347,5 @@ public sealed class KunaiRain() : JettCardBase(1, CardType.Attack, CardRarity.Un
         await ValoCombatDirector.AddKunaiToHandAsync(Owner, 1);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
 }

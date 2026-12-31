@@ -100,7 +100,7 @@ public sealed class DelayedKunai() : JettCardBase(1, CardType.Skill, CardRarity.
 // C4: 踏み込み (Step Up)
 public sealed class SteppingUp() : JettCardBase(1, CardType.Skill, CardRarity.Common, TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<AirbornePower>(2m)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<AirbornePower>(3m)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<AirbornePower>()];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)

@@ -9,7 +9,7 @@
   "STSVALOMOD-SPARE_KUNAI_HOLSTER.description": "At the start of each combat, add [blue]{Kunai}[/blue] [gold]Kunai[/gold] into your [gold]Hand[/gold].",
   "STSVALOMOD-SPARE_KUNAI_HOLSTER.flavor": "Never drop onto site empty-handed.",
   "STSVALOMOD-UPDRAFT_BOOTS.title": "Updraft Boots",
-  "STSVALOMOD-UPDRAFT_BOOTS.description": "At the end of turn 1, if you have no [gold]Airborne[/gold], gain [blue]2[/blue] [gold]Airborne[/gold].\n[gold]Airborne[/gold] grants [blue]+5[/blue] Attack damage instead of [blue]+3[/blue].",
+  "STSVALOMOD-UPDRAFT_BOOTS.description": "At the end of turn 1, if you have no [gold]Airborne[/gold], gain [blue]2[/blue] [gold]Airborne[/gold].\n[gold]Airborne[/gold] grants [blue]+4[/blue] Attack damage instead of [blue]+2[/blue].",
   "STSVALOMOD-UPDRAFT_BOOTS.flavor": "Built for impossible off-angles.",
   "STSVALOMOD-RADIANT_GUN_BUDDY.title": "Radiant Gun Buddy",
   "STSVALOMOD-RADIANT_GUN_BUDDY.description": "Once per combat, when you buy a weapon other than [gold]Eco[/gold], draw [blue]2[/blue] cards and gain [blue]2[/blue] [gold]Ultimate Points[/gold].",

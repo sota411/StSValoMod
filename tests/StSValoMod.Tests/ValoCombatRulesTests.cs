@@ -204,8 +204,8 @@ public class ValoCombatRulesTests
     [Fact]
     public void Airborne_AllAttackBonus_AndDecay()
     {
-        Assert.Equal(3, AirborneRules.AttackBonus(stacks: 1, hasUpdraftBoots: false));
-        Assert.Equal(5, AirborneRules.AttackBonus(stacks: 1, hasUpdraftBoots: true));
+        Assert.Equal(2, AirborneRules.AttackBonus(stacks: 1, hasUpdraftBoots: false));
+        Assert.Equal(4, AirborneRules.AttackBonus(stacks: 1, hasUpdraftBoots: true));
         Assert.Equal(0, AirborneRules.AttackBonus(stacks: 0, hasUpdraftBoots: true));
 
         Assert.Equal(1, AirborneRules.DecayAtTurnEnd(stacks: 2, driftActive: false, permanent: false));

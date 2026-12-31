@@ -105,7 +105,7 @@ public sealed class SaveRound() : ChamberCard(1, CardType.Skill, CardRarity.Comm
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [BespokeWeapon.RuleTip];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(8, ValueProp.Move)];
+        [new BlockVar(10, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {

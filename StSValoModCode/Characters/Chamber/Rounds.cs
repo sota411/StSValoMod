@@ -46,7 +46,7 @@ public sealed class TourDeForce() : ChamberCard(0, CardType.Skill, CardRarity.To
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        await Armory.Add(Owner, ModelDb.Card<TourDeForceRound>(), count: Value("Rounds"));
+        await Armory.Deal(Owner, ModelDb.Card<TourDeForceRound>(), context, count: Value("Rounds"));
         await Gain<InterceptPower>(context, Value("Counter"));
     }
 

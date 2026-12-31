@@ -326,7 +326,7 @@ public static class AirborneRules
     public static int AttackBonus(int stacks, bool hasUpdraftBoots)
     {
         if (stacks <= 0) return 0;
-        return hasUpdraftBoots ? 5 : 3;
+        return hasUpdraftBoots ? 4 : 2;
     }
 
     public static int DecayAtTurnEnd(int stacks, bool driftActive, bool permanent)

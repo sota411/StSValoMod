@@ -166,7 +166,7 @@ public sealed class TwinFang() : JettCardBase(1, CardType.Attack, CardRarity.Unc
 // U6: 高所からの狙撃 (High Ground Shot)
 public sealed class HighGroundShot() : JettCardBase(2, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(14m, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(17m, ValueProp.Move)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<AirbornePower>()];
     protected override bool ShouldGlowGoldInternal => Owner?.Creature?.HasPower<AirbornePower>() == true;
 

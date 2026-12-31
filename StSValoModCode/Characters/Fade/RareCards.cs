@@ -131,7 +131,7 @@ public sealed class Blackmail() : FadeCard(0, CardType.Skill, CardRarity.Rare, T
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Creds", 1000)];
+        [new IntVar("Creds", 750)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -139,7 +139,7 @@ public sealed class Blackmail() : FadeCard(0, CardType.Skill, CardRarity.Rare, T
         await FadeCombat.Trail(Owner, context, Enemies, 2, this);
         foreach (var enemy in Enemies)
         {
-            await Apply<VulnerablePower>(context, enemy, 2);
+            await Apply<VulnerablePower>(context, enemy, 1);
         }
     }
 

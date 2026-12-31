@@ -151,7 +151,15 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
                 if (reloadCount > 0)
                 {
                     flags.KunaiReloadedThisTurn += reloadCount;
-                    await AddKunaiToHandAsync(player, reloadCount);
+                    // The killing play is already in history, but has not reached AfterCardPlayed yet.
+                    var played = CombatManager.Instance.History.CardPlaysStarted
+                        .Where(e => e.Actor == player.Creature && e.CardPlay.Card is Kunai && e.HappenedThisTurn(combatState))
+                        .TakeLast(reloadCount).ToArray();
+                    foreach (var entry in played)
+                    {
+                        if (PileType.Hand.GetPile(player).Cards.Count >= HandSpaceRules.MaxHandSize) break;
+                        await CardPileCmd.AddGeneratedCardToCombat(entry.CardPlay.Card.CreateClone(), PileType.Hand, player);
+                    }
                 }
 
                 var honed = player.Creature.GetPower<HonedBladesPower>();

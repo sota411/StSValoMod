@@ -112,7 +112,7 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
         }
         if (flags.UnsealedThisTurn == 1 && owner.HasPower<FadeFrenzyPower>())
         {
-            await CreatureCmd.GainBlock(owner, 4, ValueProp.Unpowered, null);
+            await CreatureCmd.GainBlock(owner, 2, ValueProp.Unpowered, null);
             await CardPileCmd.Draw(context, 1, player);
         }
         int guard = owner.GetPowerAmount<TwinGuardiansPower>();
