@@ -555,7 +555,11 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
             pierce ? ValueProp.Unpowered | ValueProp.Unblockable : ValueProp.Unpowered, player.Creature, null, null));
 
     internal static Task ExecuteEnemyAsync(Player player, Creature target) =>
-        WithDealer(player, target, () => CreatureCmd.Kill(target));
+        WithDealer(player, target, async () =>
+        {
+            await DecayKillFx.PlayAsync(target);
+            await CreatureCmd.Kill(target);
+        });
 
     private static async Task WithDealer(Player player, Creature target, Func<Task> apply)
     {
