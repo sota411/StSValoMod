@@ -58,9 +58,17 @@ public static class Gallery
         state.AddPlayer(fade);
         TestMode.IsOn = false;
 
-        // Freeze the animated foil only in this disposable renderer.
-        var foil = ResourceLoader.Load<Shader>("res://StSValoMod/shaders/ultimate_card_frame.gdshader");
-        foil.Code = foil.Code.Replace("TIME", "0.0");
+        // Freeze animated shaders only in this disposable renderer.
+        foreach (var path in new[]
+        {
+            "res://StSValoMod/shaders/ultimate_card_frame.gdshader",
+            "res://StSValoMod/shaders/nightmare.gdshader",
+            "res://StSValoMod/shaders/nightmare_card_aura.gdshader"
+        })
+        {
+            var shader = ResourceLoader.Load<Shader>(path);
+            if (shader != null) shader.Code = shader.Code.Replace("TIME", "0.0");
+        }
         using var index = new StreamWriter("cards.tsv");
         var models = ModelDb.AllCards.Where(c => c.GetType().Assembly == typeof(ChamberCard).Assembly);
         foreach (var group in models.GroupBy(c => (

@@ -97,6 +97,8 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
         var flags = ValoPlayerData.GetTurnFlags(player);
         flags.Unsealed++;
         flags.UnsealedThisTurn++;
+        await UnsealFx.PlayAsync(card, fromNightfall, flags.UnsealedThisTurn);
+        if (!owner.IsAlive) return;
         await card.OnUnsealed(context);
         if (!owner.IsAlive) return;
         if (bonus != null) await bonus();
