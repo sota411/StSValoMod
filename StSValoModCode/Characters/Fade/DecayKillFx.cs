@@ -48,16 +48,6 @@ internal static class DecayKillFx
         {
             target.Monster?.OnDieToDoom();
             creatureNode.DisableInteractionForDeath();
-            var outTween = creatureNode.AnimateOutStateDisplay();
-            if (outTween != null)
-            {
-                outTween.TweenCallback(Callable.From(creatureNode.QueueFreeSafely));
-                stateFadeTask = WaitTweenAsync(outTween, creatureNode);
-            }
-            else
-            {
-                creatureNode.QueueFreeSafely();
-            }
 
             if (creatureNode.SpineAnimation.IsValid)
             {
@@ -71,6 +61,8 @@ internal static class DecayKillFx
             }
 
             sinkBody = creatureNode.Visuals.GetCurrentBody();
+            // Keep the HP bar visible during the opening beat.
+            stateFadeTask = FadeStateDisplayDelayedAsync(creatureNode, 0.32f);
             room.RemoveCreatureNode(creatureNode);
         }
 
@@ -86,12 +78,30 @@ internal static class DecayKillFx
 
         if (shouldDie)
         {
+            // Wait until the enemy is fully dragged into the abyss (~1.04s) before killing it.
             int aliveCount = target.CombatState!.GetTeammatesOf(target).Count(c => c.IsAlive);
-            await Cmd.Wait(aliveCount > 1 ? 0.30f : 1.15f);
+            if (aliveCount > 1) await Cmd.Wait(1.06f);
+            else await vfxTask;
         }
         else
         {
-            await Cmd.Wait(0.28f);
+            await Cmd.Wait(0.62f);
+        }
+    }
+
+    private static async Task FadeStateDisplayDelayedAsync(NCreature creatureNode, float delay)
+    {
+        await Cmd.Wait(delay);
+        if (!GodotObject.IsInstanceValid(creatureNode)) return;
+        var outTween = creatureNode.AnimateOutStateDisplay();
+        if (outTween != null)
+        {
+            outTween.TweenCallback(Callable.From(creatureNode.QueueFreeSafely));
+            await WaitTweenAsync(outTween, creatureNode);
+        }
+        else
+        {
+            creatureNode.QueueFreeSafely();
         }
     }
 
