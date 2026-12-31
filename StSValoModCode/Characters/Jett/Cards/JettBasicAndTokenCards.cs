@@ -52,7 +52,7 @@ public sealed class Tailwind() : JettCardBase(0, CardType.Skill, CardRarity.Basi
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new BlockVar(4m, ValueProp.Move),
+        new BlockVar(2m, ValueProp.Move),
         new IntVar("Bonus", 2m)
     ];
 
@@ -71,7 +71,7 @@ public sealed class Tailwind() : JettCardBase(0, CardType.Skill, CardRarity.Basi
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Block.UpgradeValueBy(2m);
+        DynamicVars.Block.UpgradeValueBy(1m);
         DynamicVars["Bonus"].UpgradeValueBy(1m);
     }
 }
