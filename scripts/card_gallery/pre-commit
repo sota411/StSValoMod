@@ -4,5 +4,7 @@ if [ -x "$HOME/.dotnet/dotnet" ]; then
     export DOTNET_ROOT="$HOME/.dotnet" PATH="$HOME/.dotnet:$PATH"
 fi
 if [ -f scripts/card_gallery/generate.py ]; then
-    exec python3 scripts/card_gallery/generate.py --staged
+    python3 scripts/card_gallery/generate.py --staged
 fi
+python3 scripts/patch_notes.py --prepare
+python3 scripts/patch_notes.py

@@ -79,6 +79,10 @@ python scripts/package_release.py --output dist/StSValoMod.zip
 
 ゲームが自動検出されない場合は、`dotnet build` に `-p:Sts2Path="ゲームのインストール先"` を追加します。`main` へのpushでは [GitHub Actions](.github/workflows/release.yml) がテスト・ビルド・ZIP公開を実行します。
 
+## [パッチノート](docs/patches/README.md)
+
+カードやエージェントの変更を、調整の理由と変更前後の画像で紹介します。
+
 ## カード一覧
 
 ゲーム内のカードを強化前の状態で掲載しています。各ページの末尾に、そのエージェントの専用レリックと効果も掲載しています。

@@ -1,0 +1,23 @@
+name: Patch notes
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check balance changes in each commit
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TIP: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [[ "$BASE" =~ ^0+$ ]]; then
+            BASE=$(git rev-list -1 "$TIP" --diff-filter=A -- scripts/patch_notes.py)
+          fi
+          for rev in $(git rev-list --no-merges "$BASE..$TIP"); do
+            python3 scripts/patch_notes.py --base "$rev^" --commit "$rev"
+          done
