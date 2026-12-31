@@ -1,8 +1,8 @@
 # StSValoMod
 
-![JETT — VALORANT × SLAY THE SPIRE 2](docs/media/hero-v8.jpg)
+![StSValoMod — VALORANT × SLAY THE SPIRE 2](docs/media/hero-v9.jpg)
 
-『Slay the Spire 2』に『VALORANT』のジェット、チェンバー、フェイドを追加する非公式Modです。ジェットは滞空とクナイで攻め、チェンバーは特注武器を保留して次のターンに備え、敵の攻撃に合わせて迎撃します。フェイドは手札の悪夢を解呪し、侵食で敵を仕留めます。
+『Slay the Spire 2』に『VALORANT』のジェット、チェンバー、フェイドを追加する非公式Modです。3人のエージェントは、クレジットで武器を購入するバイフェーズと、専用カットイン付きのアルティメットに加えて、それぞれ異なる戦い方を持ちます。
 
 **StSValoModは非営利のファンプロジェクトです。Mod本体とすべての更新版を無料で配布します。**
 
@@ -12,23 +12,20 @@
 >
 > [Riot Gamesのファン向けガイドライン（日本語）](https://www.riotgames.com/ja/legal) · [Legal Jibber Jabber (English)](https://www.riotgames.com/en/legal)
 
-## 主なシーン
+## ハイライト
 
-### バイラウンド
-![バイラウンド](docs/media/buy-round.gif)
+[![ハイライト動画](docs/media/highlight-poster.jpg)](docs/media/highlight.mp4)
 
-クレジットでエコ、シェリフ、ヴァンダル、オペレーターから武器を購入します。
+[ハイライト動画を見る（MP4）](docs/media/highlight.mp4)
 
-### ブレードストーム
-![ブレードストーム発動](docs/media/blade-storm.gif)
+## このModで遊べること
 
-アルティメットポイントが7貯まると、専用カットインとともに「ブレードストーム」が手札に加わります。
-
-## ジェットの特徴
-
-- **滞空とクナイ**: 滞空でダメージを伸ばし、クナイで敵を倒すと使ったクナイを補充
-- **武器購入**: 戦闘ごとにクレジットで武器を選び、専用カードを得る
-- **ブレードストーム**: アルティメットポイント7で発動する切り札
+- **ジェット**: 滞空で攻撃力を高め、クナイで攻めるデュエリスト。
+- **チェンバー**: 特注武器を保留して次のターンに自動でプレイし、迎撃で敵の攻撃に先制する。
+- **フェイド**: 手札の悪夢を解呪し、痕跡と侵食で敵を仕留める。
+- **バイフェーズ**: 戦闘ごとにクレジットで武器を購入し、その戦闘だけ武器効果を得る。
+- **アルティメット**: ポイントが貯まると専用カットインとともに切り札カードを獲得する。
+- **専用レリック**: 各エージェント6種ずつ、合計18種のレリックが手札と戦い方を変える。
 
 ## かんたん導入（Steam版のWindows・Linux）
 
@@ -51,7 +48,7 @@ Invoke-RestMethod -UseBasicParsing https://raw.githubusercontent.com/sota411/StS
 ```
 
 - **BaseLibのページが開いたら**「サブスクライブ」を押してください。ダウンロードが終わると、インストールが自動で再開します。
-- **「完了しました」と表示されたら**、Steamからゲームを起動します。ジェットが表示されない場合は「Mods」で `BaseLib` と `StSValoMod` を有効にしてゲームを再起動してください。
+- **「完了しました」と表示されたら**、Steamからゲームを起動します。キャラクターが表示されない場合は「Mods」で `BaseLib` と `StSValoMod` を有効にしてゲームを再起動してください。
 
 既存のゲーム設定を更新する際は、元の設定を `settings.save.installer-backup` に保存します。
 
@@ -60,7 +57,7 @@ Invoke-RestMethod -UseBasicParsing https://raw.githubusercontent.com/sota411/StS
 1. ゲームを終了し、Steamワークショップで [BaseLib](https://steamcommunity.com/sharedfiles/filedetails/?id=3737335127) をサブスクライブします。
 2. 配布用ZIPを展開します。
 3. Steamのライブラリでゲームを右クリックし、「管理 → ローカルファイルを閲覧」を開きます。`mods` フォルダーに、展開した `StSValoMod` フォルダーを入れます。`mods` がなければ作成します。
-4. ゲームを起動し、Mod管理画面で `BaseLib` と `StSValoMod` を有効にします。再起動後、キャラクター選択画面にジェットが表示されれば完了です。
+4. ゲームを起動し、Mod管理画面で `BaseLib` と `StSValoMod` を有効にします。再起動後、キャラクター選択画面にジェット、チェンバー、フェイドが表示されれば完了です。
 
 表示されない場合は、`mods/StSValoMod/` の直下に `StSValoMod.dll`、`StSValoMod.json`、`StSValoMod.pck` の3ファイルがあるか確認してください。
 
@@ -89,13 +86,10 @@ python scripts/package_release.py --output dist/StSValoMod.zip
 
 ## カード一覧
 
-ゲーム内のカードを強化前の状態で掲載しています。
+ゲーム内のカードを強化前の状態で掲載しています。各ページの末尾に、そのエージェントの専用レリックと効果も掲載しています。
 
-- [ジェットのカード一覧](docs/cards/jett.md)には、武器購入の選択肢も掲載しています。
-- [チェンバーのカード一覧](docs/cards/chamber.md)には、特注武器と専用の弾も掲載しています。
-- [フェイドのカード一覧](docs/cards/fade.md)では、悪夢の解呪効果と専用の購入武器を確認できます。
+- [ジェットのカード一覧](docs/cards/jett.md)（カード101枚・レリック6種）
+- [チェンバーのカード一覧](docs/cards/chamber.md)（カード134枚・レリック6種）
+- [フェイドのカード一覧](docs/cards/fade.md)（カード100枚・レリック6種）
 
 [カードの仕組みと効果](docs/DESIGN.md) · [一覧の自動更新を設定する](scripts/card_gallery/README.md)
-
-## レリック
-![レリック](docs/media/relics.jpg)
