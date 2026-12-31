@@ -84,7 +84,11 @@ internal sealed class AgentMotion
         if (!Active.TryGetValue(creature, out var motion)) return;
         if (!motion._chamber)
         {
-            motion.Pulse("strike", 0.13, 0.29);
+            var swing = motion.Track("strike");
+            var strike = motion.Setter("strike");
+            swing.TweenMethod(strike, motion.Value("strike"), -0.32f, 0.08);
+            swing.TweenMethod(strike, -0.32f, 1f, 0.12);
+            swing.TweenMethod(strike, 1f, 0f, 0.31).SetEase(Tween.EaseType.InOut);
             return;
         }
         var shot = motion.Track("strike");
@@ -94,6 +98,7 @@ internal sealed class AgentMotion
 
     private void HoldAndRecover(Tween shot)
     {
+        shot.TweenCallback(Callable.From(() => Pulse("kick", 0.065, 0.21)));
         shot.TweenInterval(0.28);
         shot.TweenMethod(Setter("strike"), 1f, 0f, 0.46).SetEase(Tween.EaseType.InOut);
     }

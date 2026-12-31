@@ -33,8 +33,8 @@ void vertex() {
     float gust = sin(TIME * 3.0);
     float lift = airborne;
     float crouch = 100.0 * landing + 42.0 * recoil;
-    float lean = 0.029 * lift + 0.15 * strike - 0.105 * recoil + 0.008 * breath;
-    float elbow = -0.055 * sin(TIME * 2.0 - 0.7) - 0.31 * lift - 0.18 * blades + 0.33 * strike;
+    float lean = 0.029 * lift + 0.19 * strike - 0.14 * recoil + 0.032 * sin(TIME * 1.3);
+    float elbow = -0.13 * sin(TIME * 2.0 - 0.7) - 0.31 * lift - 0.18 * blades + 0.42 * strike;
     vec2 hip = vec2(950.0, 1730.0);
     if (layer >= 3) {
         // Blade Storm: fan the spare knives behind the throwing shoulder.
@@ -46,8 +46,8 @@ void vertex() {
         tint.a *= blades;
     } else if (layer == 1) {
         // The hovering blade and its air trail follow the wrist with a delay.
-        q = turn(q, vec2(1580.0, 964.0), 0.09 * gust + 1.18 * strike - 0.28 * blades);
-        q += vec2(18.0 * gust + 548.0 * strike, 62.0 * sin(TIME * 3.0 - 0.6) - 65.0 * blades - 240.0 * strike);
+        q = turn(q, vec2(1580.0, 964.0), 0.18 * gust + 1.18 * strike - 0.28 * blades);
+        q += vec2(18.0 * gust + 548.0 * strike, 92.0 * sin(TIME * 3.0 - 0.6) - 65.0 * blades - 240.0 * strike);
         q = turn(q, vec2(1040.0, 1300.0), elbow);
     } else if (layer == 2) {
         // Front thigh swings forward while the shin folds under it.
@@ -58,13 +58,13 @@ void vertex() {
         q = turn(q, vec2(1050.0, 1800.0), thigh * (-0.65 * lift + 0.038 * lift * gust - 0.09 * landing));
     } else {
         float hair = (1.0 - smoothstep(730.0, 799.0, p.x)) * (1.0 - smoothstep(595.0, 645.0, p.y));
-        q = turn(q, vec2(786.0, 514.0), hair * (0.115 * sin(TIME * 3.0 - 0.4) + 0.26 * lift + 0.28 * strike));
+        q = turn(q, vec2(786.0, 514.0), hair * (0.21 * sin(TIME * 3.0 - 0.4) + 0.26 * lift + 0.28 * strike));
         float head = 1.0 - smoothstep(610.0, 820.0, p.y);
-        q = turn(q, vec2(882.0, 680.0), head * (0.024 * sin(TIME * 2.0 + 0.7) - 0.09 * lift + 0.08 * recoil));
+        q = turn(q, vec2(882.0, 680.0), head * (0.053 * sin(TIME * 2.0 + 0.7) - 0.09 * lift + 0.08 * recoil));
         float hand = smoothstep(1040.0, 1190.0, p.x) * smoothstep(1030.0, 1230.0, p.y) * (1.0 - smoothstep(1420.0, 1510.0, p.y));
         q = turn(q, vec2(1040.0, 1300.0), elbow * hand);
         float cloth = (1.0 - smoothstep(480.0, 650.0, p.x)) * smoothstep(1700.0, 2050.0, p.y);
-        q = turn(q, vec2(680.0, 1780.0), cloth * (0.13 * sin(TIME * 3.0 + p.y * 0.005) + 0.33 * lift));
+        q = turn(q, vec2(680.0, 1780.0), cloth * (0.23 * sin(TIME * 3.0 - p.y * 0.005) + 0.33 * lift + 0.24 * strike));
         float leg = smoothstep(1830.0, 2130.0, p.y) * (1.0 - cloth);
         q = turn(q, vec2(703.0, 2900.0), smoothstep(2760.0, 3020.0, p.y) * 0.32 * lift);
         q = turn(q, vec2(735.0, 2280.0), smoothstep(2140.0, 2410.0, p.y) * (0.37 * lift + 0.13 * landing));
@@ -72,10 +72,10 @@ void vertex() {
     }
     float upper = 1.0 - smoothstep(1200.0, 1790.0, p.y);
     q = turn(q, hip, lean * upper);
-    q.y -= upper * (25.0 * breath + 35.0 * lift);
+    q.y -= upper * (42.0 * breath + 35.0 * lift + 55.0 * ult);
     float planted = smoothstep(1820.0, 2940.0, p.y);
     q = mix(q, p, planted * (1.0 - lift));
-    q += (1.0 - planted) * vec2(140.0 * strike - 120.0 * recoil + 8.0 * breath, crouch);
+    q += (1.0 - planted) * vec2(177.0 * strike - 154.0 * recoil + 31.0 * breath, crouch + 90.0 * max(-strike, 0.0));
     q += lift * vec2(34.0 * gust, -412.0 + 49.0 * sin(TIME * 3.0 - 0.4));
     // Local origin is the ground between the feet.
     VERTEX = (q - vec2(1070.0, 3208.0)) * 0.113;
