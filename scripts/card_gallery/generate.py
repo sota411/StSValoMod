@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -19,6 +20,32 @@ AGENTS = {"jett": "ジェット", "chamber": "チェンバー", "fade": "フェ�
 SECTIONS = {"Basic": "基本カード", "Token": "トークン", "Common": "コモン",
             "Uncommon": "アンコモン", "Rare": "レア", "Ancient": "エンシェント",
             "Buy": "武器購入", "Weapon": "特注武器"}
+RELICS = {
+    "jett": [
+        ("windwalkers_crest", "スターター", {"AirbornePower": 1, "Kunai": 1}),
+        ("galewalkers_crest", "スターター", {"AirbornePower": 2, "Kunai": 2}),
+        ("spare_kunai_holster", "コモン", {"Kunai": 2}),
+        ("updraft_boots", "アンコモン", {}),
+        ("radiant_gun_buddy", "レア", {}),
+        ("unleashed_gale", "エンシェント", {}),
+    ],
+    "chamber": [
+        ("bespoke_pocket_watch", "スターター", {}),
+        ("golden_tourbillon", "スターター", {}),
+        ("weapon_keep_case", "コモン", {}),
+        ("trademark_sensor", "アンコモン", {}),
+        ("kingdom_vip_pass", "レア", {}),
+        ("radianite_core", "エンシェント", {}),
+    ],
+    "fade": [
+        ("nightmares_eye", "スターター", {}),
+        ("mark_of_karabasan", "スターター", {}),
+        ("prowlers_collar", "コモン", {}),
+        ("blackmail_dossier", "アンコモン", {}),
+        ("range_cell_key", "レア", {}),
+        ("abyssal_nightmare", "エンシェント", {}),
+    ],
+}
 
 
 def render(source, game):
@@ -67,6 +94,7 @@ def render(source, game):
 
 def pages(source, game, output):
     titles = json.loads((source / "StSValoMod/localization/jpn/cards.json").read_text())
+    relics = json.loads((source / "StSValoMod/localization/jpn/relics.json").read_text())
     expected = {k[:-6]: v for k, v in titles.items() if k.endswith(".title")}
     seen = {}
     groups = {key: {} for key in AGENTS}
@@ -90,9 +118,17 @@ def pages(source, game, output):
         if not total:
             raise ValueError(f"No cards for {name}")
         others = " · ".join(f"[{label}のカード一覧]({key}.md)" for key, label in AGENTS.items() if key != agent)
+        entries = RELICS[agent]
+        sheet = Image.new("RGB", (900, 560), "#101b27")
+        for i, (slug, _, _) in enumerate(entries):
+            with Image.open(source / "StSValoMod/images/relics/big" / f"{slug}.png") as image:
+                icon = image.convert("RGBA")
+            sheet.paste(icon, (i % 3 * 300 + 22, i // 3 * 280 + 12), icon)
+        sheet.save(output / f"{agent}-relics-1.jpg", quality=94)
         lines = ["<!-- scripts/card_gallery/generate.py -->", f"# {name}のカード一覧（全{total}枚）", "",
                  f"[README](../../README.md#カード一覧) · {others}", "",
-                 " ｜ ".join(f"[{text}](#{text})" for key, text in SECTIONS.items() if key in sections), ""]
+                 " ｜ ".join([*(f"[{text}](#{text})" for key, text in SECTIONS.items() if key in sections),
+                               "[レリック](#レリック)"]), ""]
         for section, label in SECTIONS.items():
             if section not in sections:
                 continue
@@ -107,6 +143,17 @@ def pages(source, game, output):
                 filename = f"{sheet}-{digest}.jpg"
                 shutil.copyfile(path, output / filename)
                 lines += [f"![{'、'.join(cards)}]({filename})", ""]
+        lines += ["## レリック", "", f"![{'、'.join(relics[f'STSVALOMOD-{slug.upper()}.title'] for slug, _, _ in entries)}]({agent}-relics-1.jpg)", ""]
+        for slug, rarity, values in entries:
+            title = relics[f"STSVALOMOD-{slug.upper()}.title"]
+            description = relics[f"STSVALOMOD-{slug.upper()}.description"]
+            description = re.sub(r"\[(?:gold|blue)\](.*?)\[/\w+\]", r"\1", description)
+            for key, value in values.items():
+                description = description.replace("{" + key + "}", str(value))
+            if "{" in description:
+                raise ValueError(f"Unresolved relic variable: {slug}")
+            lines.append(f"- **{title}**（{rarity}）: {description.replace(chr(10), ' ')}")
+        lines.append("")
         (output / f"{agent}.md").write_text("\n".join(lines))
         print(f"{name} {total}枚")
 

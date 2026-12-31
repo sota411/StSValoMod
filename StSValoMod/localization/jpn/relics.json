@@ -44,7 +44,7 @@
   "STSVALOMOD-MARK_OF_KARABASAN.description": "戦闘開始時、山札から悪夢を1枚手札に加える。なければリビング・ナイトメアを加える。敵全体に痕跡1を付与する。オーディンを解禁する。悪夢の通常のHP喪失がブロック可能な1ダメージになる。",
   "STSVALOMOD-PROWLERS_COLLAR.flavor": "鎖を外せ。",
   "STSVALOMOD-PROWLERS_COLLAR.title": "悪夢の首輪",
-  "STSVALOMOD-PROWLERS_COLLAR.description": "各戦闘で最初に解呪したとき、1 Energyを1得てカードを1枚引く。",
+  "STSVALOMOD-PROWLERS_COLLAR.description": "各戦闘で最初に解呪したとき、エナジーを1得てカードを1枚引く。",
   "STSVALOMOD-BLACKMAIL_DOSSIER.flavor": "誰にでも秘密はある。",
   "STSVALOMOD-BLACKMAIL_DOSSIER.title": "イスタンブールの密書",
   "STSVALOMOD-BLACKMAIL_DOSSIER.description": "解呪するたび、痕跡が最も多い敵1体に侵食2を付与する。",

@@ -1,6 +1,6 @@
 # カード一覧の自動更新
 
-Linuxで次のコマンドを一度実行すると、Modや描画スクリプトをコミットする際に[ジェット](../../docs/cards/jett.md)と[チェンバー](../../docs/cards/chamber.md)の一覧も更新されます。既存のフックがある場合は、そこから `scripts/card_gallery/pre-commit` を呼び出してください。
+Linuxで次のコマンドを一度実行すると、Modや描画スクリプトをコミットする際に[ジェット](../../docs/cards/jett.md)・[チェンバー](../../docs/cards/chamber.md)・[フェイド](../../docs/cards/fade.md)のカードとレリックの一覧も更新されます。既存のフックがある場合は、そこから `scripts/card_gallery/pre-commit` を呼び出してください。
 
 ```sh
 ln -s ../../scripts/card_gallery/pre-commit .git/hooks/pre-commit
