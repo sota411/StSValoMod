@@ -36,13 +36,13 @@ void vertex() {
         float reach = smoothstep(0.31, 1.38, phase) - smoothstep(1.83, 3.23, phase);
         float reset = smoothstep(2.85, 3.43, phase) - smoothstep(3.43, 4.2, phase);
         float torso = 1.0 - smoothstep(216.0, 335.0, p.y);
-        float head = 1.0 - smoothstep(106.0, 170.0, p.y);
+        float head = (1.0 - smoothstep(106.0, 170.0, p.y)) * (1.0 - smoothstep(337.0, 371.0, p.x));
         vec2 q = turn(p, vec2(306.0, 121.0), head * (-0.26 * inspect + 0.065 * reset - 0.12 * ult + 0.02 * breath));
+        // Rotate the whole shoulder cap together and fade the motion toward the pocket.
+        float arm = smoothstep(350.0, 378.0, p.x) * (1.0 - smoothstep(245.0, 345.0, p.y));
+        q = turn(q, vec2(406.0, 153.0), arm * (-0.19 * reach + 0.08 * reset));
         q = turn(q, vec2(319.0, 350.0), torso * (-0.085 * reach + 0.035 * reset - 0.12 * recoil));
         q.y -= torso * (7.0 * breath + 14.0 * ult);
-        // Open the free elbow while the wrist stays in the pocket.
-        float elbow = smoothstep(382.0, 430.0, p.x) * (1.0 - smoothstep(263.0, 345.0, p.y));
-        q.x += elbow * (23.0 * reach - 10.0 * reset);
         q += (1.0 - smoothstep(408.0, 766.0, p.y)) * vec2(-29.0 * recoil, 19.0 * recoil + 32.0 * strike);
 
         // Only the sleeve blends into the grip. The leg behind the stock stays planted.
