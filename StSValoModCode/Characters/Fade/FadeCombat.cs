@@ -184,7 +184,11 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
                 if (!owner.IsAlive) break;
                 if (card is HeavyPrice)
                 {
-                    if (NightmareRules.MaxHpLoss(owner.MaxHp) > 0) await CreatureCmd.LoseMaxHp(context, owner, 1, card);
+                    if (NightmareRules.MaxHpLoss(owner.MaxHp) > 0)
+                    {
+                        await NightmarePenaltyFx.Show(card);
+                        await CreatureCmd.LoseMaxHp(context, owner, 1, card);
+                    }
                     continue;
                 }
                 if (card is not GiveHimBack && owner.GetPower<DeeperShadowPower>() is { } shadow)
@@ -193,6 +197,7 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
                     continue;
                 }
                 bool upgraded = card is not GiveHimBack && player.GetRelic<MarkOfKarabasan>() != null;
+                await NightmarePenaltyFx.Show(card);
                 await CreatureCmd.Damage(context, owner, card is GiveHimBack ? 4 : upgraded ? 1 : 2,
                     upgraded ? ValueProp.Unpowered : ValueProp.Unblockable | ValueProp.Unpowered, owner, card, null);
             }
