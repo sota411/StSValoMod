@@ -1,6 +1,7 @@
 using BaseLib.Abstracts;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
@@ -39,19 +40,19 @@ public sealed class NightmareHound() : FadeCard(1, CardType.Attack, CardRarity.A
     }
 }
 
-public sealed class HeavyPrice() : NightmareCard(2, CardType.Attack, CardRarity.Ancient, TargetType.AnyEnemy), ITomeCard
+public sealed class HeavyPrice() : PlayableNightmare(2, CardType.Attack, CardRarity.Ancient, TargetType.AnyEnemy), ITomeCard
 {
     internal override bool CanExhaustOnUnseal => false;
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new DamageVar(1, ValueProp.Move), new IntVar("Unseals", 0)];
 
-    protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
+    protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
     {
-        await Attack(context, play);
+        await Attack(context, play, enemy: target);
     }
 
-    internal override async Task OnUnsealed(PlayerChoiceContext context)
+    protected override async Task UnsealBonus(PlayerChoiceContext context, Creature? target)
     {
         DynamicVars["Unseals"].BaseValue++;
         DynamicVars.Damage.BaseValue = NightmareRules.Price(Value("Unseals"));

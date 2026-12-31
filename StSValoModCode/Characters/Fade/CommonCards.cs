@@ -1,6 +1,7 @@
 using BaseLib.Abstracts;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
@@ -11,12 +12,12 @@ using StSValoMod.StSValoModCode.Core.Rules;
 
 namespace StSValoMod.StSValoModCode.Characters.Fade;
 
-public sealed class StareIntoTheDark() : NightmareCard(2, CardType.Attack, CardRarity.Common, TargetType.AllEnemies)
+public sealed class StareIntoTheDark() : PlayableNightmare(2, CardType.Attack, CardRarity.Common, TargetType.AllEnemies)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(14, ValueProp.Move), new IntVar("Weak", 1), new IntVar("Bonus", 6)];
+        [new DamageVar(10, ValueProp.Move), new IntVar("Weak", 1), new IntVar("Bonus", 4)];
 
-    protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
+    protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
     {
         await Attack(context, play);
         foreach (var enemy in Enemies)
@@ -25,7 +26,7 @@ public sealed class StareIntoTheDark() : NightmareCard(2, CardType.Attack, CardR
         }
     }
 
-    internal override async Task OnUnsealed(PlayerChoiceContext context)
+    protected override async Task UnsealBonus(PlayerChoiceContext context, Creature? target)
     {
         foreach (var enemy in Enemies)
         {
@@ -36,9 +37,9 @@ public sealed class StareIntoTheDark() : NightmareCard(2, CardType.Attack, CardR
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Damage"].UpgradeValueBy(4);
+        DynamicVars["Damage"].UpgradeValueBy(3);
         DynamicVars["Weak"].UpgradeValueBy(1);
-        DynamicVars["Bonus"].UpgradeValueBy(3);
+        DynamicVars["Bonus"].UpgradeValueBy(1);
     }
 }
 
@@ -157,19 +158,19 @@ public sealed class ShadowBite() : FadeCard(1, CardType.Attack, CardRarity.Commo
     }
 }
 
-public sealed class SleeplessNight() : NightmareCard(2, CardType.Skill, CardRarity.Common, TargetType.Self)
+public sealed class SleeplessNight() : PlayableNightmare(2, CardType.Skill, CardRarity.Common, TargetType.Self)
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(15, ValueProp.Move), new IntVar("Bonus", 8)];
+        [new BlockVar(11, ValueProp.Move), new IntVar("Bonus", 3)];
 
-    protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
+    protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
     {
         await Block(play);
         await Apply<DrawCardsNextTurnPower>(context, Owner.Creature, 1);
     }
 
-    internal override async Task OnUnsealed(PlayerChoiceContext context)
+    protected override async Task UnsealBonus(PlayerChoiceContext context, Creature? target)
     {
         await CreatureCmd.GainBlock(Owner.Creature, Value("Bonus"), ValueProp.Move, null);
         await Trail(context, PriorityTarget);
@@ -177,8 +178,8 @@ public sealed class SleeplessNight() : NightmareCard(2, CardType.Skill, CardRari
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Block"].UpgradeValueBy(5);
-        DynamicVars["Bonus"].UpgradeValueBy(3);
+        DynamicVars["Block"].UpgradeValueBy(3);
+        DynamicVars["Bonus"].UpgradeValueBy(1);
     }
 }
 

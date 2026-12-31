@@ -1,6 +1,7 @@
 using BaseLib.Abstracts;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
@@ -11,12 +12,12 @@ using StSValoMod.StSValoModCode.Core.Rules;
 
 namespace StSValoMod.StSValoModCode.Characters.Fade;
 
-public sealed class NightmareTakeThem() : NightmareCard(4, CardType.Skill, CardRarity.Rare, TargetType.AllEnemies)
+public sealed class NightmareTakeThem() : PlayableNightmare(4, CardType.Skill, CardRarity.Rare, TargetType.AllEnemies)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Decay", 15), new IntVar("Vulnerable", 2), new IntVar("Bonus", 9), new EnergyVar(1)];
+        [new IntVar("Decay", 12), new IntVar("Vulnerable", 2), new IntVar("Bonus", 4), new EnergyVar(1)];
 
-    protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
+    protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
     {
         foreach (var enemy in Enemies)
         {
@@ -25,7 +26,7 @@ public sealed class NightmareTakeThem() : NightmareCard(4, CardType.Skill, CardR
         }
     }
 
-    internal override async Task OnUnsealed(PlayerChoiceContext context)
+    protected override async Task UnsealBonus(PlayerChoiceContext context, Creature? target)
     {
         foreach (var enemy in Enemies)
         {
@@ -36,9 +37,9 @@ public sealed class NightmareTakeThem() : NightmareCard(4, CardType.Skill, CardR
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Decay"].UpgradeValueBy(6);
+        DynamicVars["Decay"].UpgradeValueBy(4);
         DynamicVars["Vulnerable"].UpgradeValueBy(1);
-        DynamicVars["Bonus"].UpgradeValueBy(3);
+        DynamicVars["Bonus"].UpgradeValueBy(1);
     }
 }
 

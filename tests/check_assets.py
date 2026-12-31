@@ -47,8 +47,13 @@ for kind, folder, count, small, big in (
                               (skills, "自身に[gold]脱力[/gold]2", "Gain 2 [gold]Weak[/gold]")):
             for name in names:
                 key = f"STSVALOMOD-{name}.description"
-                if ja not in jpn[key].splitlines()[0] or en not in eng[key].splitlines()[0]:
-                    errors.append(f"{key}: missing Nightmare play penalty")
+                for text, penalty, bonus in (
+                    (jpn[key], "[gold]プレイ時のみ[/gold]、" + ja, "[gold]解呪時[/gold]"),
+                    (eng[key], "[gold]Play only[/gold]: " + en, "[gold]Unseal bonus[/gold]"),
+                ):
+                    lines = text.splitlines()
+                    if len(lines) < 3 or not lines[0] or not lines[1].startswith(penalty) or not lines[2].startswith(bonus):
+                        errors.append(f"{key}: expected base effect, play penalty and Unseal bonus")
         for name in ("PROWLER", "PROWLER_AMBUSH", "IF_I_NEVER_SLEEP", "HUSH_MONEY", "NIGHTMARE_HOUND",
                      "BREAK_THE_SEAL", "FIRST_LIGHT", "TIDAL_SURGE", "TIGHTEN_THE_GRIP", "LOOSE_ENDS",
                      "PROWLER_POUNCE", "RAKE", "READ_THEIR_FEAR", "FORBIDDEN_GIFT", "DEFUSE_UNDER_FIRE"):

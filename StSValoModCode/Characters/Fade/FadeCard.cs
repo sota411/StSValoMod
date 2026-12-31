@@ -81,13 +81,13 @@ public abstract class FadeCard(int cost, CardType type, CardRarity rarity, Targe
     protected Task Trail(PlayerChoiceContext context, Creature? target, int amount = 1) =>
         target == null ? Task.CompletedTask : FadeCombat.Trail(Owner, context, [target], amount, this);
 
-    protected async Task Attack(PlayerChoiceContext context, CardPlay play, int hits = 1, decimal? damage = null,
+    protected async Task Attack(PlayerChoiceContext context, CardPlay? play, int hits = 1, decimal? damage = null,
         Creature? enemy = null, bool all = false)
     {
         if (Enemies.Length == 0) return;
         var attack = DamageCmd.Attack(damage ?? DynamicVars.Damage.BaseValue).WithHitCount(hits).FromCard(this, play);
         if (all || TargetType == TargetType.AllEnemies) attack.TargetingAllOpponents(CombatState!);
-        else if ((enemy ?? play.Target) is { IsAlive: true } target) attack.Targeting(target);
+        else if ((enemy ?? play?.Target) is { IsAlive: true } target) attack.Targeting(target);
         else return;
         await attack.WithHitFx("vfx/vfx_attack_slash").Execute(context);
     }
@@ -194,4 +194,23 @@ public abstract class NightmareCard(int cost, CardType type, CardRarity rarity, 
 
     internal virtual bool CanExhaustOnUnseal => true;
     internal abstract Task OnUnsealed(PlayerChoiceContext context);
+}
+
+public abstract class PlayableNightmare(int cost, CardType type, CardRarity rarity, TargetType target)
+    : NightmareCard(cost, type, rarity, target)
+{
+    protected sealed override Task OnPlay(PlayerChoiceContext context, CardPlay play) =>
+        BaseEffect(context, play, play.Target);
+
+    internal sealed override async Task OnUnsealed(PlayerChoiceContext context)
+    {
+        var enemy = TargetType == TargetType.AnyEnemy ? PriorityTarget : null;
+        if (TargetType == TargetType.AnyEnemy && enemy == null) return;
+
+        await BaseEffect(context, null, enemy);
+        if (Owner.Creature.IsAlive) await UnsealBonus(context, enemy);
+    }
+
+    protected abstract Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target);
+    protected abstract Task UnsealBonus(PlayerChoiceContext context, Creature? target);
 }
