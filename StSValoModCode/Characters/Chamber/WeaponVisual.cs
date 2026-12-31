@@ -27,6 +27,7 @@ internal static class WeaponVisual
 
         var portrait = card.GetNode<TextureRect>("%AncientPortrait");
         var impact = new ShaderMaterial { Shader = ImpactShader.Value };
+        impact.SetShaderParameter("seed", Random.Shared.NextSingle());
         portrait.Material = impact;
         float delay = SaveManager.Instance.PrefsSave.FastMode == FastModeType.Normal ? 0.20f : 0.06f;
         portrait.CreateTween().TweenMethod(Callable.From<float>(t => impact.SetShaderParameter("elapsed", t)),
