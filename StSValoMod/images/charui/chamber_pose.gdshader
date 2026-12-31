@@ -47,8 +47,11 @@ void vertex() {
 
         // Only the sleeve blends into the grip. The leg behind the stock stays planted.
         vec2 gun = turn(p, vec2(223.0, 869.0), -0.107 * reach + 0.02 * reset - 0.048 * recoil - 0.035 * ult);
-        float sleeve = smoothstep(170.0, 257.0, p.y) * (1.0 - smoothstep(231.0, 265.0, p.x));
-        q = mix(q, gun, weapon ? 1.0 : sleeve * (1.0 - smoothstep(313.0, 342.0, p.y)));
+        // Keep the wrist, fingers and grip on one mesh. Both layers share the
+        // same transform across the seam below the cuff.
+        float cuff = 1.0 - smoothstep(240.0, 252.0, p.x - 8.0 * (1.0 - smoothstep(285.0, 310.0, p.y)));
+        float sleeve = smoothstep(185.0, 260.0, p.y) * cuff;
+        q = mix(q, gun, weapon ? 1.0 : sleeve * (1.0 - smoothstep(329.0, 347.0, p.y)));
         VERTEX = (q - vec2(300.0, 880.0)) * 0.37;
     }
 }
@@ -59,19 +62,23 @@ void fragment() {
         COLOR = tint * texture(fire, vec2(UV.x * 0.5, UV.y));
     } else {
         vec2 p = UV * vec2(587.0, 900.0);
-        float edge = p.y < 327.0 ? 242.0 : p.y < 368.0 ? 253.0 :
-                     p.y < 405.0 ? 244.0 :
-                     p.y < 451.0 ? 255.0 : p.y < 705.0 ? 243.0 + 0.055 * max(p.y - 505.0, 0.0) : 260.0;
-        bool grip = p.y > 254.0 && p.x < edge && (p.y < 518.0 || p.x > 209.0 || p.y > 625.0);
+        float edge = p.y < 367.0 ? 252.0 : p.y < 403.0 ? 244.0 :
+                     p.y < 444.0 ? 256.0 - 0.28 * abs(p.y - 419.0) :
+                     p.y < 705.0 ? 245.0 + 0.055 * max(p.y - 505.0, 0.0) : 260.0;
+        bool rifle = p.y > 316.0 && p.x < edge && (p.y < 518.0 || p.x > 209.0 || p.y > 625.0);
         if (weapon) {
-            if (!grip) { discard; }
-        } else if (grip) {
-            // Fill the strip of trouser visible when the rifle tips away.
-            float knee = 185.0 + abs(p.y - 581.0) * (p.y < 581.0 ? 0.32 : 0.44);
-            if (p.y < 396.0 || p.y > 762.0 || p.x < knee || p.x > 241.0 + abs(p.y - 585.0) * 0.65) { discard; }
-            vec3 fabric = p.y < 480.0 ? vec3(0.21,0.16,0.15) : vec3(0.085,0.068,0.070);
-            if (p.x < knee + 16.0 && p.y < 622.0) { fabric = vec3(0.29,0.28,0.31); }
-            COLOR = vec4(fabric, 1.0);
+            if (!rifle) { discard; }
+        } else if (rifle) {
+            // Continue the visible trouser folds behind the rifle to the knee.
+            float outer = 185.0 + abs(p.y - 581.0) * (p.y < 581.0 ? 0.325 : 0.44);
+            float inner = 241.0 + abs(p.y - 585.0) * 0.65;
+            if (p.y < 378.0 || p.x < outer || p.x > inner) { discard; }
+            float sample_x = max(259.0, edge + 2.0 + (edge - p.x) * 0.4);
+            vec4 fold = texture(TEXTURE, vec2(sample_x, p.y - (edge - p.x) * 0.35) / vec2(587.0, 900.0));
+            vec3 fabric = mix(vec3(0.12, 0.09, 0.09), fold.rgb, fold.a * (1.0 - smoothstep(493.0, 548.0, p.y)));
+            if (p.x < outer + smoothstep(444.0, 530.0, p.y) * 17.0 && p.y < 613.0) { fabric = vec3(0.29, 0.28, 0.31); }
+            if (p.x < outer + 2.0) { fabric = vec3(0.87, 0.87, 0.85); }
+            COLOR = tint * vec4(fabric, 1.0);
         }
     }
     COLOR.rgb += vec3(0.5, 0.13, 0.06) * recoil + vec3(1.0, 0.68, 0.24) * ult;
