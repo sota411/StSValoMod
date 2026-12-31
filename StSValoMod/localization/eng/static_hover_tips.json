@@ -6,7 +6,7 @@
   "STSVALOMOD-NIGHTMARE_CARD.title": "Nightmare",
   "STSVALOMOD-NIGHTMARE_CARD.description": "Lose 2 HP per Nightmare left in hand at end of turn unless otherwise stated.",
   "STSVALOMOD-UNSEAL.title": "Unseal",
-  "STSVALOMOD-UNSEAL.description": "Trigger a Nightmare’s Unseal effect in hand, then Exhaust it unless stated otherwise. A single choice is automatic.",
+  "STSVALOMOD-UNSEAL.description": "Trigger a Nightmare’s Unseal effect in hand without its on-play debuff, then Exhaust it unless stated otherwise. A single choice is automatic.",
   "STSVALOMOD-FADE_ULT.title": "Nightfall",
   "STSVALOMOD-FADE_ULT.description": "Gain 1 point for playing or Unsealing a Nightmare and 2 for a non-Minion kill. At 8, gain Nightfall. Its own Unseals grant no points."
 }

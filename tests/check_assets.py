@@ -39,6 +39,16 @@ for kind, folder, count, small, big in (
                 if "{Amount}" not in loc[key]:
                     errors.append(f"{key}: missing visible Amount")
     if kind == "cards":
+        attacks = ("STARE_INTO_THE_DARK", "DARK_TIDE", "WAKING_TERROR", "CRACKED_REFLECTION",
+                   "WITCHING_HOUR", "SUNKEN_CITY", "FERAL_HOWL", "HEAVY_PRICE")
+        skills = ("SLEEPLESS_NIGHT", "DROWNING_DREAM", "SILENT_SCREAM", "UNDER_THE_BED",
+                  "FALSE_AWAKENING", "SLEEP_PARALYSIS", "NIGHTMARE_TAKE_THEM")
+        for names, ja, en in ((attacks, "自身に[gold]弱体[/gold]1", "Gain 1 [gold]Vulnerable[/gold]"),
+                              (skills, "自身に[gold]脱力[/gold]2", "Gain 2 [gold]Weak[/gold]")):
+            for name in names:
+                key = f"STSVALOMOD-{name}.description"
+                if ja not in jpn[key].splitlines()[0] or en not in eng[key].splitlines()[0]:
+                    errors.append(f"{key}: missing Nightmare play penalty")
         for name in ("PROWLER", "PROWLER_AMBUSH", "IF_I_NEVER_SLEEP", "HUSH_MONEY", "NIGHTMARE_HOUND",
                      "BREAK_THE_SEAL", "FIRST_LIGHT", "TIDAL_SURGE", "TIGHTEN_THE_GRIP", "LOOSE_ENDS",
                      "PROWLER_POUNCE", "RAKE", "READ_THEIR_FEAR", "FORBIDDEN_GIFT", "DEFUSE_UNDER_FIRE"):

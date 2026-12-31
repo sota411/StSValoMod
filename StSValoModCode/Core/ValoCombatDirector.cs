@@ -223,8 +223,11 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         if (player == null || player.Character is not IValoAgentCharacter) return;
 
         var flags = ValoPlayerData.GetTurnFlags(player);
-        if (player.Character is FadeCharacter && cardPlay.Card is NightmareCard)
+        if (player.Character is FadeCharacter && cardPlay.Card is NightmareCard nightmare)
+        {
+            await nightmare.ApplyPlayPenalty(choiceContext);
             await AddUltDirectAsync(player, 1, choiceContext);
+        }
         if (flags.ResolvingKeptWeapons && cardPlay.Card is BespokeWeapon)
             await ChamberCombat.WeaponFired(player, choiceContext);
         if (cardPlay.Card is not ValoBuyOptionCard)

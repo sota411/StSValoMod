@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
 using StSValoMod.StSValoModCode.Core;
 using StSValoMod.StSValoModCode.Core.Rules;
@@ -186,6 +187,11 @@ public abstract class NightmareCard(int cost, CardType type, CardRarity rarity, 
         Shader = Godot.ResourceLoader.Load<Godot.Shader>("res://StSValoMod/shaders/nightmare.gdshader")
     };
     protected override HashSet<CardTag> CanonicalTags => [Nightmare];
+    internal Task ApplyPlayPenalty(PlayerChoiceContext context) =>
+        Type == CardType.Attack
+            ? Apply<VulnerablePower>(context, Owner.Creature, 1)
+            : Apply<WeakPower>(context, Owner.Creature, 2);
+
     internal virtual bool CanExhaustOnUnseal => true;
     internal abstract Task OnUnsealed(PlayerChoiceContext context);
 }
