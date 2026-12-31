@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Texture2D" path="res://StSValoMod/images/charui/chamber_full.png" id="1"]
 [ext_resource type="Shader" path="res://StSValoMod/images/charui/chamber_pose.gdshader" id="2"]
@@ -13,6 +13,12 @@ subdivide_depth = 72
 resource_local_to_scene = true
 shader = ExtResource("2")
 shader_parameter/fire = ExtResource("3")
+
+[sub_resource type="ShaderMaterial" id="Weapon"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/fire = ExtResource("3")
+shader_parameter/weapon = true
 
 [sub_resource type="Gradient" id="Shade"]
 colors = PackedColorArray(0.02, 0.04, 0.12, 0.6, 0.02, 0.04, 0.12, 0)
@@ -33,5 +39,10 @@ position = Vector2(9, -3)
 texture = SubResource("Ground")
 [node name="Body" type="MeshInstance2D" parent="."]
 material = SubResource("Body")
+mesh = SubResource("Grid")
+texture = ExtResource("1")
+
+[node name="Rifle" type="MeshInstance2D" parent="."]
+material = SubResource("Weapon")
 mesh = SubResource("Grid")
 texture = ExtResource("1")
