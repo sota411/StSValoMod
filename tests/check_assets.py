@@ -47,6 +47,19 @@ for kind, folder, count, small, big in (
                               (skills, "自身に[gold]脱力[/gold]2", "Gain 2 [gold]Weak[/gold]")):
             for name in names:
                 key = f"STSVALOMOD-{name}.description"
+                if name != "HEAVY_PRICE":
+                    for text, play, penalty, unseal in (
+                        (jpn[key], "[gold]プレイ[/gold]", ja, "[gold]解呪[/gold]"),
+                        (eng[key], "[gold]Play[/gold]", en, "[gold]Unseal[/gold]"),
+                    ):
+                        lines = text.splitlines()
+                        if (len(lines) != 2 or not lines[0].startswith(play)
+                                or penalty not in lines[0] or penalty in lines[1]
+                                or not lines[1].startswith(unseal)
+                                or ":diff()" not in lines[0].partition(penalty)[0]
+                                or "{Bonus:diff()}" not in lines[1]):
+                            errors.append(f"{key}: expected separate Play and Unseal effects with Play-only penalty")
+                    continue
                 for text, penalty, bonus in (
                     (jpn[key], "[gold]プレイ時のみ[/gold]、" + ja, "[gold]解呪時[/gold]"),
                     (eng[key], "[gold]Play only[/gold]: " + en, "[gold]Unseal bonus[/gold]"),
