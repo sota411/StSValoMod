@@ -25,6 +25,17 @@ internal static class InterceptPreview
         var material = ____hpForeground.Material as ShaderMaterial;
         if (____hpForeground.Material != null && material?.Shader?.ResourcePath != ShaderPath) return;
         if (material != null) ____hpForeground.Material = null;
+        if (____creature is { IsAlive: true, Player: { Character: FadeCharacter, PlayerCombatState: not null } fade } &&
+            ____creature.CombatState?.CurrentSide == CombatSide.Player && ____hpForeground.Visible)
+        {
+            int penalty = FadeCombat.ForecastLoss(fade);
+            if (penalty == 0) return;
+            material ??= new ShaderMaterial { Shader = ResourceLoader.Load<Shader>(ShaderPath) };
+            material.SetShaderParameter("nightmare", true);
+            material.SetShaderParameter("start_x", ____hpForeground.Size.X * (____creature.CurrentHp - penalty) / ____creature.CurrentHp);
+            ____hpForeground.Material = material;
+            return;
+        }
         var enemy = ____creature;
         if (!____hpForeground.Visible || enemy is not { IsAlive: true, IsEnemy: true } ||
             enemy.HpDisplay.IsInfinite() || enemy.CombatState?.CurrentSide != CombatSide.Player ||
@@ -39,6 +50,7 @@ internal static class InterceptPreview
         int available = remaining - enemy.GetPowerAmount<DoomPower>();
         if (available <= 0) return;
         material ??= new ShaderMaterial { Shader = ResourceLoader.Load<Shader>(ShaderPath) };
+        material.SetShaderParameter("nightmare", false);
         float width = ____hpForeground.Size.X;
         material.SetShaderParameter("decay_x", width * Math.Min(decay, remaining) / remaining);
         material.SetShaderParameter("start_x", width * (remaining - Math.Min(loss, available)) / remaining);

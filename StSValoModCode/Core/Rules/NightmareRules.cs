@@ -39,6 +39,9 @@ public static class NightmareRules
         return decay - Math.Max(1, (int)(decay * 2L / 5));
     }
 
+    public static int RemainingHp(int hp, int maxHp, int damage, int block) =>
+        Math.Clamp(hp - Math.Max(0, damage - block), 0, maxHp);
+
     public static int MaxHpLoss(int maxHp) => maxHp > 1 ? 1 : 0;
 
     public static int Price(int count)

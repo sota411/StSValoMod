@@ -145,6 +145,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
             if (!creditPlayer) continue;
 
             var flags = ValoPlayerData.GetTurnFlags(player);
+            CombatFeedback.Kill(player, ++flags.KillsThisTurn);
             if (source is Kunai)
             {
                 int reloadCount = KunaiReloadRules.ComputeReloadCount(flags.KunaiPlayedThisTurn, flags.KunaiReloadedThisTurn);
@@ -307,6 +308,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
 
     public override Task AfterCombatVictory(CombatRoom room)
     {
+        if (Events.ValoRange.IsPractice(room)) return Task.CompletedTask;
         var combatState = room.CombatState;
         if (combatState == null) return Task.CompletedTask;
 

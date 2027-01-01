@@ -5,6 +5,15 @@ namespace StSValoMod.Tests;
 
 public class ValoCombatRulesTests
 {
+    [Theory]
+    [InlineData(76, 76, 2, 0, 74)]
+    [InlineData(76, 76, 1, 1, 76)]
+    [InlineData(76, 75, 0, 0, 75)]
+    [InlineData(22, 75, 0, 0, 22)]
+    [InlineData(1, 76, 4, 0, 0)]
+    public void NightmarePreview_ClampsLossToCurrentAndMaximumHp(int hp, int maxHp, int damage, int block, int expected)
+        => Assert.Equal(expected, NightmareRules.RemainingHp(hp, maxHp, damage, block));
+
     [Fact]
     public void Defense_SharesTwoReturnsAndKeepsProgressBetweenTurns()
     {

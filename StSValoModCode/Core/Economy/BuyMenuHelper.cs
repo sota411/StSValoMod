@@ -28,8 +28,8 @@ public static class BuyMenuHelper
         void Offer<TCard, TPower>(WeaponTier tier)
             where TCard : ValoBuyOptionCard where TPower : ValoWeaponPowerBase
         {
-            if (!creds.CanSelectWeapon(tier, hasOperatorUnlock)) return;
             var card = combatState.CreateCard<TCard>(player);
+            card.Unavailable = !creds.CanSelectWeapon(tier, hasOperatorUnlock);
             options.Add(card);
             choices.Add(card, (tier, ModelDb.Power<TPower>()));
         }
@@ -56,7 +56,8 @@ public static class BuyMenuHelper
             Offer<BuyOperatorCard, OperatorWeaponPower>(WeaponTier.Operator);
         }
 
-        var prompt = new LocString("cards", "STSVALOMOD-BUY_MENU.prompt");
+        var prompt = new LocString("cards", hasOperatorUnlock ? "STSVALOMOD-BUY_MENU.prompt" :
+            player.Character is FadeCharacter ? "STSVALOMOD-BUY_MENU.odin" : "STSVALOMOD-BUY_MENU.operator");
         prompt.Add("Creds", creds.Creds);
         var prefs = new CardSelectorPrefs(prompt, 1);
 
@@ -64,7 +65,7 @@ public static class BuyMenuHelper
         var picked = selectedList.FirstOrDefault() ?? options.First();
 
         var (tier, power) = choices[picked];
-        if (!creds.TrySpend(tier)) throw new InvalidOperationException("Unaffordable weapon selection.");
+        if (!creds.CanSelectWeapon(tier, hasOperatorUnlock) || !creds.TrySpend(tier)) throw new InvalidOperationException("Unaffordable weapon selection.");
         ValoPlayerData.GetPending(player).Operator = false;
         foreach (var equipped in creature.Powers.OfType<ValoWeaponPowerBase>().ToArray())
             await PowerCmd.Remove(equipped);

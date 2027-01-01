@@ -97,6 +97,7 @@ public sealed class CombatTurnFlags
     public bool GainedAirborneThisTurn { get; set; }
     public int WindRidingTriggersThisTurn { get; set; }
     public int BladeStormRefillsThisTurn { get; set; }
+    public int KillsThisTurn { get; set; }
     public int KunaiPlayedThisTurn { get; set; }
     public int KunaiReloadedThisTurn { get; set; }
     public int HonedBladesTriggersThisTurn { get; set; }
@@ -136,6 +137,7 @@ public sealed class CombatTurnFlags
         GainedAirborneThisTurn = false;
         WindRidingTriggersThisTurn = 0;
         BladeStormRefillsThisTurn = 0;
+        KillsThisTurn = 0;
         KunaiPlayedThisTurn = 0;
         KunaiReloadedThisTurn = 0;
         HonedBladesTriggersThisTurn = 0;

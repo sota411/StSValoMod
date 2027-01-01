@@ -24,7 +24,7 @@ errors = []
 expected_by_dir: dict[Path, set[str]] = {}
 for kind, folder, count, small, big in (
     ("cards", "card_portraits", 335, (250, 190), (500, 380)),
-    ("relics", "relics", 18, (128, 128), (256, 256)),
+    ("relics", "relics", 19, (128, 128), (256, 256)),
     ("powers", "powers", 74, (64, 64), (256, 256)),
 ):
     eng, jpn = [
@@ -117,9 +117,14 @@ for image in sorted(charui.glob("*.png")):
 if errors:
     raise SystemExit(f"{len(errors)} errors\n" + "\n".join(errors))
 
-for table in ("characters", "ancients", "static_hover_tips"):
+for table in ("characters", "ancients", "events", "static_hover_tips"):
     en, ja = [json.loads((MOD / "localization" / lang / f"{table}.json").read_text()) for lang in ("eng", "jpn")]
     assert en.keys() == ja.keys()
+    if table == "events":
+        for event in ("NIGHT_MARKET", "SPIKE", "RANGE", "LAB", "OMEGA", "CYPHER", "KILLJOY"):
+            assert f"STSVALOMOD-VALO_{event}.title" in en
+        for key in en:
+            assert sorted(re.findall(r"{\w+}", en[key])) == sorted(re.findall(r"{\w+}", ja[key])), key
     if table == "static_hover_tips":
         for loc in (en, ja):
             for field in ("title", "retainedTitle", "description", "retainedDescription"):

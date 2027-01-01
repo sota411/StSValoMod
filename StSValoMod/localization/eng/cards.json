@@ -1,4 +1,6 @@
 {
+  "STSVALOMOD-BUY_MENU.odin": "{Creds} Creds  /  Upgrade your starter relic to unlock Odin.",
+  "STSVALOMOD-BUY_MENU.operator": "{Creds} Creds  /  Upgrade your starter relic to unlock Operator.",
   "STSVALOMOD-BUY_MENU.prompt": "Choose a weapon (Creds: {Creds})",
   "STSVALOMOD-BUY_ECO_CARD.title": "Eco (0)",
   "STSVALOMOD-BUY_ECO_CARD.description": "No additional combat effect.\nSatisfies conditions such as [gold]Eco Hunter[/gold].",

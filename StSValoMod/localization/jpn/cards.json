@@ -1,4 +1,6 @@
 {
+  "STSVALOMOD-BUY_MENU.odin": "所持 {Creds}　｜　オーディンは初期レリックの強化で解禁",
+  "STSVALOMOD-BUY_MENU.operator": "所持 {Creds}　｜　オペレーターは初期レリックの強化で解禁",
   "STSVALOMOD-BUY_MENU.prompt": "武器を選んでください（所持クレジット：{Creds}）",
   "STSVALOMOD-BUY_ECO_CARD.title": "エコ (0)",
   "STSVALOMOD-BUY_ECO_CARD.description": "戦闘中の追加効果はない。\n[gold]エコハンター[/gold]などの条件を満たす。",

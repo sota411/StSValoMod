@@ -1,3 +1,4 @@
+using MegaCrit.Sts2.Core.Nodes.Vfx.Cards;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.addons.mega_text;
@@ -32,6 +33,25 @@ internal static class WeaponVisual
         float delay = SaveManager.Instance.PrefsSave.FastMode == FastModeType.Normal ? 0.20f : 0.06f;
         portrait.CreateTween().TweenMethod(Callable.From<float>(t => impact.SetShaderParameter("elapsed", t)),
             0f, 0.32f, 0.32f).SetDelay(delay);
+    }
+
+    [HarmonyPostfix, HarmonyPatch(nameof(NCard.UpdateVisuals))]
+    private static void ShowRetained(NCard __instance)
+    {
+        if (!__instance.IsNodeReady() || __instance.Body is not { } body) return;
+        var glow = body.GetNodeOrNull<NCardRareGlow>("KeptWeaponGlow");
+        bool kept = __instance.Model is BespokeWeapon { ShouldRetainThisTurn: true } &&
+            __instance.DisplayingPile == PileType.Hand && __instance.Visibility == ModelVisibility.Visible;
+        if (kept && glow == null)
+        {
+            glow = NCardRareGlow.Create();
+            if (glow == null) return;
+            glow.Name = "KeptWeaponGlow";
+            body.AddChild(glow);
+            body.MoveChild(glow, 1);
+            glow.Modulate = new Color(1.6f, 1.02f, 0.22f);
+        }
+        if (glow != null) glow.Visible = kept;
     }
 
     // UpdateVisuals can switch piles without reloading the card.

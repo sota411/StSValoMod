@@ -1,3 +1,6 @@
+using Godot;
+using HarmonyLib;
+using MegaCrit.Sts2.Core.Nodes.Cards.Holders;
 using BaseLib.Abstracts;
 using BaseLib.Extensions;
 using BaseLib.Utils;
@@ -15,6 +18,8 @@ namespace StSValoMod.StSValoModCode.Core.Economy;
 public abstract class ValoBuyOptionCard(int cost = 0)
     : CustomCardModel(cost, CardType.Skill, CardRarity.Token, TargetType.Self, showInCardLibrary: false)
 {
+    internal bool Unavailable { get; set; }
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips => this switch
     {
         ChamberBuyGhost => [HoverTipFactory.FromCard<HeadhunterRound>(), HoverTipFactory.FromPower<WeakPower>()],
@@ -28,4 +33,16 @@ public abstract class ValoBuyOptionCard(int cost = 0)
     public override string PortraitPath => $"{Id.Entry.RemovePrefix().ToLowerInvariant()}.png".CardImagePath();
     protected override string PortraitPngPath => $"{Id.Entry.RemovePrefix().ToLowerInvariant()}.png".BigCardImagePath();
     public override string BetaPortraitPath => PortraitPath;
+}
+
+[HarmonyPatch(typeof(NGridCardHolder), "UpdateCardModel")]
+internal static class BuyOptionAvailability
+{
+    [HarmonyPostfix]
+    private static void Refresh(NGridCardHolder __instance)
+    {
+        if (__instance.CardModel is not ValoBuyOptionCard option) return;
+        __instance.SetClickable(!option.Unavailable);
+        __instance.Modulate = option.Unavailable ? new Color(0.36f, 0.36f, 0.36f) : Colors.White;
+    }
 }

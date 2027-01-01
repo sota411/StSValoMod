@@ -172,6 +172,33 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
         }
     }
 
+    private static (int Damage, bool Blockable) Penalty(Player player, NightmareCard card)
+    {
+        if (card is GiveHimBack) return (4, false);
+        if (player.Creature.HasPower<DeeperShadowPower>()) return (0, false);
+        return player.GetRelic<MarkOfKarabasan>() != null ? (1, true) : (2, false);
+    }
+
+    internal static int ForecastLoss(Player player)
+    {
+        if (Events.EventCombatRules.Practicing(player)) return 0;
+        var owner = player.Creature;
+        int hp = owner.CurrentHp, max = owner.MaxHp, block = owner.Block;
+        foreach (var card in Nightmares(player, PileType.Hand))
+        {
+            if (card is HeavyPrice)
+            {
+                max -= NightmareRules.MaxHpLoss(max);
+                hp = Math.Min(max, hp);
+                continue;
+            }
+            var (damage, blockable) = Penalty(player, card);
+            hp = NightmareRules.RemainingHp(hp, max, damage, blockable ? block : 0);
+            if (blockable) block = Math.Max(0, block - damage);
+        }
+        return owner.CurrentHp - hp;
+    }
+
     public override async Task BeforeSideTurnEnd(PlayerChoiceContext context, CombatSide side, IEnumerable<Creature> participants)
     {
         if (side != CombatSide.Player) return;
@@ -184,6 +211,7 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
                 if (!owner.IsAlive) break;
                 if (card is HeavyPrice)
                 {
+                    if (Events.EventCombatRules.Practicing(player)) continue;
                     if (NightmareRules.MaxHpLoss(owner.MaxHp) > 0)
                     {
                         await NightmarePenaltyFx.Show(card);
@@ -191,15 +219,15 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
                     }
                     continue;
                 }
-                if (card is not GiveHimBack && owner.GetPower<DeeperShadowPower>() is { } shadow)
+                var (damage, blockable) = Penalty(player, card);
+                if (damage == 0 && owner.GetPower<DeeperShadowPower>() is { } shadow)
                 {
                     if (++blocked <= 3) await CreatureCmd.GainBlock(owner, shadow.Amount, ValueProp.Unpowered, null);
                     continue;
                 }
-                bool upgraded = card is not GiveHimBack && player.GetRelic<MarkOfKarabasan>() != null;
                 await NightmarePenaltyFx.Show(card);
-                await CreatureCmd.Damage(context, owner, card is GiveHimBack ? 4 : upgraded ? 1 : 2,
-                    upgraded ? ValueProp.Unpowered : ValueProp.Unblockable | ValueProp.Unpowered, owner, card, null);
+                await CreatureCmd.Damage(context, owner, damage,
+                    blockable ? ValueProp.Unpowered : ValueProp.Unblockable | ValueProp.Unpowered, owner, card, null);
             }
         }
     }

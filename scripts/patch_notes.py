@@ -20,7 +20,7 @@ def require(ok, message):
 
 def changed(diff):
     names = set()
-    for line in git("diff", *diff, "-U0", "--", "StSValoModCode/Characters", "StSValoModCode/Core").splitlines():
+    for line in git("diff", *diff, "-U0", "--", "StSValoModCode/Characters", "StSValoModCode/Core", "StSValoModCode/Events").splitlines():
         if line.startswith("@@"):
             match = re.search(r'\b(?:class|record|struct|enum) (\w+)', line)
             if match:
@@ -87,7 +87,7 @@ def main():
     parser.add_argument("--prepare", action="store_true")
     args = parser.parse_args()
     diff = [args.base, args.commit] if args.commit else ["--cached", args.base]
-    if not git("diff", *diff, "--name-only", "--", "StSValoModCode/Characters", "StSValoModCode/Core", "StSValoMod/localization"):
+    if not git("diff", *diff, "--name-only", "--", "StSValoModCode/Characters", "StSValoModCode/Core", "StSValoModCode/Events", "StSValoMod/localization"):
         return
     reason = (git("show", "-s", "--format=%(trailers:key=Patch-Note-Skip,valueonly)", args.commit)
               if args.commit else os.environ.get("PATCH_NOTE_SKIP", ""))

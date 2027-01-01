@@ -1,4 +1,7 @@
 {
+  "STSVALOMOD-ALARM_PROTOTYPE.title": "アラームボット試作機",
+  "STSVALOMOD-ALARM_PROTOTYPE.description": "各戦闘の最初のターンに2[gold]ブロック[/gold]を得る。射撃場を除く戦闘に3回勝利すると、代わりに8[gold]ブロック[/gold]を得る。",
+  "STSVALOMOD-ALARM_PROTOTYPE.flavor": "「動いた！　ちょっと、逃げないで！」",
   "STSVALOMOD-WINDWALKERS_CREST.title": "風読みの羽根刃",
   "STSVALOMOD-WINDWALKERS_CREST.description": "戦闘開始時、[gold]滞空[/gold][blue]{AirbornePower}[/blue]を得て、[gold]クナイ[/gold]を[blue]{Kunai}[/blue]枚[gold]手札[/gold]に加える。",
   "STSVALOMOD-WINDWALKERS_CREST.flavor": "ジェットのジャケットに縫い付けられた軽量エンブレム。",

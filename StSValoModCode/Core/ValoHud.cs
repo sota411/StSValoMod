@@ -36,16 +36,13 @@ internal static class ValoHud
         if (creature.Player is not { Character: IValoAgentCharacter } player) return;
 
         var ult = ValoPlayerData.GetUlt(player);
-        var label = new Label();
-        label.AddThemeFontSizeOverride("font_size", 20);
-        label.AddThemeColorOverride("font_color", new Color("e3d1ff"));
-        label.AddThemeConstantOverride("outline_size", 5);
-        label.AddThemeColorOverride("font_outline_color", new Color("081525"));
-        var counter = Counter("ult_charge_power", 32, label, player.Character is Characters.Fade.FadeCharacter);
+        var counter = Counter("ult_charge_power", 0, null, player.Character is Characters.Fade.FadeCharacter);
+        counter.Name = "UltDiamonds";
         var powers = __instance.GetNode<Control>("%PowerContainer");
         powers.AddChild(counter);
-        counter.Position = new Vector2(-90, 2);
+        counter.Position = new Vector2(-ult.Threshold * 15 - 8, 6);
         TrackUltimate(counter, ult);
+        CombatFeedback.AttachTrail(__instance, player);
 
         var wind = ResourceLoader.Load<PackedScene>("wind.tscn".CharacterUiPath()).Instantiate<Control>();
         __instance.AddChild(wind);
@@ -64,7 +61,7 @@ internal static class ValoHud
         }
     }
 
-    private static HBoxContainer Counter(string icon, int size, Label label, bool fade = false)
+    private static HBoxContainer Counter(string icon, int size, Label? label, bool fade = false)
     {
         var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass };
         var key = fade ? "STSVALOMOD-FADE_ULT" : $"STSVALOMOD-{icon.ToUpperInvariant()}";
@@ -76,6 +73,7 @@ internal static class ValoHud
             NHoverTipSet.CreateAndShow(row, tip)?.SetAlignmentBelow(row.GlobalPosition + offset);
         };
         row.MouseExited += () => NHoverTipSet.Remove(row);
+        if (label == null) return row;
         row.AddChild(new TextureRect
         {
             Texture = ResourceLoader.Load<Texture2D>($"{icon}.png".PowerImagePath()),
@@ -108,61 +106,36 @@ internal static class ValoHud
 
     private static void TrackUltimate(HBoxContainer row, UltChargeState ult)
     {
-        var label = row.GetNode<Label>("Value");
-        var icon = row.GetChild<TextureRect>(0);
-        var halo = new TextureRect
+        var meter = new Control
         {
-            Texture = icon.Texture,
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            Modulate = new Color(0.45f, 0.85f, 1f, 0f),
-            Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add }
+            CustomMinimumSize = new Vector2(15 * ult.Threshold, 24),
+            MouseFilter = Control.MouseFilterEnum.Ignore
         };
-        halo.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        halo.OffsetLeft = -10;
-        halo.OffsetTop = -10;
-        halo.OffsetRight = 10;
-        halo.OffsetBottom = 10;
-        icon.AddChild(halo);
-
-        bool wasFull = false;
-        int lastCharge = -1;
-        Tween? pulse = null;
-
-        void Refresh()
+        row.AddChild(meter);
+        int charge = ult.Charge;
+        meter.Draw += () =>
         {
-            int charge = ult.Charge;
-            bool full = charge >= ult.Threshold;
-            if (charge == lastCharge && full == wasFull) return;
-            lastCharge = charge;
-            label.Text = $"{charge}/{ult.Threshold}";
-            if (full == wasFull) return;
-            wasFull = full;
-            if (full)
+            for (int i = 0; i < ult.Threshold; i++)
             {
-                label.AddThemeColorOverride("font_color", new Color("fff1a8"));
-                halo.Modulate = new Color(0.45f, 0.85f, 1f, 0.9f);
-                pulse?.Kill();
-                pulse = row.CreateTween().SetLoops();
-                pulse.TweenProperty(halo, "modulate:a", 0.25f, 0.55f)
-                    .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
-                pulse.TweenProperty(halo, "modulate:a", 0.9f, 0.55f)
-                    .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+                var center = new Vector2(8 + i * 15, 12);
+                bool filled = i < charge;
+                var color = charge == ult.Threshold ? new Color("ffe78c") : new Color("80fff0");
+                Vector2[] diamond = [center + Vector2.Up * 9, center + Vector2.Right * 6,
+                    center + Vector2.Down * 9, center + Vector2.Left * 6];
+                if (filled) meter.DrawCircle(center, 10, new Color(color, 0.22f));
+                meter.DrawColoredPolygon(diamond, filled ? color : new Color("0c1d29"));
+                Vector2[] rim = [..diamond, diamond[0]];
+                meter.DrawPolyline(rim, new Color("06121b"), 3f, true);
+                meter.DrawPolyline(rim, filled ? Colors.White : new Color("93a4ad"), 1.3f, true);
             }
-            else
-            {
-                pulse?.Kill();
-                pulse = null;
-                label.AddThemeColorOverride("font_color", new Color("e3d1ff"));
-                halo.Modulate = new Color(0.45f, 0.85f, 1f, 0f);
-            }
-        }
-
-        Refresh();
-        var timer = new Godot.Timer { WaitTime = 0.1, Autostart = true };
-        timer.Timeout += Refresh;
+        };
+        var timer = new Godot.Timer { WaitTime = 0.08, Autostart = true };
+        timer.Timeout += () =>
+        {
+            if (charge == ult.Charge) return;
+            charge = ult.Charge;
+            meter.QueueRedraw();
+        };
         row.AddChild(timer);
-        row.TreeExiting += () => pulse?.Kill();
     }
 }

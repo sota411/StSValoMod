@@ -1,4 +1,7 @@
 {
+  "STSVALOMOD-ALARM_PROTOTYPE.title": "Alarmbot Prototype",
+  "STSVALOMOD-ALARM_PROTOTYPE.description": "Gain 2 [gold]Block[/gold] on the first turn of combat. After 3 victories outside the Range, gain 8 instead.",
+  "STSVALOMOD-ALARM_PROTOTYPE.flavor": "“It works! Wait, come back!”",
   "STSVALOMOD-WINDWALKERS_CREST.title": "Windwalker's Crest",
   "STSVALOMOD-WINDWALKERS_CREST.description": "At the start of each combat, gain [blue]{AirbornePower}[/blue] [gold]Airborne[/gold] and add [blue]{Kunai}[/blue] [gold]Kunai[/gold] into your [gold]Hand[/gold].",
   "STSVALOMOD-WINDWALKERS_CREST.flavor": "A lightweight badge stitched into Jett's coat.",
