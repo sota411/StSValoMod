@@ -111,6 +111,14 @@ references = "\n".join(
     for path in root.rglob("*")
     if path.is_file() and path.suffix in {".cs", ".tscn", ".gdshader", ".json"}
 )
+with Image.open(charui / "kill_medal.png") as medal:
+    assert medal.width == medal.height and medal.mode == "RGBA"
+    assert medal.getchannel("A").getextrema() == (0, 255)
+events = MOD / "images/events"
+assert {p.stem for p in events.glob("*.png")} == set(re.findall(r'AgentEvent\("(\w+)", wide: true\)', references))
+for image in events.glob("*.png"):
+    with Image.open(image) as portrait:
+        assert 1.76 < portrait.width / portrait.height < 1.79, image
 for image in sorted(charui.glob("*.png")):
     if image.name not in references:
         errors.append(f"Unused charui/{image.name}")

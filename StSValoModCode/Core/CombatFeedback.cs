@@ -3,14 +3,13 @@ using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.TestSupport;
-using StSValoMod.StSValoModCode.Characters.Chamber;
 using StSValoMod.StSValoModCode.Characters.Fade;
 
 namespace StSValoMod.StSValoModCode.Core;
 
 internal static class CombatFeedback
 {
-    private static readonly string[] Streaks = ["KILL", "DOUBLE KILL", "TRIPLE KILL", "QUADRA KILL", "ACE"];
+    private static readonly float[] Pitches = [1f, 1.125f, 1.25f, 1.5f, 2f];
     private static readonly Lazy<AudioStreamWav> Chime = new(CreateChime);
 
     private static AudioStreamWav CreateChime()
@@ -30,47 +29,47 @@ internal static class CombatFeedback
     internal static void Kill(Player player, int count)
     {
         if (TestMode.IsOn || !LocalContext.IsMe(player) || NCombatRoom.Instance is not { } room) return;
-        int tier = Math.Min(Streaks.Length, count) - 1;
+        int tier = Math.Min(Pitches.Length, count) - 1;
         var audio = new AudioStreamPlayer
         {
             Bus = "SFX", Stream = Chime.Value, VolumeDb = -8,
-            PitchScale = new[] { 1f, 1.125f, 1.25f, 1.5f, 2f }[tier]
+            PitchScale = Pitches[tier]
         };
         room.AddChild(audio);
         audio.Finished += audio.QueueFree;
         audio.Play();
 
         var parent = room.Ui;
-        var label = parent.GetNodeOrNull<Label>("ValoStreak");
-        if (label != null)
+        if (parent.GetNodeOrNull<Control>("ValoStreak") is { } previous)
         {
-            parent.RemoveChild(label);
-            label.QueueFree();
+            parent.RemoveChild(previous);
+            previous.QueueFree();
         }
-        var color = new Color(player.Character switch
+        var medal = new TextureRect
         {
-            FadeCharacter => "ee94ff", ChamberCharacter => "ffce67", _ => "75ffeb"
-        });
-        label = new Label
-        {
-            Name = "ValoStreak", Text = Streaks[tier] + "\n" + new string('◆', tier + 1),
-            MouseFilter = Control.MouseFilterEnum.Ignore, HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center
+            Name = "ValoStreak", MouseFilter = Control.MouseFilterEnum.Ignore,
+            Texture = ResourceLoader.Load<Texture2D>("res://StSValoMod/images/charui/kill_medal.png"),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            Size = Vector2.One * 148
         };
-        label.AddThemeFontSizeOverride("font_size", 30);
-        label.AddThemeColorOverride("font_color", color);
-        label.AddThemeColorOverride("font_outline_color", new Color("091122"));
-        label.AddThemeConstantOverride("outline_size", 9);
-        parent.AddChild(label);
-        label.SetAnchorsPreset(Control.LayoutPreset.Center);
-        label.SetOffsetsPreset(Control.LayoutPreset.Center);
-        label.Position = parent.Size * new Vector2(0.5f, 0.62f) - label.Size / 2;
-        label.PivotOffset = label.Size / 2;
-        label.Scale = Vector2.One * 1.35f;
-        var tween = label.CreateTween();
-        tween.TweenProperty(label, "scale", Vector2.One, 0.15).SetTrans(Tween.TransitionType.Back);
-        tween.TweenProperty(label, "modulate:a", 0f, 0.25).SetDelay(0.55);
-        tween.TweenCallback(Callable.From(label.QueueFree));
+        parent.AddChild(medal);
+        medal.PivotOffset = medal.Size / 2;
+        medal.Position = parent.Size * new Vector2(0.5f, 0.64f) - medal.PivotOffset;
+        medal.Draw += () =>
+        {
+            for (int i = 0; i <= tier; i++)
+            {
+                float angle = Mathf.Pi / 2 + (i - tier * 0.5f) * 0.34f;
+                medal.DrawArc(medal.PivotOffset, 79, angle - 0.135f, angle + 0.135f, 12, Colors.Black, 12, true);
+                medal.DrawArc(medal.PivotOffset, 79, angle - 0.12f, angle + 0.12f, 12,
+                    tier == Pitches.Length - 1 ? Colors.Gold : Colors.Aquamarine, 7, true);
+            }
+        };
+        medal.Scale = Vector2.One * 1.35f;
+        var tween = medal.CreateTween();
+        tween.TweenProperty(medal, "scale", Vector2.One, 0.15).SetTrans(Tween.TransitionType.Back);
+        tween.TweenProperty(medal, "modulate:a", 0f, 0.25).SetDelay(0.55);
+        tween.TweenCallback(Callable.From(medal.QueueFree));
     }
 
     internal static void AttachTrail(Control display, Player player)
@@ -87,20 +86,33 @@ internal static class CombatFeedback
             int high = enemies.Max(e => FadeCombat.TrailAmount(player, e));
             if (high == 0) return;
             var local = ink.GetGlobalTransform().AffineInverse();
-            var start = local * source.VfxSpawnPosition;
+            var start = local * source.GetBottomOfHitbox() + Vector2.Up * 18;
             foreach (var enemy in enemies)
             {
                 if (FadeCombat.TrailAmount(player, enemy) != high || room.GetCreatureNode(enemy) is not { } target) continue;
-                var end = local * target.VfxSpawnPosition;
-                var curve = new Curve2D();
-                curve.AddPoint(start, default, new Vector2((end.X - start.X) * 0.32f, 90));
-                curve.AddPoint(end, new Vector2((start.X - end.X) * 0.32f, -55));
-                var line = curve.GetBakedPoints();
-                ink.DrawPolyline(line, new Color("220d39aa"), 6, true);
-                ink.DrawPolyline(line, new Color("c975f4cd"), 2, true);
+                var end = local * target.GetBottomOfHitbox() + Vector2.Up * 18;
+                float time = Time.GetTicksMsec() * 0.004f;
+                var path = new Vector2[49];
+                for (int strand = -1; strand <= 1; strand++)
+                {
+                    for (int i = 0; i < path.Length; i++)
+                    {
+                        float t = i / 48f;
+                        float wave = Mathf.Sin(t * 24 - time + strand * 2);
+                        float offset = Mathf.Sin(t * Mathf.Pi) * (wave * 7 + strand * 10 + Mathf.Sin(t * 9) * 8);
+                        path[i] = start.Lerp(end, t) + Vector2.Down * offset;
+                    }
+                    ink.DrawPolyline(path, new Color("09091c"), strand == 0 ? 12 : 5, true);
+                    ink.DrawPolyline(path, new Color("3444aa"), strand == 0 ? 4 : 1.5f, true);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        int at = ((int)(time * 4) + i * 12 + strand * 3 + 48) % 48;
+                        ink.DrawCircle(path[at], strand == 0 ? 4 : 2, new Color("79dfff"));
+                    }
+                }
             }
         };
-        var timer = new Godot.Timer { WaitTime = 0.1, Autostart = true };
+        var timer = new Godot.Timer { WaitTime = 0.05, Autostart = true };
         timer.Timeout += ink.QueueRedraw;
         ink.AddChild(timer);
     }

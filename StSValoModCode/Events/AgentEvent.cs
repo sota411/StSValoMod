@@ -1,3 +1,5 @@
+using Godot;
+using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using BaseLib.Abstracts;
 using MegaCrit.Sts2.Core.CardSelection;
@@ -16,10 +18,21 @@ using StSValoMod.StSValoModCode.Core;
 
 namespace StSValoMod.StSValoModCode.Events;
 
-public abstract class AgentEvent(string portrait) : CustomEventModel
+public abstract class AgentEvent(string portrait, bool wide = false) : CustomEventModel
 {
     protected Player Agent => Owner ?? throw new InvalidOperationException("Event has not started.");
-    public override string CustomInitialPortraitPath => $"res://StSValoMod/images/card_portraits/big/{portrait}.png";
+    public override string CustomInitialPortraitPath =>
+        $"res://StSValoMod/images/{(wide ? "events" : "card_portraits/big")}/{portrait}.png";
+
+    public override void OnRoomEnter()
+    {
+        base.OnRoomEnter();
+        if (NEventRoom.Instance?.Layout is not { } layout) return;
+        var shade = new ShaderMaterial { Shader = ResourceLoader.Load<Shader>("res://StSValoMod/shaders/event_portrait.gdshader") };
+        shade.SetShaderParameter("centered_art", !wide);
+        layout.GetNode<TextureRect>("%Portrait").Material = shade;
+    }
+
     public override bool IsAllowed(IRunState runState) =>
         runState.Players.All(p => p.Character is IValoAgentCharacter);
 
@@ -87,7 +100,7 @@ public sealed class ValoOmega() : AgentEvent("cracked_reflection")
     }
 }
 
-public sealed class ValoKilljoy() : AgentEvent("kingdom_prototype")
+public sealed class ValoKilljoy() : AgentEvent("killjoy", wide: true)
 {
     protected override IReadOnlyList<EventOption> GenerateInitialOptions() =>
         [Choice("TEST", Agent.GetRelic<AlarmPrototype>() == null ? Test : null), Choice("PARTS", Parts), Leave()];
@@ -105,7 +118,7 @@ public sealed class ValoKilljoy() : AgentEvent("kingdom_prototype")
     }
 }
 
-public sealed class ValoCypher() : AgentEvent("info_play")
+public sealed class ValoCypher() : AgentEvent("cypher", wide: true)
 {
     protected override IReadOnlyList<EventOption> GenerateInitialOptions() =>
         [Choice("MAP", Agent.Gold >= 50 ? Map : null), Choice("LOOT", Agent.Gold >= 30 ? Loot : null), Leave()];
