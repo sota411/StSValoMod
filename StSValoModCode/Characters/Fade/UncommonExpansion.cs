@@ -270,7 +270,7 @@ public sealed class RunningOut() : FadeCard(1, CardType.Attack, CardRarity.Uncom
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        await Attack(context, play, MyDecay(play.Target) >= 10 ? 2 : 1);
+        await Attack(context, play, DecayAmount(play.Target) >= 10 ? 2 : 1);
     }
 
     protected override void OnUpgrade()

@@ -99,9 +99,8 @@ public abstract class FadeCard(int cost, CardType type, CardRarity rarity, Targe
     }
 
     protected int HeldNightmares => Owner.PlayerCombatState!.Hand.Cards.Count(c => c is NightmareCard);
-    protected int Marks(Creature? enemy) => enemy == null ? 0 : FadeCombat.TrailAmount(Owner, enemy);
-    protected int MyDecay(Creature? enemy) =>
-        enemy?.GetPowerInstances<NightmareDecayPower>().FirstOrDefault(p => p.Applier == Owner.Creature)?.Amount ?? 0;
+    protected int Marks(Creature? enemy) => enemy == null ? 0 : FadeCombat.TrailAmount(enemy);
+    protected static int DecayAmount(Creature? enemy) => enemy?.GetPowerAmount<NightmareDecayPower>() ?? 0;
 
     protected Task MarkAll(PlayerChoiceContext context, int amount) =>
         FadeCombat.Trail(Owner, context, Enemies, amount, this);

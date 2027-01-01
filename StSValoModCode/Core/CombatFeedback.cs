@@ -76,13 +76,13 @@ internal static class CombatFeedback
                 NCombatRoom.Instance is not { } room || room.GetCreatureNode(player.Creature) is not { } source) return;
             var enemies = FadeCombat.Enemies(player);
             if (enemies.Length == 0) return;
-            int high = enemies.Max(e => FadeCombat.TrailAmount(player, e));
+            int high = enemies.Max(FadeCombat.TrailAmount);
             if (high == 0) return;
             var local = ink.GetGlobalTransform().AffineInverse();
             var start = local * source.GetBottomOfHitbox() + Vector2.Up * 18;
             foreach (var enemy in enemies)
             {
-                if (FadeCombat.TrailAmount(player, enemy) != high || room.GetCreatureNode(enemy) is not { } target) continue;
+                if (FadeCombat.TrailAmount(enemy) != high || room.GetCreatureNode(enemy) is not { } target) continue;
                 var end = local * target.GetBottomOfHitbox() + Vector2.Up * 18;
                 float time = Time.GetTicksMsec() * 0.004f;
                 var path = new Vector2[49];

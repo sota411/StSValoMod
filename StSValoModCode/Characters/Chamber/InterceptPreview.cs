@@ -2,7 +2,6 @@ using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
-using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Hooks;
@@ -38,11 +37,10 @@ internal static class InterceptPreview
         }
         var enemy = ____creature;
         if (!____hpForeground.Visible || enemy is not { IsAlive: true, IsEnemy: true } ||
-            enemy.HpDisplay.IsInfinite() || enemy.CombatState?.CurrentSide != CombatSide.Player ||
-            LocalContext.GetMe(enemy.CombatState) is not { Creature.IsAlive: true } player) return;
+            enemy.HpDisplay.IsInfinite() || enemy.CombatState?.CurrentSide != CombatSide.Player) return;
 
-        int decay = enemy.GetPowerInstances<NightmareDecayPower>().Select(p => p.Amount).DefaultIfEmpty().Max();
-        int loss = enemy.Monster?.IntendsToAttack == true ? Forecast(player.Creature, enemy) : 0;
+        int decay = enemy.GetPowerAmount<NightmareDecayPower>();
+        int loss = enemy.Monster?.IntendsToAttack == true ? Forecast(enemy) : 0;
         if (loss <= 0 && decay <= 0) return;
 
         // Poison shortens the foreground. Reserve the left edge for Doom.
@@ -57,33 +55,60 @@ internal static class InterceptPreview
         ____hpForeground.Material = material;
     }
 
-    private static int Forecast(Creature owner, Creature enemy)
+    private static int Forecast(Creature enemy)
     {
-        int amount = owner.GetPowerAmount<InterceptPower>();
-        if (owner.GetPower<AbsolutePerimeterPower>() is { } perimeter)
-            amount += perimeter.Counter * owner.GetPowerAmount<DefenseCountPower>();
-        if (amount <= 0) return 0;
-
-        // CombatManager acts in enemy order. Multi-hit attacks consume one charge per attack command.
-        int traps = owner.GetPowerAmount<TrademarkPower>();
-        foreach (var previous in enemy.CombatState!.Enemies)
+        var state = enemy.CombatState!;
+        int previousAttacks = 0;
+        foreach (var previous in state.Enemies)
         {
             if (previous == enemy) break;
             if (!previous.IsAlive || previous.Monster?.IntendsToAttack != true ||
                 previous.GetPower<PoisonPower>()?.CalculateTotalDamageNextTurn() >= previous.CurrentHp) continue;
-            traps--;
-            amount /= 2;
-            if (amount == 0) return 0;
+            previousAttacks++;
         }
 
-        decimal raw = ChamberCombat.InterceptDamage(owner, enemy, amount, traps > 0);
-        var state = enemy.CombatState!;
-        decimal damage = Hook.ModifyDamage(state.RunState, state, enemy, owner, raw, ValueProp.Unpowered,
-            null, null, ModifyDamageHookType.All, CardPreviewMode.None, out _);
-        // Normal Block expires before the enemy attacks. Retained Block still absorbs the shot.
-        var props = ValueProp.Unpowered;
-        if (enemy.Block > 0 && Hook.ShouldClearBlock(state, enemy, out _)) props |= ValueProp.Unblockable;
-        return CreatureCmd.GetDamageResultsPreview(state.RunState, state, enemy, damage, props, owner, null,
-            DamagePreviewTiming.Immediate).Where(r => r.Receiver == enemy).Sum(r => r.UnblockedDamage);
+        int loss = 0;
+        int block = enemy.Block;
+        int artifact = enemy.GetPowerAmount<ArtifactPower>();
+        bool vulnerable = false;
+        foreach (var player in state.Players)
+        {
+            var owner = player.Creature;
+            if (owner.IsDead) continue;
+            // Trademark applies Weak then Vulnerable before each shot, in player order.
+            if (owner.GetPowerAmount<TrademarkPower>() > previousAttacks)
+            {
+                vulnerable |= artifact < 2;
+                artifact = Math.Max(0, artifact - 2);
+            }
+            int amount = owner.GetPowerAmount<InterceptPower>();
+            if (owner.GetPower<AbsolutePerimeterPower>() is { } perimeter)
+                amount += perimeter.Counter * owner.GetPowerAmount<DefenseCountPower>();
+            for (int i = 0; i < previousAttacks && amount > 0; i++) amount /= 2;
+            if (amount <= 0) continue;
+
+            decimal raw = ChamberCombat.InterceptDamage(owner, enemy, amount, vulnerable);
+            decimal damage = Hook.ModifyDamage(state.RunState, state, enemy, owner, raw, ValueProp.Unpowered,
+                null, null, ModifyDamageHookType.All, CardPreviewMode.None, out _);
+            // A dry run never spends Block. Only the unspent portion can absorb the next shot.
+            var props = ValueProp.Unpowered;
+            if (enemy.Block > 0 && (block < enemy.Block || Hook.ShouldClearBlock(state, enemy, out _)))
+            {
+                if (block == enemy.Block) block = 0;
+                decimal absorbed = Math.Min(damage, block);
+                block -= (int)absorbed;
+                damage -= absorbed;
+                props |= ValueProp.Unblockable;
+            }
+            foreach (var hit in CreatureCmd.GetDamageResultsPreview(state.RunState, state, enemy, damage, props,
+                         owner, null, DamagePreviewTiming.Immediate))
+            {
+                if (hit.Receiver != enemy) continue;
+                block -= hit.BlockedDamage;
+                loss += hit.UnblockedDamage;
+            }
+            if (loss >= enemy.CurrentHp) break;
+        }
+        return loss;
     }
 }

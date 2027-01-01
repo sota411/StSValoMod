@@ -91,7 +91,7 @@ public sealed class FollowTheTrail() : FadeCard(1, CardType.Attack, CardRarity.C
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        bool marked = FadeCombat.Marked(Owner, play.Target!);
+        bool marked = FadeCombat.Marked(play.Target!);
         await Attack(context, play);
         await Trail(context, play.Target, Value("Trail"));
         if (marked) await Draw(context, 1);

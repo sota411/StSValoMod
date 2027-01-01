@@ -235,7 +235,7 @@ public sealed class WakingTerror() : PlayableNightmare(2, CardType.Attack, CardR
     protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
     {
         await Attack(context, play, enemy: target);
-        if (target != null && FadeCombat.Marked(Owner, target)) await Decay(context, target, Value("Decay"));
+        if (target != null && FadeCombat.Marked(target)) await Decay(context, target, Value("Decay"));
     }
 
     protected override async Task UnsealBonus(PlayerChoiceContext context, Creature? target)
@@ -260,7 +260,6 @@ public sealed class SuffocatingDread() : FadeCard(1, CardType.Skill, CardRarity.
     {
         var enemy = play.Target!;
         if (IsUpgraded) await Decay(context, enemy, 3);
-        var decay = enemy.GetPowerInstances<NightmareDecayPower>().FirstOrDefault(p => p.Applier == Owner.Creature);
-        if (decay != null) await Decay(context, enemy, decay.Amount);
+        await Decay(context, enemy, DecayAmount(enemy));
     }
 }

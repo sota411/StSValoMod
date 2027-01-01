@@ -16,10 +16,9 @@ namespace StSValoMod.StSValoModCode.Characters.Fade;
 
 public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
 {
-    internal static int TrailAmount(Player player, Creature enemy) =>
-        enemy.GetPowerInstances<TrailPower>().FirstOrDefault(p => p.Applier == player.Creature)?.Amount ?? 0;
+    internal static int TrailAmount(Creature enemy) => enemy.GetPowerAmount<TrailPower>();
 
-    internal static bool Marked(Player player, Creature enemy) => TrailAmount(player, enemy) > 0;
+    internal static bool Marked(Creature enemy) => TrailAmount(enemy) > 0;
 
     internal static Creature[] Enemies(Player player) => player.Creature.CombatState!.HittableEnemies.ToArray();
 
@@ -29,7 +28,7 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
         if (enemies.Length == 0) return null;
         var rng = player.RunState.Rng.CombatTargets;
         if (!preferMarked) return rng.NextItem(enemies);
-        var highest = enemies.GroupBy(e => TrailAmount(player, e)).MaxBy(group => group.Key);
+        var highest = enemies.GroupBy(TrailAmount).MaxBy(group => group.Key);
         return rng.NextItem(highest!);
     }
 
@@ -45,7 +44,7 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
         bool applied = false;
         foreach (var enemy in targets.Where(e => e.IsAlive))
         {
-            int before = TrailAmount(player, enemy);
+            int before = TrailAmount(enemy);
             var trail = await PowerCmd.Apply<TrailPower>(context, enemy, amount, owner, card);
             if (trail == null || trail.Amount <= before) continue;
             applied = true;
@@ -132,7 +131,7 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
         bool abyssal = player.GetRelic<AbyssalNightmare>() != null;
         foreach (var target in Enemies(player))
         {
-            int amount = NightmareRules.UnsealDecay(flags.UnsealedThisTurn, TrailAmount(player, target), haze, abyssal);
+            int amount = NightmareRules.UnsealDecay(flags.UnsealedThisTurn, TrailAmount(target), haze, abyssal);
             await Decay(player, context, target, amount);
         }
 

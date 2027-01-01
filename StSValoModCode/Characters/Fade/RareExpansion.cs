@@ -215,7 +215,7 @@ public sealed class CrushingGrasp() : FadeCard(2, CardType.Skill, CardRarity.Rar
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        var amount = MyDecay(play.Target) / 2;
+        var amount = DecayAmount(play.Target) / 2;
         foreach (var enemy in Enemies.Where(e => e != play.Target)) await Decay(context, enemy, amount);
         await Decay(context, play.Target, Value("Decay"));
     }

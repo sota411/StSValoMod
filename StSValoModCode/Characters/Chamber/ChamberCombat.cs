@@ -165,7 +165,7 @@ public sealed class ChamberCombat() : CustomSingletonModel(HookType.Combat)
         return Task.CompletedTask;
     }
 
-    internal static decimal InterceptDamage(Creature owner, Creature enemy, int amount, bool expectTrap = false)
+    internal static decimal InterceptDamage(Creature owner, Creature enemy, int amount, bool expectVulnerable = false)
     {
         decimal damage = amount + (owner.HasPower<ChamberPhantomPower>() ? ChamberPhantomPower.Bonus : 0);
         if (!owner.HasPower<SiteLockPower>()) return damage;
@@ -173,7 +173,7 @@ public sealed class ChamberCombat() : CustomSingletonModel(HookType.Combat)
             return damage * vulnerable.ModifyDamageMultiplicative(enemy, amount, ValueProp.Move, owner, null, null);
 
         // Trademark applies Weak, then Vulnerable, before the counter fires.
-        return expectTrap && enemy.GetPowerAmount<ArtifactPower>() < 2
+        return expectVulnerable
             ? damage * ModelDb.Power<VulnerablePower>().DynamicVars["DamageIncrease"].BaseValue
             : damage;
     }
