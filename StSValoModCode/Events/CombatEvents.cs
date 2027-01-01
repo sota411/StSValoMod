@@ -1,6 +1,7 @@
 using BaseLib.Abstracts;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Events;
@@ -82,16 +83,23 @@ public sealed class ValoRange() : AgentEvent("headshot_angle")
 public sealed class EventCombatRules() : CustomSingletonModel(HookType.Combat)
 {
     private readonly Dictionary<Player, (int Creds, bool Potions)> _training = new();
+    internal const int DefenseTurns = 3;
+    internal static readonly int[] Thresholds = [30, 60, 100];
+    private bool _detonated;
     private int _score;
     internal static bool Practicing(Player player) =>
         player.RunState.CurrentRoom is CombatRoom room && ValoRange.IsPractice(room);
 
     public override async Task BeforeCombatStart()
     {
+        _detonated = false;
         _score = 0;
         _training.Clear();
         if (CombatManager.Instance.DebugOnlyGetState() is not { } state ||
-            state.RunState.CurrentRoom is not CombatRoom room || !ValoRange.IsPractice(room)) return;
+            state.RunState.CurrentRoom is not CombatRoom room) return;
+        if (ValoSpike.IsDefense(room)) CombatObjective.ShowObjective(false);
+        if (!ValoRange.IsPractice(room)) return;
+        CombatObjective.ShowObjective(true);
         foreach (var player in state.Players)
         {
             _training.Add(player, (ValoPlayerData.GetCreds(player).Creds, player.CanUseOrRemovePotions));
@@ -109,35 +117,58 @@ public sealed class EventCombatRules() : CustomSingletonModel(HookType.Combat)
         ValueProp props, Creature target, CardModel? cardSource)
     {
         if (_training.Count > 0 && target.IsEnemy && result.Receiver == target)
+        {
             _score += result.UnblockedDamage;
+            CombatObjective.Current?.UpdateValue(_score);
+        }
         return Task.CompletedTask;
     }
 
-    public override Task AfterCombatEnd(CombatRoom room)
+    public override async Task AfterCombatEnd(CombatRoom room)
     {
-        if (!ValoRange.IsPractice(room)) return Task.CompletedTask;
+        if (!ValoRange.IsPractice(room) && !ValoSpike.IsDefense(room)) return;
+        string result = "done";
         foreach (var (player, initial) in _training)
         {
             player.CanUseOrRemovePotions = initial.Potions;
             ValoPlayerData.GetCreds(player).LoadFromSave(initial.Creds);
             ValoPlayerData.PersistCreds(player);
-            if (_score >= 100 && player.Deck.Cards.Any(c => c.IsUpgradable))
-                room.AddExtraReward(player, new CardUpgradeReward(player));
-            else if (_score >= 60)
-                room.AddExtraReward(player, new CardReward(CardCreationOptions.ForNonCombatWithDefaultOdds([player.Character.CardPool]), 3, player));
-            else if (_score >= 30)
-                room.AddExtraReward(player, new GoldReward(30, player));
+            Reward? reward = _score switch
+            {
+                _ when _score >= Thresholds[2] && player.Deck.Cards.Any(c => c.IsUpgradable) => new CardUpgradeReward(player),
+                _ when _score >= Thresholds[1] => new CardReward(CardCreationOptions.ForNonCombatWithDefaultOdds([player.Character.CardPool]), 3, player),
+                _ when _score >= Thresholds[0] => new GoldReward(30, player),
+                _ => null
+            };
+            if (reward != null) room.AddExtraReward(player, reward);
+            if (LocalContext.IsMe(player)) result = reward switch
+            {
+                CardUpgradeReward => "upgrade",
+                CardReward => "card",
+                GoldReward => "gold",
+                _ => "done"
+            };
+        }
+        if (CombatObjective.Current is { } hud)
+        {
+            if (!_detonated) await hud.FinishAsync(result);
+            hud.QueueFree();
         }
         _training.Clear();
-        return Task.CompletedTask;
     }
 
     public override async Task AfterSideTurnEndLate(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
-        if (side != CombatSide.Enemy || CombatManager.Instance.DebugOnlyGetState() is not { RoundNumber: >= 3 } state ||
+        if (side != CombatSide.Enemy || CombatManager.Instance.DebugOnlyGetState() is not { } state ||
             state.RunState.CurrentRoom is not CombatRoom room || !ValoSpike.IsDefense(room) ||
             !state.Players.Any(p => p.Creature.IsAlive)) return;
-        SfxCmd.Play("event:/sfx/block_break");
+        if (state.RoundNumber < DefenseTurns)
+        {
+            CombatObjective.Current?.UpdateValue(DefenseTurns - state.RoundNumber);
+            return;
+        }
+        _detonated = true;
+        if (CombatObjective.Current is { } hud) await hud.FinishAsync("detonated");
         foreach (var enemy in state.Enemies.Where(e => e.IsAlive).ToArray())
             await CreatureCmd.Escape(enemy);
     }

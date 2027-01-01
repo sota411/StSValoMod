@@ -41,36 +41,26 @@ internal sealed partial class ValoNightMarketScreen : Control
 {
     private const string LocPrefix = "STSVALOMOD-VALO_NIGHT_MARKET.ui.";
     private static readonly Color Navy = Color.FromHtml("#0A121D");
-    private static readonly Color PanelBg = Color.FromHtml("#101B28");
-    private static readonly Color IconBg = Color.FromHtml("#0A111B");
     private static readonly Color Cream = Color.FromHtml("#F5F2E9");
-    private static readonly Color Gold = Color.FromHtml("#F1C453");
-    private static readonly Color Coral = Color.FromHtml("#FF4655");
     private static readonly Color Teal = Color.FromHtml("#3CE8D1");
-    private static readonly Color Muted = Color.FromHtml("#8A9BA8");
     private static readonly Color Line = Color.FromHtml("#2B4154");
-    private static readonly Color Dim = Color.FromHtml("#7D8A99");
     private static readonly Color DisabledText = Color.FromHtml("#6F8190");
 
     private ValoNightMarket _market = null!;
     private Font _fontBold = null!;
-    private Font _fontMedium = null!;
-    private Font _fontLogo = null!;
     private HBoxContainer _cardRow = null!;
     private HBoxContainer _footer = null!;
     private PanelContainer _resultPanel = null!;
     private Label _resultLabel = null!;
     private readonly List<Button> _cardButtons = [];
     private bool _busy;
-    private bool _revealedOnce;
+    private readonly HashSet<int> _revealed = [];
 
     public void Initialize(ValoNightMarket market)
     {
         _market = market;
         bool jp = LocManager.Instance.Language == "jpn";
         _fontBold = LoadFont(jp ? "res://themes/fonts/jpn/noto_sans_cjkjp_bold_shared.tres" : "res://themes/kreon_bold_shared.tres");
-        _fontMedium = LoadFont(jp ? "res://themes/fonts/jpn/noto_sans_cjkjp_medium_shared.tres" : "res://themes/kreon_regular_shared.tres");
-        _fontLogo = LoadFont("res://themes/kreon_bold_glyph_space_two.tres");
         MouseFilter = MouseFilterEnum.Stop;
         Build();
     }
@@ -79,234 +69,239 @@ internal sealed partial class ValoNightMarketScreen : Control
 
     private void Build()
     {
-        var background = new ColorRect { Color = Navy, MouseFilter = MouseFilterEnum.Stop };
-        AddChild(background);
-        background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var art = new TextureRect
         {
-            Texture = ResourceLoader.Load<Texture2D>("res://StSValoMod/images/card_portraits/big/night_market.png"),
+            Texture = ResourceLoader.Load<Texture2D>("res://StSValoMod/images/charui/night_market_gallery.png"),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
-            Modulate = new Color(1, 1, 1, 0.30f),
-            MouseFilter = MouseFilterEnum.Ignore
+            MouseFilter = MouseFilterEnum.Stop
         };
         AddChild(art);
         art.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var veil = new ColorRect { Color = new Color(0.035f, 0.06f, 0.095f, 0.78f), MouseFilter = MouseFilterEnum.Ignore };
-        AddChild(veil);
-        veil.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-
-        AddChild(new ColorRect { Color = Coral, Position = new Vector2(-60, 150), Size = new Vector2(520, 10), RotationDegrees = -8, MouseFilter = MouseFilterEnum.Ignore });
-        AddChild(new ColorRect { Color = new Color(1f, 0.275f, 0.333f, 0.28f), Position = new Vector2(1450, -50), Size = new Vector2(14, 650), RotationDegrees = 26, MouseFilter = MouseFilterEnum.Ignore });
-        AddChild(new ColorRect { Color = Coral, Position = new Vector2(100, 96), Size = new Vector2(8, 112), MouseFilter = MouseFilterEnum.Ignore });
-
-        var logo = MakeLabel("NIGHT MARKET", _fontLogo, 72, Cream);
-        logo.Position = new Vector2(126, 78);
-        logo.Size = new Vector2(1000, 94);
-        logo.VerticalAlignment = VerticalAlignment.Center;
+        var logo = MakeLabel("NIGHT.MARKET", _fontBold, 106, new Color("a2ebf2"));
+        logo.HorizontalAlignment = HorizontalAlignment.Center;
+        logo.Size = new Vector2(1200, 145);
+        logo.Scale = new Vector2(0.68f, 1);
+        logo.AnchorLeft = 0.5f;
         AddChild(logo);
-        var subtitle = MakeLabel(_market.Title.GetFormattedText(), _fontBold, 30, Gold);
-        subtitle.Position = new Vector2(128, 168);
-        subtitle.Size = new Vector2(1000, 40);
-        AddChild(subtitle);
-        var tagline = MakeLabel(Loc("tagline"), _fontMedium, 22, Muted);
-        tagline.Position = new Vector2(128, 208);
-        tagline.Size = new Vector2(1300, 32);
-        AddChild(tagline);
-
-        var limit = new PanelContainer { Position = new Vector2(1450, 100), Size = new Vector2(370, 54), MouseFilter = MouseFilterEnum.Ignore };
-        limit.AddThemeStyleboxOverride("panel", Box(Color.FromHtml("#0E1925"), Coral, 2, 3, 8));
-        var limitText = MakeLabel(Loc("limit"), _fontBold, 22, Cream);
-        limitText.HorizontalAlignment = HorizontalAlignment.Center;
-        limitText.VerticalAlignment = VerticalAlignment.Center;
-        limit.AddChild(limitText);
+        logo.Position = new Vector2(Size.X / 2 - 408, 98);
+        var limit = MakeLabel(Loc("limit"), _fontBold, 27, Cream);
+        limit.HorizontalAlignment = HorizontalAlignment.Center;
         AddChild(limit);
-        AddChild(new ColorRect { Color = Line, Position = new Vector2(100, 240), Size = new Vector2(1720, 2), MouseFilter = MouseFilterEnum.Ignore });
+        limit.SetAnchorsPreset(LayoutPreset.CenterTop);
+        limit.OffsetLeft = -500;
+        limit.OffsetRight = 500;
+        limit.OffsetTop = 235;
+        limit.OffsetBottom = 278;
 
-        _cardRow = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, Position = new Vector2(100, 270), Size = new Vector2(1720, 600), MouseFilter = MouseFilterEnum.Ignore };
-        _cardRow.AddThemeConstantOverride("separation", 18);
-        AddChild(_cardRow);
-
-        _resultPanel = new PanelContainer { Visible = false, Position = new Vector2(360, 300), Size = new Vector2(1200, 550), MouseFilter = MouseFilterEnum.Ignore };
-        _resultPanel.AddThemeStyleboxOverride("panel", Box(Color.FromHtml("#0C1723EE"), Line, 2, 4, 36));
+        _cardRow = Row(340, 480, 20);
+        _footer = Row(877, 74, 24);
+        _resultPanel = new PanelContainer { Visible = false, MouseFilter = MouseFilterEnum.Ignore };
+        _resultPanel.AddThemeStyleboxOverride("panel", Box(new Color("0c1723ee"), Line, 2, 4, 36));
         _resultLabel = MakeLabel("", _fontBold, 30, Cream);
         _resultLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _resultLabel.HorizontalAlignment = HorizontalAlignment.Center;
         _resultLabel.VerticalAlignment = VerticalAlignment.Center;
         _resultPanel.AddChild(_resultLabel);
         AddChild(_resultPanel);
+        _resultPanel.SetAnchorsPreset(LayoutPreset.Center);
+        _resultPanel.OffsetLeft = -600;
+        _resultPanel.OffsetRight = 600;
+        _resultPanel.OffsetTop = -190;
+        _resultPanel.OffsetBottom = 190;
+    }
 
-        _footer = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, Position = new Vector2(100, 905), Size = new Vector2(1720, 80) };
-        _footer.AddThemeConstantOverride("separation", 24);
-        AddChild(_footer);
+    private HBoxContainer Row(float top, float height, int gap)
+    {
+        var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
+        AddChild(row);
+        row.SetAnchorsPreset(LayoutPreset.CenterTop);
+        row.OffsetLeft = -850;
+        row.OffsetRight = 850;
+        row.OffsetTop = top;
+        row.OffsetBottom = top + height;
+        row.AddThemeConstantOverride("separation", gap);
+        return row;
     }
 
     public void Refresh()
     {
-        if (_market == null) return;
+        if (_busy) return;
         Clear(_cardRow);
         Clear(_footer);
         _cardButtons.Clear();
+        _cardRow.Visible = !_market.IsFinished;
+        _resultPanel.Visible = _market.IsFinished;
         if (_market.IsFinished)
         {
-            _cardRow.Visible = false;
-            _resultPanel.Visible = true;
-            _resultLabel.Text = _market.Description?.GetFormattedText() ?? string.Empty;
-            var proceed = AddFooterButton(Loc("leave"), true, () =>
-            {
-                _ = NEventRoom.Proceed();
-                return Task.CompletedTask;
-            });
-            GrabFocusLater(proceed);
+            _resultLabel.Text = _market.Description!.GetFormattedText();
+            GrabFocusLater(AddFooterButton(Loc("leave"), true, () => NEventRoom.Proceed()));
             return;
         }
 
-        _resultPanel.Visible = false;
-        _cardRow.Visible = true;
-        bool revealed = _market.Inspecting;
-        if (revealed && !_revealedOnce)
-        {
-            _revealedOnce = true;
-            _cardRow.Modulate = new Color(1, 1, 1, 0);
-            CreateTween().TweenProperty(_cardRow, "modulate", Colors.White, 0.28f);
-        }
         for (int i = 0; i < _market.Offers.Count; i++)
-            _cardRow.AddChild(BuildCard(i, _market.Offers[i], revealed));
-
-        if (!revealed)
         {
-            var inspect = AddFooterButton(Loc("enter"), true, () => ChooseAsync(0));
-            AddFooterButton(Loc("leave"), false, () => ChooseAsync(1));
-            WirePair(inspect, _footer.GetChild<Button>(1));
-            GrabFocusLater(inspect);
+            var slot = new Control { CustomMinimumSize = new Vector2(260, 480), MouseFilter = MouseFilterEnum.Ignore };
+            _cardRow.AddChild(slot);
+            if (_revealed.Contains(i) || _market.Offers[i].Sold) BuildFront(slot, i);
+            else BuildBack(slot, i);
         }
-        else
+        if (_revealed.Count < _market.Offers.Count)
+            AddFooterButton(Loc("all"), true, () => RevealAsync(null));
+        var leave = AddFooterButton(Loc("leave"), false, () => ChooseAsync(_market.CurrentOptions.Count - 1));
+        if (_footer.GetChildCount() == 2) WirePair(_footer.GetChild<Button>(0), leave);
+        WireCardFocus();
+        GrabFocusLater(_cardButtons.FirstOrDefault(b => !b.Disabled) ?? leave);
+    }
+
+    private async Task RevealAsync(int? index)
+    {
+        if (_busy || _market.IsFinished) return;
+        if (!_market.Inspecting) await ChooseAsync(0);
+        if (!_market.Inspecting || !IsInsideTree()) return;
+        foreach (var i in Enumerable.Range(0, _market.Offers.Count))
         {
-            var leave = AddFooterButton(Loc("leave"), false, () => ChooseAsync(_market.CurrentOptions.Count - 1));
-            var first = _cardButtons.FirstOrDefault(b => !b.Disabled) ?? leave;
-            GrabFocusLater(first);
-            WireCardFocus();
+            if (index != null && i != index || !_revealed.Add(i)) continue;
+            var slot = _cardRow.GetChild<Control>(i);
+            var back = slot.GetChild<Button>(0);
+            bool focus = back.HasFocus();
+            back.Disabled = true;
+            back.PivotOffset = back.Size / 2;
+            var flip = back.CreateTween();
+            flip.TweenProperty(back, "scale:x", 0f, 0.13).SetDelay(index == null ? i * 0.055 : 0);
+            flip.TweenCallback(Callable.From(() =>
+            {
+                slot.RemoveChild(back);
+                back.QueueFree();
+                BuildFront(slot, i);
+                slot.PivotOffset = slot.Size / 2;
+                slot.Scale = new Vector2(0.01f, 1);
+                slot.CreateTween().TweenProperty(slot, "scale:x", 1f, 0.21).SetTrans(Tween.TransitionType.Sine);
+                WireCardFocus();
+                if (focus && !_cardButtons[i].Disabled) _cardButtons[i].GrabFocus();
+            }));
+        }
+        if (_revealed.Count == _market.Offers.Count && _footer.GetChildCount() == 2)
+        {
+            var all = _footer.GetChild<Button>(0);
+            if (all.HasFocus()) _footer.GetChild<Button>(1).GrabFocus();
+            all.QueueFree();
         }
     }
 
-    private Control BuildCard(int index, ValoNightMarket.Offer offer, bool revealed)
+    private void BuildBack(Control slot, int index)
     {
-        bool sold = offer.Sold;
-        var panel = new PanelContainer { CustomMinimumSize = new Vector2(270, 600), MouseFilter = MouseFilterEnum.Pass };
-        var style = CardStyle(revealed && !sold ? PanelBg : Color.FromHtml("#0C1621"), revealed && !sold ? Coral : Line, revealed && !sold ? 4 : 2);
-        panel.AddThemeStyleboxOverride("panel", style);
-        if (revealed && sold) panel.Modulate = new Color(1, 1, 1, 0.5f);
-
-        var margin = new MarginContainer();
-        margin.AddThemeConstantOverride("margin_left", 14);
-        margin.AddThemeConstantOverride("margin_right", 14);
-        margin.AddThemeConstantOverride("margin_top", 16);
-        margin.AddThemeConstantOverride("margin_bottom", 16);
-        panel.AddChild(margin);
-        var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        column.AddThemeConstantOverride("separation", 6);
-        margin.AddChild(column);
-
-        var package = MakeLabel(Loc("package", ("Number", (index + 1).ToString("00"))), _fontBold, 18, Muted);
-        column.AddChild(package);
-
-        var iconHolder = new PanelContainer { CustomMinimumSize = new Vector2(0, 220), MouseFilter = MouseFilterEnum.Stop };
-        iconHolder.AddThemeStyleboxOverride("panel", Box(IconBg, Color.FromHtml("#223445"), 1, 4, 6));
-        column.AddChild(iconHolder);
-        if (!revealed)
+        var back = new Button
         {
-            var question = MakeLabel("?", _fontLogo, 72, Coral);
-            question.HorizontalAlignment = HorizontalAlignment.Center;
-            question.VerticalAlignment = VerticalAlignment.Center;
-            iconHolder.AddChild(question);
+            Name = $"Flip{index}", Size = new Vector2(260, 390), Flat = true, ClipContents = true,
+            MouseDefaultCursorShape = CursorShape.PointingHand,
+            TooltipText = Loc("package", ("Number", (index + 1).ToString()))
+        };
+        slot.AddChild(back);
+        _cardButtons.Add(back);
+        back.Pressed += () => _ = RevealAsync(index);
+        back.Draw += () =>
+        {
+            var item = _market.Offers[index].Item;
+            var tint = RarityColor(item);
+            DrawCard(back, tint, back.IsHovered() || back.HasFocus());
+            var center = back.Size / 2;
+            for (int i = 0; i < 3; i++)
+                DrawGem(back, center, 62 + 14 * i, new Color(tint, 0.72f - 0.26f * i), 4);
+            DrawGem(back, center, 28, Cream, Sides(item));
+            back.DrawLine(new(130, 0), new(130, 105), tint, 2);
+            back.DrawLine(new(130, 285), new(130, 390), tint, 2);
+        };
+    }
+
+    private static int Sides(AbstractModel item) => item switch
+    {
+        RelicModel => 5,
+        CardModel { Rarity: CardRarity.Rare } => 3,
+        CardModel { Rarity: CardRarity.Uncommon } => 4,
+        _ => 32
+    };
+
+    private static void DrawGem(Control canvas, Vector2 center, float radius, Color tint, int sides)
+    {
+        Vector2 Point(int n) => center + Vector2.Up.Rotated(Mathf.Tau * n / sides + (sides == 3 ? Mathf.Pi : 0)) * radius;
+        for (int i = 0; i < sides; i++) canvas.DrawLine(Point(i), Point(i + 1), tint, 3, true);
+    }
+
+    private static void DrawCard(Control card, Color tint, bool highlight)
+    {
+        var frame = new Rect2(Vector2.Zero, card.Size);
+        card.DrawRect(frame, Navy.Lerp(tint, highlight ? 0.39f : 0.21f));
+        for (int i = -400; i < 300; i += 54)
+        {
+            card.DrawLine(new(i,0), new(i+390,390), new Color(Cream, 0.065f), 1.5f, true);
+            card.DrawLine(new(i,390), new(i+390,0), new Color(Cream, 0.065f), 1.5f, true);
         }
-        else
+        card.DrawRect(frame, highlight ? Cream : tint, false, 4);
+        foreach (int x in new[] { 0, 250 })
+        foreach (int y in new[] { 0, 380 }) card.DrawRect(new Rect2(x, y, 10, 10), tint);
+    }
+
+    private void BuildFront(Control slot, int index)
+    {
+        var offer = _market.Offers[index];
+        var item = offer.Item;
+        var tint = RarityColor(item);
+        var card = new Control { Size = new Vector2(260,390), ClipContents = true, MouseFilter = MouseFilterEnum.Stop };
+        slot.AddChild(card);
+        var gold = ResourceLoader.Load<Texture2D>("res://images/atlases/ui_atlas.sprites/top_bar/top_bar_gold.tres");
+        card.Draw += () =>
         {
-            var icon = new TextureRect
-            {
-                Texture = offer.Item switch
-                {
-                    CardModel card => card.Portrait,
-                    RelicModel relic => relic.BigIcon ?? relic.Icon,
-                    _ => null
-                },
-                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-                MouseFilter = MouseFilterEnum.Stop
-            };
-            iconHolder.AddChild(icon);
-            AttachItemTips(icon, offer.Item);
-        }
-
-        string title = "？？？";
-        if (revealed)
-            title = offer.Item switch
-            {
-                CardModel card => card.Title,
-                RelicModel relic => relic.Title.GetFormattedText(),
-                _ => string.Empty
-            };
-        var name = MakeLabel(title, _fontBold, 23, revealed ? RarityColor(offer.Item) : DisabledText);
-        name.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        name.HorizontalAlignment = HorizontalAlignment.Center;
-        name.VerticalAlignment = VerticalAlignment.Center;
-        name.CustomMinimumSize = new Vector2(0, 64);
-        column.AddChild(name);
-
-        if (!revealed)
+            DrawCard(card, tint, false);
+            card.DrawTextureRect(gold, new Rect2(217, 30, 32, 32), false);
+            DrawGem(card, new(231,359), 18, tint, Sides(item));
+            DrawGem(card, new(231,359), 13, new Color(tint, 0.55f), Sides(item));
+            card.DrawColoredPolygon([new(0,0),new(100,0),new(59,60),new(0,60)], new Color("090f19cf"));
+        };
+        var icon = new TextureRect
         {
-            var hidden = MakeLabel("？ ？ ？", _fontLogo, 28, Muted);
-            hidden.HorizontalAlignment = HorizontalAlignment.Center;
-            column.AddChild(hidden);
-            var spacer = new Control { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
-            column.AddChild(spacer);
-            var tag = MakeLabel("NIGHT MARKET", _fontLogo, 16, new Color(Coral, 0.75f));
-            tag.HorizontalAlignment = HorizontalAlignment.Center;
-            column.AddChild(tag);
-            return panel;
-        }
-
-        string currency = Loc("currency");
-        var discount = MakeLabel(Loc("discount", ("Discount", offer.Discount.ToString())), _fontBold, 34, Coral);
-        discount.HorizontalAlignment = HorizontalAlignment.Center;
-        column.AddChild(discount);
-
-        var original = new RichTextLabel
-        {
-            BbcodeEnabled = true,
-            FitContent = true,
-            ScrollActive = false,
-            Text = $"[center][color=#7D8A99][s]{offer.BasePrice} {currency}[/s][/color][/center]",
-            CustomMinimumSize = new Vector2(0, 30),
+            Texture = item is CardModel c ? c.Portrait : ((RelicModel)item).BigIcon,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            Position = new Vector2(3,80), Size = new Vector2(254,222),
             MouseFilter = MouseFilterEnum.Ignore
         };
-        original.AddThemeFontOverride("normal_font", _fontMedium);
-        original.AddThemeFontSizeOverride("normal_font_size", 20);
-        column.AddChild(original);
-
-        var price = MakeLabel($"{offer.Price} {currency}", _fontBold, 32, Gold);
-        price.HorizontalAlignment = HorizontalAlignment.Center;
-        column.AddChild(price);
-        var gap = new Control { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
-        column.AddChild(gap);
-
-        bool poor = !sold && !_market.CanAfford(offer);
-        bool disabled = sold || poor || _busy;
+        card.AddChild(icon);
+        AttachItemTips(card, item);
+        var discount = MakeLabel(Loc("discount", ("Discount", offer.Discount.ToString())), _fontBold, 24, new Color("ff8589"));
+        discount.Position = new Vector2(9,6);
+        card.AddChild(discount);
+        var original = MakeLabel(offer.BasePrice.ToString(), _fontBold, 18, new Color("ff9095"));
+        original.Position = new Vector2(190,4);
+        original.Size = new Vector2(58,26);
+        original.HorizontalAlignment = HorizontalAlignment.Right;
+        original.Draw += () => original.DrawLine(new(14,14), new(58,14), new Color("ff636a"), 2);
+        card.AddChild(original);
+        var price = MakeLabel(offer.Price.ToString(), _fontBold, 26, new Color("ffdb85"));
+        price.Position = new Vector2(78,27);
+        price.Size = new Vector2(134,36);
+        price.HorizontalAlignment = HorizontalAlignment.Right;
+        card.AddChild(price);
+        var title = MakeLabel(item is CardModel model ? model.Title : ((RelicModel)item).Title.GetFormattedText(), _fontBold, 22, Cream);
+        title.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        title.VerticalAlignment = VerticalAlignment.Bottom;
+        title.Position = new Vector2(12,298);
+        title.Size = new Vector2(196,80);
+        card.AddChild(title);
+        if (offer.Sold) card.Modulate = new Color(0.45f,0.45f,0.45f);
+        bool poor = !_market.CanAfford(offer);
         var buy = new Button
         {
-            Text = sold ? Loc("sold") : poor ? Loc("poor") : Loc("buy"),
-            Disabled = disabled,
-            FocusMode = disabled ? FocusModeEnum.None : FocusModeEnum.All,
-            CustomMinimumSize = new Vector2(0, 56),
-            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            Text = offer.Sold ? Loc("sold") : poor ? Loc("poor") : Loc("buy"),
+            Disabled = offer.Sold || poor,
+            Position = new Vector2(0,405), Size = new Vector2(260,58),
             MouseDefaultCursorShape = CursorShape.PointingHand
         };
-        StyleButton(buy, !disabled, 22);
-        int slot = index;
-        buy.Pressed += () => { _ = ChooseAsync(slot); };
-        column.AddChild(buy);
-        _cardButtons.Add(buy);
-        return panel;
+        StyleButton(buy, false, 22);
+        buy.Pressed += () => { if (!buy.Disabled) _ = ChooseAsync(index); };
+        slot.AddChild(buy);
+        if (_cardButtons.Count == index) _cardButtons.Add(buy);
+        else _cardButtons[index] = buy;
     }
 
     private async Task ChooseAsync(int index)
@@ -375,15 +370,16 @@ internal sealed partial class ValoNightMarketScreen : Control
 
     private void StyleButton(Button button, bool primary, int fontSize)
     {
-        var normal = Box(primary ? Coral : Color.FromHtml("#172838"), primary ? Coral : Color.FromHtml("#3A556B"), 2, 3, 10);
-        var hover = Box(primary ? Color.FromHtml("#FF6270") : Color.FromHtml("#20384C"), primary ? Color.FromHtml("#FFD5D8") : Coral, 2, 3, 10);
-        var pressed = Box(primary ? Color.FromHtml("#D93644") : Color.FromHtml("#0E1E2C"), Coral, 2, 3, 10);
-        var disabled = Box(Color.FromHtml("#14212E"), Color.FromHtml("#25394A"), 1, 3, 10);
-        button.AddThemeStyleboxOverride("normal", normal);
+        var texture = ResourceLoader.Load<Texture2D>("res://images/atlases/ui_atlas.sprites/popup_confirm_button.tres");
+        StyleBoxTexture Style(Color tint) => new() { Texture = texture, ModulateColor = tint };
+        var hover = Style(Colors.White * 1.35f);
+        button.AddThemeStyleboxOverride("normal", Style(primary ? Colors.White : new Color("b7ccdf")));
         button.AddThemeStyleboxOverride("hover", hover);
-        button.AddThemeStyleboxOverride("pressed", pressed);
-        button.AddThemeStyleboxOverride("disabled", disabled);
+        button.AddThemeStyleboxOverride("pressed", Style(new Color("a5abb6")));
+        button.AddThemeStyleboxOverride("disabled", Style(new Color("686868")));
         button.AddThemeStyleboxOverride("focus", hover);
+        button.AddThemeConstantOverride("outline_size", 4);
+        button.AddThemeColorOverride("font_outline_color", Navy);
         button.AddThemeColorOverride("font_color", Cream);
         button.AddThemeColorOverride("font_hover_color", Cream);
         button.AddThemeColorOverride("font_pressed_color", Cream);
@@ -420,18 +416,12 @@ internal sealed partial class ValoNightMarketScreen : Control
         return box;
     }
 
-    private static StyleBoxFlat CardStyle(Color background, Color border, int topWidth)
-    {
-        var box = Box(background, border, 1, 4, 0);
-        box.BorderWidthTop = topWidth;
-        return box;
-    }
-
     private static Color RarityColor(AbstractModel item) => item switch
     {
-        CardModel { Rarity: CardRarity.Uncommon } or RelicModel { Rarity: RelicRarity.Uncommon } => Teal,
-        CardModel { Rarity: CardRarity.Rare } or RelicModel { Rarity: RelicRarity.Rare } => Gold,
-        _ => Cream
+        RelicModel => new Color("ffad61"),
+        CardModel { Rarity: CardRarity.Uncommon } => Teal,
+        CardModel { Rarity: CardRarity.Rare } => new Color("fc73b7"),
+        _ => new Color("64b7fa")
     };
 
     private void WireCardFocus()
