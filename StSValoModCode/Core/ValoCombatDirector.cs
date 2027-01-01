@@ -1,6 +1,7 @@
 using StSValoMod.StSValoModCode.Characters.Fade;
 using BaseLib.Abstracts;
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Combat.History.Entries;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -142,10 +143,19 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
             bool creditPlayer = (combatState.Players.Count == 1 && player.Character is not FadeCharacter) ||
                                 source?.Owner == player ||
                                 (source == null && ActiveDirectDamageDealers.TryGetValue(creature, out var directDealer) && directDealer == player);
-            if (!creditPlayer) continue;
+            // A cardless hit can identify the killer without qualifying for agent rewards.
+            if (!creditPlayer)
+            {
+                if (source != null) continue;
+                var hit = CombatManager.Instance.History.Entries.OfType<DamageReceivedEntry>()
+                    .LastOrDefault(e => e.Receiver == creature);
+                if (hit?.Dealer != player.Creature || !hit.Result.WasTargetKilled || !hit.HappenedThisTurn(combatState)) continue;
+            }
 
             var flags = ValoPlayerData.GetTurnFlags(player);
             CombatFeedback.Kill(player, ++flags.KillsThisTurn);
+            if (!creditPlayer) continue;
+
             if (source is Kunai)
             {
                 int reloadCount = KunaiReloadRules.ComputeReloadCount(flags.KunaiPlayedThisTurn, flags.KunaiReloadedThisTurn);

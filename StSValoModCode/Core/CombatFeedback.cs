@@ -10,8 +10,8 @@ namespace StSValoMod.StSValoModCode.Core;
 
 internal static class CombatFeedback
 {
-    // Match the five source clips to -23 LUFS without changing their pitch.
-    private static readonly float[] KillGainDb = [-5.5f, -6.5f, -5.9f, -5.1f, -8f];
+    // Match the ULT voices at -19 LUFS. The loudest clip peaks at -0.9 dBTP.
+    private static readonly float[] KillGainDb = [-1.5f, -2.5f, -1.9f, -1.1f, -4f];
 
     internal static void Kill(Player player, int count)
     {
