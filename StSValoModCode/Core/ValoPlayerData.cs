@@ -13,6 +13,12 @@ public static class ValoPlayerData
     private static readonly SavedSpireField<RelicModel, int> SavedVersionField =
         new(() => 0, "ValoSaveVersion");
 
+    public const int IntelMap = 1;
+    public const int IntelInfo = 2;
+
+    private static readonly SavedSpireField<RelicModel, int> SavedIntelField =
+        new(() => 0, "ValoIntel");
+
     private static readonly SpireField<Player, int> SaveRevisions = new(() => 0);
 
     private static readonly SpireField<Player, CredsState> CredsStates =
@@ -29,6 +35,7 @@ public static class ValoPlayerData
         });
 
     private static readonly SpireField<Player, EntryFlaggerState> EntryStates = new(() => new EntryFlaggerState());
+    private static readonly SpireField<Player, int> IntelStates = new(LoadIntel);
     private static readonly SpireField<Player, UltChargeState> UltStates =
         new(player => new UltChargeState(player.Character is IValoAgentCharacter agent ? agent.UltThreshold : 6));
     private static readonly SpireField<Player, PendingCardReturns> PendingReturns = new(() => new PendingCardReturns());
@@ -36,6 +43,7 @@ public static class ValoPlayerData
 
     public static CredsState GetCreds(Player player) => CredsStates[player]!;
     public static EntryFlaggerState GetEntry(Player player) => EntryStates[player]!;
+    public static int GetIntel(Player player) => IntelStates[player];
     public static UltChargeState GetUlt(Player player) => UltStates[player]!;
     public static PendingCardReturns GetPending(Player player) => PendingReturns[player]!;
     public static CombatTurnFlags GetTurnFlags(Player player) => TurnFlags[player]!;
@@ -52,6 +60,20 @@ public static class ValoPlayerData
             SavedCredsField[relic] = state.Creds;
             SavedVersionField[relic] = nextRevision;
         }
+    }
+
+    public static void AddIntel(Player player, int intel)
+    {
+        int value = GetIntel(player) | intel;
+        IntelStates[player] = value;
+        foreach (var relic in player.Relics) SavedIntelField[relic] = value;
+    }
+
+    private static int LoadIntel(Player player)
+    {
+        int value = 0;
+        foreach (var relic in player.Relics) value |= SavedIntelField[relic];
+        return value;
     }
 
     private static RelicModel? GetLatestSaveAnchor(Player player)

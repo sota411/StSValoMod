@@ -11,14 +11,16 @@ namespace StSValoMod.StSValoModCode.Events;
 
 public sealed class ValoNightMarket() : AgentEvent("night_market")
 {
-    private sealed record Offer(AbstractModel Item, int Price, int Discount)
+    internal sealed record Offer(AbstractModel Item, int Price, int Discount)
     {
-        internal bool Opened;
         internal bool Sold;
+        internal int BasePrice => Price * 100 / (100 - Discount);
     }
 
     private Offer[] _offers = [];
-    private int _page;
+    internal bool Inspecting { get; private set; }
+    internal IReadOnlyList<Offer> Offers => _offers;
+    internal bool CanAfford(Offer offer) => Agent.Gold >= offer.Price;
 
     protected override IReadOnlyList<EventOption> GenerateInitialOptions()
     {
@@ -53,11 +55,19 @@ public sealed class ValoNightMarket() : AgentEvent("night_market")
     }
 
     private EventOption[] Options() =>
-        [Slot(_page * 2), Slot(_page * 2 + 1), Choice("NEXT", () => { _page = (_page + 1) % 3; return Refresh(); }), Leave()];
+        Inspecting
+            ? [Slot(0), Slot(1), Slot(2), Slot(3), Slot(4), Slot(5), Leave()]
+            : [Choice("OPEN", Open), Leave()];
+
+    private Task Open()
+    {
+        Inspecting = true;
+        return Refresh();
+    }
 
     private Task Refresh()
     {
-        SetEventState(InitialDescription, Options());
+        SetEventState(Inspecting ? PageDescription("OPEN") : InitialDescription, Options());
         return Task.CompletedTask;
     }
 
@@ -65,12 +75,6 @@ public sealed class ValoNightMarket() : AgentEvent("night_market")
     {
         var offer = _offers[index];
         if (offer.Sold) return Choice("SOLD", null);
-        if (!offer.Opened)
-        {
-            var reveal = Choice("OPEN", () => { offer.Opened = true; return Refresh(); });
-            reveal.Title.Add("Number", index + 1);
-            return reveal;
-        }
         var buy = Choice("BUY", Agent.Gold >= offer.Price ? () => Buy(offer) : null);
         if (offer.Item is CardModel card)
         {
@@ -97,7 +101,11 @@ public sealed class ValoNightMarket() : AgentEvent("night_market")
             CardCmd.PreviewCardPileAdd(await CardPileCmd.Add(Agent.RunState.CreateCard(card, Agent), PileType.Deck));
         else
             await RelicCmd.Obtain(((RelicModel)offer.Item).ToMutable(), Agent);
-        if (_offers.Count(item => item.Sold) == 2) await Finish("DONE");
+        if (_offers.Count(item => item.Sold) == 2)
+        {
+            Inspecting = false;
+            await Finish("DONE");
+        }
         else await Refresh();
     }
 }

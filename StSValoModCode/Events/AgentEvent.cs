@@ -121,34 +121,16 @@ public sealed class ValoKilljoy() : AgentEvent("killjoy", wide: true)
 public sealed class ValoCypher() : AgentEvent("cypher", wide: true)
 {
     protected override IReadOnlyList<EventOption> GenerateInitialOptions() =>
-        [Choice("MAP", Agent.Gold >= 50 ? Map : null), Choice("LOOT", Agent.Gold >= 30 ? Loot : null), Leave()];
+        [Choice("MAP", Agent.Gold >= 65 ? Map : null), Choice("LOOT", Agent.Gold >= 75 ? Info : null), Leave()];
 
-    private async Task Map()
-    {
-        var rooms = Agent.RunState.Act.GetRoomsDebug();
-        var info = PageDescription("MAP");
-        var candidate = Enumerable.Range(0, rooms.events.Count)
-            .Select(i => rooms.events[(rooms.eventsVisited + i) % rooms.events.Count])
-            .FirstOrDefault(e => e.Id != Id &&
-                (Agent.RunState is not RunState state || !state.VisitedEventIds.Contains(e.Id)));
-        info.Add("Event", candidate?.Title.GetFormattedText() ?? "—");
-        info.Add("Normal", rooms.NextNormalEncounter.Title);
-        info.Add("Elite", rooms.NextEliteEncounter.Title);
-        await PlayerCmd.LoseGold(50, Agent, GoldLossType.Spent);
-        SetEventFinished(info);
-    }
+    private Task Map() => BuyIntel(65, ValoPlayerData.IntelMap, "MAP");
+    private Task Info() => BuyIntel(75, ValoPlayerData.IntelInfo, "LOOT");
 
-    private async Task Loot()
+    private async Task BuyIntel(int price, int intel, string page)
     {
-        // Never roll live rewards: opening the report must not consume the next relic.
-        var saved = Agent.RelicGrabBag.ToSerializable();
-        var info = PageDescription("LOOT");
-        foreach (var rarity in new[] { RelicRarity.Common, RelicRarity.Uncommon, RelicRarity.Rare })
-        {
-            var candidate = RelicGrabBag.FromSerializable(saved).PullFromFront(rarity, Agent.RunState);
-            info.Add(rarity.ToString(), candidate?.Title.GetFormattedText() ?? "—");
-        }
-        await PlayerCmd.LoseGold(30, Agent, GoldLossType.Spent);
-        SetEventFinished(info);
+        if (Agent.Gold < price) throw new InvalidOperationException("Not enough gold for Cypher's intel.");
+        await PlayerCmd.LoseGold(price, Agent, GoldLossType.Spent);
+        ValoPlayerData.AddIntel(Agent, intel);
+        await Finish(page);
     }
 }

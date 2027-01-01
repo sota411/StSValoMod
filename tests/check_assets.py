@@ -138,6 +138,16 @@ for table in ("characters", "ancients", "events", "static_hover_tips"):
             intro = f"STSVALOMOD-VALO_{event}.pages.INITIAL.description"
             for loc in (en, ja):
                 assert "\n\n" in loc[intro] and all(loc[intro].split("\n\n")), intro
+        for key in ("STSVALOMOD-VALO_CYPHER.intel.event_title", "STSVALOMOD-VALO_CYPHER.intel.event_description",
+                    "STSVALOMOD-VALO_CYPHER.intel.treasure_title", "STSVALOMOD-VALO_CYPHER.intel.treasure_description",
+                    "STSVALOMOD-VALO_CYPHER.intel.enemies_title", "STSVALOMOD-VALO_CYPHER.intel.enemies_description",
+                    "STSVALOMOD-VALO_CYPHER.intel.enemies_separator",
+                    "STSVALOMOD-VALO_NIGHT_MARKET.ui.tagline", "STSVALOMOD-VALO_NIGHT_MARKET.ui.limit",
+                    "STSVALOMOD-VALO_NIGHT_MARKET.ui.package", "STSVALOMOD-VALO_NIGHT_MARKET.ui.buy",
+                    "STSVALOMOD-VALO_NIGHT_MARKET.ui.sold", "STSVALOMOD-VALO_NIGHT_MARKET.ui.poor",
+                    "STSVALOMOD-VALO_NIGHT_MARKET.ui.currency", "STSVALOMOD-VALO_NIGHT_MARKET.ui.discount",
+                    "STSVALOMOD-VALO_NIGHT_MARKET.ui.enter", "STSVALOMOD-VALO_NIGHT_MARKET.ui.leave"):
+            assert en[key].strip() and ja[key].strip(), key
         for key in en:
             assert sorted(re.findall(r"{\w+}", en[key])) == sorted(re.findall(r"{\w+}", ja[key])), key
     if table == "static_hover_tips":

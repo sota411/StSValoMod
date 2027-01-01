@@ -30,12 +30,8 @@ public sealed class ValoSpike() : AgentEvent("defuse_under_fire")
         _ => Agent.RunState.Act.PullNextEncounter(RoomType.Elite)
     };
 
-    protected override IReadOnlyList<EventOption> GenerateInitialOptions()
-    {
-        var plant = Choice("PLANT", Plant);
-        plant.Description.Add("Enemy", Defender.Title);
-        return [plant, Choice("CLEAR", Clear), Choice("SAVE", Save)];
-    }
+    protected override IReadOnlyList<EventOption> GenerateInitialOptions() =>
+        [Choice("PLANT", Plant), Choice("CLEAR", Clear), Choice("SAVE", Save)];
 
     private Task Plant()
     {
