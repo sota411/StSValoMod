@@ -19,7 +19,7 @@ public sealed class HeadhunterRound() : ChamberCard(0, CardType.Attack, CardRari
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain, CardKeyword.Exhaust];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(7, ValueProp.Move)];
+        [new DamageVar(5, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -27,7 +27,7 @@ public sealed class HeadhunterRound() : ChamberCard(0, CardType.Attack, CardRari
         await Attack(context, play, damage: DynamicVars.Damage.BaseValue * (ChamberCombat.Marked(play.Target) ? 1.5m : 1m));
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2);
 }
 
 public sealed class TourDeForce() : ChamberCard(0, CardType.Skill, CardRarity.Token, TargetType.Self)
@@ -61,7 +61,7 @@ public sealed class TourDeForceRound() : ChamberCard(0, CardType.Attack, CardRar
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain, CardKeyword.Exhaust];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(24, ValueProp.Move | ValueProp.Unblockable)];
+        [new DamageVar(19, ValueProp.Move | ValueProp.Unblockable)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {

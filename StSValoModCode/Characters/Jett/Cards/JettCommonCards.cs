@@ -21,7 +21,7 @@ public sealed class Updraft() : JettCardBase(1, CardType.Skill, CardRarity.Commo
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new IntVar("Air", 2m),
-        new BlockVar(5m, ValueProp.Move)
+        new BlockVar(3m, ValueProp.Move)
     ];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<AirbornePower>()];
@@ -43,7 +43,7 @@ public sealed class QuickKunai() : JettCardBase(1, CardType.Attack, CardRarity.C
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(7m, ValueProp.Move),
+        new DamageVar(3m, ValueProp.Move),
         new CardsVar(1)
     ];
 
@@ -60,13 +60,12 @@ public sealed class QuickKunai() : JettCardBase(1, CardType.Attack, CardRarity.C
     protected override void OnUpgrade()
     {
         DynamicVars.Damage.UpgradeValueBy(3m);
-        DynamicVars.Cards.UpgradeValueBy(1m);
     }
 }
 
 public sealed class JumpPeek() : JettCardBase(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(9m, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(7m, ValueProp.Move)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<AirbornePower>()];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
@@ -77,14 +76,14 @@ public sealed class JumpPeek() : JettCardBase(1, CardType.Attack, CardRarity.Com
             .WithHitFx("vfx/vfx_attack_slash").Execute(choiceContext);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(4m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
 }
 
 public sealed class DashIn() : JettCardBase(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(8m, ValueProp.Move),
+        new DamageVar(6m, ValueProp.Move),
         new EnergyVar(1)
     ];
 
@@ -128,7 +127,7 @@ public sealed class FlickShot() : JettCardBase(1, CardType.Attack, CardRarity.Co
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(11m, ValueProp.Move),
+        new DamageVar(7m, ValueProp.Move),
         new IntVar("Bonus", 5m)
     ];
 
@@ -143,7 +142,7 @@ public sealed class FlickShot() : JettCardBase(1, CardType.Attack, CardRarity.Co
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(4m);
+        DynamicVars.Damage.UpgradeValueBy(3m);
         DynamicVars["Bonus"].UpgradeValueBy(2m);
     }
 }
@@ -152,7 +151,7 @@ public sealed class AerialSlash() : JettCardBase(1, CardType.Attack, CardRarity.
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(8m, ValueProp.Move),
+        new DamageVar(6m, ValueProp.Move),
         new PowerVar<VulnerablePower>(1m)
     ];
 
@@ -197,7 +196,7 @@ public sealed class KnifePouch() : JettCardBase(1, CardType.Skill, CardRarity.Co
 
 public sealed class Drift() : JettCardBase(0, CardType.Skill, CardRarity.Common, TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(3m, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(4m, ValueProp.Move)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<AirbornePower>()];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
@@ -213,7 +212,7 @@ public sealed class JigglePeek() : JettCardBase(1, CardType.Skill, CardRarity.Co
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new BlockVar(8m, ValueProp.Move),
+        new BlockVar(7m, ValueProp.Move),
         new CardsVar(1)
     ];
 
@@ -226,7 +225,6 @@ public sealed class JigglePeek() : JettCardBase(1, CardType.Skill, CardRarity.Co
     protected override void OnUpgrade()
     {
         DynamicVars.Block.UpgradeValueBy(3m);
-        DynamicVars.Cards.UpgradeValueBy(1m);
     }
 }
 

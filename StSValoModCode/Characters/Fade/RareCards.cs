@@ -12,10 +12,10 @@ using StSValoMod.StSValoModCode.Core.Rules;
 
 namespace StSValoMod.StSValoModCode.Characters.Fade;
 
-public sealed class NightmareTakeThem() : PlayableNightmare(4, CardType.Skill, CardRarity.Rare, TargetType.AllEnemies)
+public sealed class NightmareTakeThem() : PlayableNightmare(3, CardType.Skill, CardRarity.Rare, TargetType.AllEnemies)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Decay", 12), new IntVar("Vulnerable", 2), new IntVar("Bonus", 4), new EnergyVar(1)];
+        [new IntVar("Decay", 15), new IntVar("Vulnerable", 2), new IntVar("Bonus", 8)];
 
     protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
     {
@@ -26,20 +26,15 @@ public sealed class NightmareTakeThem() : PlayableNightmare(4, CardType.Skill, C
         }
     }
 
-    protected override async Task UnsealBonus(PlayerChoiceContext context, Creature? target)
+    protected override async Task UnsealEffect(PlayerChoiceContext context, Creature? target)
     {
-        foreach (var enemy in Enemies)
-        {
-            await Decay(context, enemy, Value("Bonus"));
-        }
-        await PlayerCmd.GainEnergy(1, Owner);
+        await DecayAll(context, Value("Bonus"));
     }
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Decay"].UpgradeValueBy(4);
-        DynamicVars["Vulnerable"].UpgradeValueBy(1);
-        DynamicVars["Bonus"].UpgradeValueBy(1);
+        DynamicVars["Decay"].UpgradeValueBy(5);
+        DynamicVars["Bonus"].UpgradeValueBy(3);
     }
 }
 
@@ -47,7 +42,7 @@ public sealed class GiveHimBack() : NightmareCard(-1, CardType.Skill, CardRarity
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Unplayable];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Bonus", 20), new IntVar("Decay", 7)];
+        [new IntVar("Bonus", 15), new IntVar("Decay", 7)];
 
     internal override async Task OnUnsealed(PlayerChoiceContext context)
     {
@@ -61,7 +56,7 @@ public sealed class GiveHimBack() : NightmareCard(-1, CardType.Skill, CardRarity
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Bonus"].UpgradeValueBy(8);
+        DynamicVars["Bonus"].UpgradeValueBy(5);
         DynamicVars["Decay"].UpgradeValueBy(3);
     }
 }
@@ -97,24 +92,18 @@ public sealed class EndlessNightmare() : FadeCard(2, CardType.Power, CardRarity.
 
 public sealed class HazeOfIstanbul() : FadeCard(2, CardType.Power, CardRarity.Rare, TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Amount", 2)];
-
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        await Apply<HazeOfIstanbulPower>(context, Owner.Creature, Value("Amount"));
+        await Apply<HazeOfIstanbulPower>(context, Owner.Creature, 1);
     }
 
-    protected override void OnUpgrade()
-    {
-        DynamicVars["Amount"].UpgradeValueBy(1);
-    }
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }
 
 public sealed class TerrorManifest() : FadeCard(2, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(14, ValueProp.Move)];
+        [new DamageVar(12, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -131,7 +120,7 @@ public sealed class Blackmail() : FadeCard(0, CardType.Skill, CardRarity.Rare, T
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Creds", 750)];
+        [new IntVar("Creds", 250)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -145,6 +134,6 @@ public sealed class Blackmail() : FadeCard(0, CardType.Skill, CardRarity.Rare, T
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Creds"].UpgradeValueBy(500);
+        DynamicVars["Creds"].UpgradeValueBy(250);
     }
 }

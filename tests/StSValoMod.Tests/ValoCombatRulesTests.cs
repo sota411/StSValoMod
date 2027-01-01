@@ -15,13 +15,13 @@ public class ValoCombatRulesTests
         => Assert.Equal(expected, NightmareRules.RemainingHp(hp, maxHp, damage, block));
 
     [Fact]
-    public void Defense_SharesTwoReturnsAndKeepsProgressBetweenTurns()
+    public void Defense_SharesOneReturnAndKeepsProgressBetweenTurns()
     {
         var defense = new DefenseState();
         Assert.False(defense.Trigger());
         defense.ResetTurn();
         Assert.True(defense.Trigger());
-        Assert.True(defense.TryRecharge());
+        Assert.False(defense.TryRecharge());
         Assert.False(defense.Trigger());
         Assert.False(defense.Trigger());
         Assert.False(defense.TryRecharge());
@@ -36,14 +36,16 @@ public class ValoCombatRulesTests
         var state = new CredsState();
         Assert.Equal(1000, state.Creds);
 
-        // Victory rewards: regular +500, elite +1000, boss +1500
+        // Victory rewards: regular +250, elite +500, boss +1000
         state.AddVictoryReward(VictoryType.Regular);
-        Assert.Equal(1500, state.Creds);
+        Assert.Equal(1250, state.Creds);
         state.AddVictoryReward(VictoryType.Elite);
-        Assert.Equal(2500, state.Creds);
+        Assert.Equal(1750, state.Creds);
 
         // A saved balance above the top weapon price remains usable.
         state.AddVictoryReward(VictoryType.Boss);
+        Assert.Equal(2750, state.Creds);
+        state.AddCreds(1500);
         Assert.Equal(4000, state.Creds);
         state.AddVictoryReward(VictoryType.Regular);
         Assert.Equal(4000, state.Creds);
@@ -58,6 +60,11 @@ public class ValoCombatRulesTests
         state.AddVictoryReward(VictoryType.Regular);
         Assert.False(state.CanAfford(WeaponTier.Sheriff));
         Assert.True(state.CanAfford(WeaponTier.Eco));
+        for (int i = 0; i < 2; i++)
+        {
+            state.AddVictoryReward(VictoryType.Regular);
+            Assert.False(state.CanAfford(WeaponTier.Sheriff));
+        }
         state.AddVictoryReward(VictoryType.Regular);
         Assert.True(state.CanAfford(WeaponTier.Sheriff));
     }
@@ -150,11 +157,10 @@ public class ValoCombatRulesTests
         Assert.Equal(0, entry.OnAttackHit(brokeBlock: false, hpLost: 6, isMine: true, jettDiffActive: false));
         Assert.Equal(0, entry.OnAttackHit(brokeBlock: false, hpLost: 6, isMine: true, jettDiffActive: false));
 
-        // Eligible kill (+2) -> 2nd recharge
-        Assert.Equal(1, entry.OnKill(isEligibleEnemy: true, jettDiffActive: false));
-        // SecondWind shares the 3/turn recharge cap
-        Assert.True(entry.TryConsumeManualRecharge());
-        Assert.Equal(3, entry.RechargesThisTurn);
+        // Kill progress cannot bypass the shared cap
+        Assert.Equal(0, entry.OnKill(isEligibleEnemy: true, jettDiffActive: false));
+        Assert.False(entry.TryConsumeManualRecharge());
+        Assert.Equal(1, entry.RechargesThisTurn);
         Assert.False(entry.TryConsumeManualRecharge());
         Assert.Equal(0, entry.OnKill(isEligibleEnemy: true, jettDiffActive: true));
 
@@ -228,8 +234,8 @@ public class ValoCombatRulesTests
     [Fact]
     public void Airborne_AllAttackBonus_AndDecay()
     {
-        Assert.Equal(2, AirborneRules.AttackBonus(stacks: 1, hasUpdraftBoots: false));
-        Assert.Equal(4, AirborneRules.AttackBonus(stacks: 1, hasUpdraftBoots: true));
+        Assert.Equal(1, AirborneRules.AttackBonus(stacks: 1, hasUpdraftBoots: false));
+        Assert.Equal(2, AirborneRules.AttackBonus(stacks: 1, hasUpdraftBoots: true));
         Assert.Equal(0, AirborneRules.AttackBonus(stacks: 0, hasUpdraftBoots: true));
 
         Assert.Equal(1, AirborneRules.DecayAtTurnEnd(stacks: 2, driftActive: false, permanent: false));
@@ -241,9 +247,10 @@ public class ValoCombatRulesTests
     public void KunaiReload_IncludesKillingKunai_AndNeverGoesNegative()
     {
         Assert.Equal(1, KunaiReloadRules.ComputeReloadCount(kunaiPlayedThisTurn: 0, kunaiReloadedThisTurn: 0));
-        Assert.Equal(1, KunaiReloadRules.ComputeReloadCount(kunaiPlayedThisTurn: 1, kunaiReloadedThisTurn: 1));
+        Assert.Equal(0, KunaiReloadRules.ComputeReloadCount(kunaiPlayedThisTurn: 1, kunaiReloadedThisTurn: 1));
         Assert.Equal(2, KunaiReloadRules.ComputeReloadCount(kunaiPlayedThisTurn: 1, kunaiReloadedThisTurn: 0));
-        Assert.Equal(1, KunaiReloadRules.ComputeReloadCount(kunaiPlayedThisTurn: 2, kunaiReloadedThisTurn: 2));
+        Assert.Equal(2, KunaiReloadRules.ComputeReloadCount(8, 0));
+        Assert.Equal(0, KunaiReloadRules.ComputeReloadCount(kunaiPlayedThisTurn: 2, kunaiReloadedThisTurn: 2));
         Assert.Equal(0, KunaiReloadRules.ComputeReloadCount(kunaiPlayedThisTurn: 0, kunaiReloadedThisTurn: 1));
     }
 
@@ -271,11 +278,32 @@ public class ValoCombatRulesTests
     }
 
     [Fact]
-    public void Airborne_GainsAtMostOneUltPerTurn()
+    public void NightmareAndKillsShareNaturalLimitButDirectRewardsRemainSeparate()
     {
-        Assert.True(AirborneRules.CanGrantUlt(hasAirborne: true, alreadyGrantedThisTurn: false));
-        Assert.False(AirborneRules.CanGrantUlt(hasAirborne: true, alreadyGrantedThisTurn: true));
-        Assert.False(AirborneRules.CanGrantUlt(hasAirborne: false, alreadyGrantedThisTurn: false));
+        var ult = new UltChargeState(8);
+        ult.OnNightmare();
+        ult.OnNightmare();
+        Assert.Equal(1, ult.Charge);
+        ult.OnKill(true);
+        ult.OnKill(true, false);
+        Assert.Equal(2, ult.Charge);
+        ult.AddDirect(3);
+        Assert.Equal(5, ult.Charge);
+        ult.ResetTurn();
+        ult.OnKill(true, false);
+        ult.OnNightmare();
+        Assert.Equal(7, ult.Charge);
+        ult.ResetCombat();
+        ult.OnNightmare();
+        Assert.Equal(1, ult.Charge);
+    }
+
+    [Fact]
+    public void Airborne_RecognizesOnlyFirstGainPerTurn()
+    {
+        Assert.True(AirborneRules.IsFirstGain(hasAirborne: true, alreadyGainedThisTurn: false));
+        Assert.False(AirborneRules.IsFirstGain(hasAirborne: true, alreadyGainedThisTurn: true));
+        Assert.False(AirborneRules.IsFirstGain(hasAirborne: false, alreadyGainedThisTurn: false));
     }
 
     [Fact]

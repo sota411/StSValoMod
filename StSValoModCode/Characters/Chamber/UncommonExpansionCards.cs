@@ -48,13 +48,13 @@ public sealed class CrossSetup() : ChamberCard(1, CardType.Power, CardRarity.Unc
 
 public sealed class FullBuy() : ChamberCard(2, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
 {
-    protected override bool IsPlayable => Owner != null && BlackCardPower.CanPay(Owner, 1000);
+    protected override bool IsPlayable => Owner != null && BlackCardPower.CanPay(Owner, 500);
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [BespokeWeapon.RuleTip];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        if (!await BlackCardPower.Pay(Owner, 1000, context)) return;
+        if (!await BlackCardPower.Pay(Owner, 500, context)) return;
         for (int i = 0; i < 2; i++)
             await Armory.Deal(Owner, Armory.RandomWeapon(Owner, 1, 4), context, discount: true);
     }
@@ -74,7 +74,6 @@ public sealed class ForceBuy() : ChamberCard(0, CardType.Skill, CardRarity.Uncom
     {
         if (!await BlackCardPower.Pay(Owner, Value("Price"), context)) return;
         await Armory.Deal(Owner, Armory.RandomWeapon(Owner, 1, 4), context);
-        await Gain<VulnerablePower>(context, 1);
     }
 
     protected override void OnUpgrade() => DynamicVars["Price"].UpgradeValueBy(-250);
@@ -98,7 +97,7 @@ public sealed class QuickDraw() : ChamberCard(0, CardType.Attack, CardRarity.Unc
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [HoverTipFactory.FromCard<HeadhunterRound>()];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(4, ValueProp.Move), new IntVar("Bonus", 8)];
+        [new DamageVar(4, ValueProp.Move), new IntVar("Bonus", 6)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -108,14 +107,14 @@ public sealed class QuickDraw() : ChamberCard(0, CardType.Attack, CardRarity.Unc
         if (fired && play.Target!.IsAlive) await Attack(context, play, damage: Value("Bonus"));
     }
 
-    protected override void OnUpgrade() => DynamicVars["Bonus"].UpgradeValueBy(4);
+    protected override void OnUpgrade() => DynamicVars["Bonus"].UpgradeValueBy(3);
 }
 
 public sealed class HoldTheAngle() : ChamberCard(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(10, ValueProp.Move)];
+        [new BlockVar(7, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -227,7 +226,7 @@ public sealed class KingdomPrototype() : ChamberCard(2, CardType.Attack, CardRar
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [BespokeWeapon.RuleTip];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(14, ValueProp.Move)];
+        [new DamageVar(12, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -242,7 +241,7 @@ public sealed class RendezvousRecall() : ChamberCard(1, CardType.Skill, CardRari
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(9, ValueProp.Move)];
+        [new BlockVar(7, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -298,7 +297,7 @@ public sealed class ChambersAesthetic() : ChamberCard(1, CardType.Power, CardRar
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [BespokeWeapon.RuleTip];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Shield", 5)];
+        [new IntVar("Shield", 4)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -311,7 +310,7 @@ public sealed class ChambersAesthetic() : ChamberCard(1, CardType.Power, CardRar
 public sealed class CounterPeek() : ChamberCard(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(8, ValueProp.Move)];
+        [new DamageVar(7, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -404,7 +403,7 @@ public sealed class SpamThroughSmoke() : ChamberCard(1, CardType.Attack, CardRar
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [HoverTipFactory.FromCard<HeadhunterRound>()];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(5, ValueProp.Move)];
+        [new DamageVar(3, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -412,7 +411,7 @@ public sealed class SpamThroughSmoke() : ChamberCard(1, CardType.Attack, CardRar
         await Armory.Deal(Owner, ModelDb.Card<HeadhunterRound>(), context);
     }
 
-    protected override void OnUpgrade() => DynamicVars["Damage"].UpgradeValueBy(2);
+    protected override void OnUpgrade() => DynamicVars["Damage"].UpgradeValueBy(1);
 }
 
 public sealed class VipEscort() : ChamberCard(2, CardType.Skill, CardRarity.Uncommon, TargetType.Self)

@@ -102,7 +102,8 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
         if (!owner.IsAlive) return;
         if (bonus != null) await bonus();
 
-        if (!fromNightfall) await ValoCombatDirector.AddUltDirectAsync(player, 1, context);
+        if (!fromNightfall && ValoPlayerData.GetUlt(player).OnNightmare())
+            await ValoCombatDirector.QueueOrCreateUltAsync(player, (IValoAgentCharacter)player.Character, context);
         await Recon(player, context);
         if (flags.Unsealed == 1 && player.GetRelic<ProwlersCollar>() != null)
         {
@@ -118,7 +119,7 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
         if (flags.UnsealedThisTurn == 1 && owner.GetPower<RansomFundPower>() is { } ransom)
         {
             guard += ransom.Amount;
-            ValoPlayerData.GetCreds(player).AddCreds(250);
+            ValoPlayerData.GetCreds(player).AddCardIncome(250);
             ValoPlayerData.PersistCreds(player);
             await ValoCombatDirector.SyncHudPowersAsync(player, context);
         }

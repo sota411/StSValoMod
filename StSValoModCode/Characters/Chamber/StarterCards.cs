@@ -46,7 +46,7 @@ public sealed class Rendezvous() : ChamberCard(0, CardType.Skill, CardRarity.Bas
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(5, ValueProp.Move)];
+        [new BlockVar(3, ValueProp.Move)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [BespokeWeapon.RuleTip, HoverTipFactory.FromPower<DefenseCountPower>()];
 
@@ -57,7 +57,7 @@ public sealed class Rendezvous() : ChamberCard(0, CardType.Skill, CardRarity.Bas
         await ChamberCombat.SelectToKeep(context, Owner, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(3);
+    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(2);
 }
 
 public sealed class Trademark() : ChamberCard(1, CardType.Skill, CardRarity.Basic, TargetType.Self), ITranscendenceCard

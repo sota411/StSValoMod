@@ -70,6 +70,15 @@ public abstract class BespokeWeapon(int tier, TargetType target = TargetType.Any
 
     public int Tier => EnergyCost.Canonical;
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Ethereal, CardKeyword.Exhaust];
+    private bool _handEffectUsed;
+
+    internal async Task ResolveHandEffect(PlayerChoiceContext context)
+    {
+        if (_handEffectUsed) return;
+        _handEffectUsed = true;
+        await InHand(context);
+    }
+
     internal virtual Task InHand(PlayerChoiceContext context) => Task.CompletedTask;
 
     protected async Task Expose(PlayerChoiceContext context, int self)

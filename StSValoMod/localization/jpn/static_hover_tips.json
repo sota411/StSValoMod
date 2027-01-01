@@ -1,12 +1,12 @@
 {
   "STSVALOMOD-BESPOKE_WEAPON.title": "特注武器",
   "STSVALOMOD-BESPOKE_WEAPON.retainedTitle": "特注武器（保留中）",
-  "STSVALOMOD-BESPOKE_WEAPON.description": "[gold]特注武器[/gold]を[gold]保留[/gold]すると、[gold]エセリアル[/gold]で廃棄されず、次のターン開始時にコストを支払わずに自動でプレイする。",
-  "STSVALOMOD-BESPOKE_WEAPON.retainedDescription": "このターン[gold]保留[/gold]されているため、[gold]エセリアル[/gold]で廃棄されず、次のターン開始時にコストを支払わずに自動でプレイする。",
+  "STSVALOMOD-BESPOKE_WEAPON.description": "保留するとエセリアルで廃棄されない。次のターン開始時、手札順に元コスト合計2まで無料で自動プレイ。元コスト3以上はそのターンのコストが2下がる。手札での終了時効果は武器ごとに1回。",
+  "STSVALOMOD-BESPOKE_WEAPON.retainedDescription": "保留するとエセリアルで廃棄されない。次のターン開始時、手札順に元コスト合計2まで無料で自動プレイ。元コスト3以上はそのターンのコストが2下がる。手札での終了時効果は武器ごとに1回。",
   "STSVALOMOD-NIGHTMARE_CARD.title": "悪夢",
   "STSVALOMOD-NIGHTMARE_CARD.description": "ターン終了時に手札にあると、特記がない限り1枚につきHPを2失う。",
   "STSVALOMOD-UNSEAL.title": "解呪",
-  "STSVALOMOD-UNSEAL.description": "悪夢の基本効果と解呪効果を順に発動し、原則として廃棄する。プレイ時のデバフは受けない。単体効果は痕跡が最も多い敵を狙う。候補が1枚なら自動で選ぶ。",
+  "STSVALOMOD-UNSEAL.description": "悪夢の解呪欄の効果だけを発動し、原則として廃棄する。プレイ時のデバフは受けない。単体効果は痕跡が最も多い敵を狙う。",
   "STSVALOMOD-FADE_ULT.title": "ナイトフォール",
-  "STSVALOMOD-FADE_ULT.description": "悪夢のプレイか解呪で1ポイント得る。ミニオン以外の敵を自分が倒すと2ポイント、味方が倒すと1ポイント得る。8でナイトフォールを得る。このカードの解呪ではたまらない。"
+  "STSVALOMOD-FADE_ULT.description": "毎ターン初めて悪夢をプレイするか解呪すると1ポイント得る。ミニオン以外の撃破は本人に2、味方に1。合計は毎ターン2まで。8でナイトフォールを得る。ナイトフォールによる解呪ではたまらない。"
 }

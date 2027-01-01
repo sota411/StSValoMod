@@ -1,3 +1,5 @@
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Combat.History.Entries;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -16,7 +18,7 @@ public sealed class WeaponDrop() : ChamberCard(1, CardType.Skill, CardRarity.Com
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [BespokeWeapon.RuleTip];
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(4, ValueProp.Move), new IntVar("Tier", 1)];
+        [new BlockVar(5, ValueProp.Move), new IntVar("Tier", 1)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -28,7 +30,6 @@ public sealed class WeaponDrop() : ChamberCard(1, CardType.Skill, CardRarity.Com
     protected override void OnUpgrade()
     {
         DynamicVars.Block.UpgradeValueBy(2);
-        DynamicVars["Tier"].UpgradeValueBy(1);
     }
 }
 
@@ -49,7 +50,7 @@ public sealed class WeaponKeep() : ChamberCard(1, CardType.Skill, CardRarity.Com
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [BespokeWeapon.RuleTip];
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(8, ValueProp.Move), new IntVar("Keep", 1)];
+        [new BlockVar(6, ValueProp.Move), new IntVar("Keep", 1)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -68,7 +69,7 @@ public sealed class OffAngle() : ChamberCard(1, CardType.Skill, CardRarity.Commo
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(6, ValueProp.Move), new IntVar("Counter", 6)];
+        [new BlockVar(5, ValueProp.Move), new IntVar("Counter", 4)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [HoverTipFactory.FromPower<InterceptPower>()];
 
@@ -81,14 +82,14 @@ public sealed class OffAngle() : ChamberCard(1, CardType.Skill, CardRarity.Commo
     protected override void OnUpgrade()
     {
         DynamicVars.Block.UpgradeValueBy(2);
-        DynamicVars["Counter"].UpgradeValueBy(3);
+        DynamicVars["Counter"].UpgradeValueBy(2);
     }
 }
 
 public sealed class OneTap() : ChamberCard(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(7, ValueProp.Move), new IntVar("Rounds", 1)];
+        [new DamageVar(4, ValueProp.Move), new IntVar("Rounds", 1)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [HoverTipFactory.FromCard<HeadhunterRound>()];
 
@@ -102,33 +103,27 @@ public sealed class OneTap() : ChamberCard(1, CardType.Attack, CardRarity.Common
     protected override void OnUpgrade()
     {
         DynamicVars.Damage.UpgradeValueBy(3);
-        DynamicVars["Rounds"].UpgradeValueBy(1);
     }
 }
 
 public sealed class FirstBlood() : ChamberCard(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(8, ValueProp.Move), new IntVar("Weak", 1), new EnergyVar(1)];
+        [new DamageVar(7, ValueProp.Move)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [HoverTipFactory.FromPower<TrademarkPower>(), HoverTipFactory.FromPower<UltChargePower>()];
+        [HoverTipFactory.FromPower<TrademarkPower>()];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
         ArgumentNullException.ThrowIfNull(play.Target);
         await Attack(context, play);
-        if (play.Target.IsAlive) await PowerCmd.Apply<WeakPower>(context, play.Target, Value("Weak"), Owner.Creature, this);
-        if (!Owner.Creature.HasPower<TrademarkPower>()) return;
-        await PlayerCmd.GainEnergy(1, Owner);
-        if (Flags.FirstBloodUsed) return;
-        Flags.FirstBloodUsed = true;
-        await ValoCombatDirector.AddUltDirectAsync(Owner, 1, context);
+        if (play.Target.IsAlive && Owner.Creature.HasPower<TrademarkPower>())
+            await PowerCmd.Apply<VulnerablePower>(context, play.Target, 2, Owner.Creature, this);
     }
 
     protected override void OnUpgrade()
     {
         DynamicVars.Damage.UpgradeValueBy(3);
-        DynamicVars["Weak"].UpgradeValueBy(1);
     }
 }
 
@@ -152,7 +147,7 @@ public sealed class RadianiteUpgrade() : ChamberCard(0, CardType.Skill, CardRari
 public sealed class AntiRush() : ChamberCard(1, CardType.Attack, CardRarity.Common, TargetType.AllEnemies)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(7, ValueProp.Move), new IntVar("Counter", 4)];
+        [new DamageVar(5, ValueProp.Move), new IntVar("Counter", 3)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [HoverTipFactory.FromPower<InterceptPower>()];
 
@@ -173,7 +168,7 @@ public sealed class OnePickRetreat() : ChamberCard(1, CardType.Attack, CardRarit
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(9, ValueProp.Move), new BlockVar(6, ValueProp.Move)];
+        [new DamageVar(7, ValueProp.Move), new BlockVar(5, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -201,21 +196,21 @@ public sealed class NightMarket() : ChamberCard(1, CardType.Skill, CardRarity.Co
 
 public sealed class HeadhunterAim() : ChamberCard(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromCard<HeadhunterRound>()];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(8, ValueProp.Move), new IntVar("Bonus", 5)];
+        [new DamageVar(6, ValueProp.Move), new IntVar("Bonus", 4)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        ArgumentNullException.ThrowIfNull(play.Target);
-        bool marked = ChamberCombat.Marked(play.Target);
-        await Attack(context, play);
-        if (marked && play.Target.IsHittable) await Attack(context, play, damage: Value("Bonus"));
+        int rounds = CombatManager.Instance.History.CardPlaysStarted.Count(e =>
+            e.Actor == Owner.Creature && e.CardPlay.Card is HeadhunterRound && e.HappenedThisTurn(CombatState!));
+        await Attack(context, play, damage: DynamicVars.Damage.BaseValue + Math.Min(3, rounds) * Value("Bonus"));
     }
 
     protected override void OnUpgrade()
     {
         DynamicVars.Damage.UpgradeValueBy(3);
-        DynamicVars["Bonus"].UpgradeValueBy(2);
+        DynamicVars["Bonus"].UpgradeValueBy(1);
     }
 }
 

@@ -15,7 +15,7 @@ namespace StSValoMod.StSValoModCode.Characters.Fade;
 public sealed class DarkTide() : PlayableNightmare(3, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(18, ValueProp.Move), new IntVar("Bonus", 4)];
+        [new DamageVar(18, ValueProp.Move), new IntVar("Bonus", 12)];
 
     protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
     {
@@ -23,17 +23,16 @@ public sealed class DarkTide() : PlayableNightmare(3, CardType.Attack, CardRarit
         await Trail(context, target, 2);
     }
 
-    protected override async Task UnsealBonus(PlayerChoiceContext context, Creature? target)
+    protected override async Task UnsealEffect(PlayerChoiceContext context, Creature? target)
     {
         await Hit(context, target, Value("Bonus"));
-        await Hit(context, target, Value("Bonus"));
-        await Trail(context, target);
+        await Trail(context, target, 2);
     }
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Damage"].UpgradeValueBy(5);
-        DynamicVars["Bonus"].UpgradeValueBy(1);
+        DynamicVars["Damage"].UpgradeValueBy(6);
+        DynamicVars["Bonus"].UpgradeValueBy(4);
     }
 }
 
@@ -42,7 +41,7 @@ public sealed class ISeeYourMind() : NightmareCard(-1, CardType.Skill, CardRarit
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Unplayable];
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(14, ValueProp.Move), new IntVar("Weak", 2)];
+        [new BlockVar(11, ValueProp.Move), new IntVar("Weak", 2)];
 
     internal override async Task OnUnsealed(PlayerChoiceContext context)
     {
@@ -55,7 +54,7 @@ public sealed class ISeeYourMind() : NightmareCard(-1, CardType.Skill, CardRarit
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Block"].UpgradeValueBy(5);
+        DynamicVars["Block"].UpgradeValueBy(4);
         DynamicVars["Weak"].UpgradeValueBy(1);
     }
 }
@@ -104,7 +103,7 @@ public sealed class FaceYourFear() : FadeCard(1, CardType.Skill, CardRarity.Unco
 public sealed class BugInTheWeb() : FadeCard(1, CardType.Power, CardRarity.Uncommon, TargetType.Self)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Amount", 6)];
+        [new IntVar("Amount", 5)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -113,7 +112,7 @@ public sealed class BugInTheWeb() : FadeCard(1, CardType.Power, CardRarity.Uncom
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Amount"].UpgradeValueBy(3);
+        DynamicVars["Amount"].UpgradeValueBy(2);
     }
 }
 
@@ -169,7 +168,7 @@ public sealed class PackHunt() : FadeCard(1, CardType.Attack, CardRarity.Uncommo
 public sealed class ShadowEco() : FadeCard(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(12, ValueProp.Move)];
+        [new DamageVar(9, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -179,7 +178,7 @@ public sealed class ShadowEco() : FadeCard(1, CardType.Attack, CardRarity.Uncomm
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Damage"].UpgradeValueBy(4);
+        DynamicVars["Damage"].UpgradeValueBy(3);
     }
 }
 
@@ -187,7 +186,7 @@ public sealed class HushMoney() : FadeCard(1, CardType.Skill, CardRarity.Uncommo
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(7, ValueProp.Move), new IntVar("Creds", 500)];
+        [new BlockVar(7, ValueProp.Move), new IntVar("Creds", 250)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -230,7 +229,7 @@ public sealed class RevealTheDark() : FadeCard(1, CardType.Skill, CardRarity.Unc
 public sealed class WakingTerror() : PlayableNightmare(2, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(13, ValueProp.Move), new IntVar("Decay", 5), new IntVar("Bonus", 3)];
+        [new DamageVar(13, ValueProp.Move), new IntVar("Decay", 5), new IntVar("Bonus", 8)];
 
     protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
     {
@@ -238,17 +237,17 @@ public sealed class WakingTerror() : PlayableNightmare(2, CardType.Attack, CardR
         if (target != null && FadeCombat.Marked(target)) await Decay(context, target, Value("Decay"));
     }
 
-    protected override async Task UnsealBonus(PlayerChoiceContext context, Creature? target)
+    protected override async Task UnsealEffect(PlayerChoiceContext context, Creature? target)
     {
-        await Draw(context, 1);
-        await Decay(context, target, Value("Bonus"));
+        await Hit(context, target, Value("Bonus"));
+        if (target != null && FadeCombat.Marked(target)) await Decay(context, target, 4);
     }
 
     protected override void OnUpgrade()
     {
         DynamicVars["Damage"].UpgradeValueBy(4);
         DynamicVars["Decay"].UpgradeValueBy(2);
-        DynamicVars["Bonus"].UpgradeValueBy(1);
+        DynamicVars["Bonus"].UpgradeValueBy(3);
     }
 }
 

@@ -15,7 +15,7 @@ namespace StSValoMod.StSValoModCode.Characters.Fade;
 public sealed class SunkenCity() : PlayableNightmare(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(16, ValueProp.Move), new IntVar("Bonus", 5)];
+        [new DamageVar(16, ValueProp.Move), new IntVar("Bonus", 9)];
 
     protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
     {
@@ -23,15 +23,16 @@ public sealed class SunkenCity() : PlayableNightmare(3, CardType.Attack, CardRar
         await MarkAll(context, 2);
     }
 
-    protected override async Task UnsealBonus(PlayerChoiceContext context, Creature? target)
+    protected override async Task UnsealEffect(PlayerChoiceContext context, Creature? target)
     {
         foreach (var enemy in Enemies) await Hit(context, enemy, Value("Bonus"));
+        await MarkAll(context, 1);
     }
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Damage"].UpgradeValueBy(4);
-        DynamicVars["Bonus"].UpgradeValueBy(2);
+        DynamicVars["Damage"].UpgradeValueBy(5);
+        DynamicVars["Bonus"].UpgradeValueBy(3);
     }
 }
 
@@ -39,7 +40,7 @@ public sealed class FalseAwakening() : PlayableNightmare(2, CardType.Skill, Card
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(12, ValueProp.Move), new IntVar("Bonus", 4), new EnergyVar(1)];
+        [new BlockVar(12, ValueProp.Move), new IntVar("Bonus", 8)];
 
     protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
     {
@@ -47,32 +48,33 @@ public sealed class FalseAwakening() : PlayableNightmare(2, CardType.Skill, Card
         await Draw(context, 1);
     }
 
-    protected override async Task UnsealBonus(PlayerChoiceContext context, Creature? target)
+    protected override async Task UnsealEffect(PlayerChoiceContext context, Creature? target)
     {
         await CreatureCmd.GainBlock(Owner.Creature, Value("Bonus"), ValueProp.Move, null);
-        await PlayerCmd.GainEnergy(1, Owner);
+        await Draw(context, 1);
     }
 
     protected override void OnUpgrade()
     {
         DynamicVars["Block"].UpgradeValueBy(3);
-        DynamicVars["Bonus"].UpgradeValueBy(1);
+        DynamicVars["Bonus"].UpgradeValueBy(3);
     }
 }
 
 public sealed class FeralHowl() : PlayableNightmare(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(9, ValueProp.Move), new IntVar("Bonus", 6)];
+        [new DamageVar(9, ValueProp.Move), new IntVar("Bonus", 5)];
 
     protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
     {
         await Attack(context, play, 3, enemy: target);
     }
 
-    protected override async Task UnsealBonus(PlayerChoiceContext context, Creature? target)
+    protected override async Task UnsealEffect(PlayerChoiceContext context, Creature? target)
     {
-        await Hit(context, target, Value("Bonus"));
+        for (int i = 0; i < 3 && target?.IsHittable == true; i++)
+            await Hit(context, target, Value("Bonus"));
     }
 
     protected override void OnUpgrade()
@@ -85,7 +87,7 @@ public sealed class FeralHowl() : PlayableNightmare(3, CardType.Attack, CardRari
 public sealed class SleepParalysis() : PlayableNightmare(2, CardType.Skill, CardRarity.Rare, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Decay", 13), new IntVar("Bonus", 5)];
+        [new IntVar("Decay", 13), new IntVar("Bonus", 8)];
 
     protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
     {
@@ -93,16 +95,16 @@ public sealed class SleepParalysis() : PlayableNightmare(2, CardType.Skill, Card
         await Apply<WeakPower>(context, target, 2);
     }
 
-    protected override async Task UnsealBonus(PlayerChoiceContext context, Creature? target)
+    protected override async Task UnsealEffect(PlayerChoiceContext context, Creature? target)
     {
         await Decay(context, target, Value("Bonus"));
-        await Apply<VulnerablePower>(context, target, 1);
+        await Apply<WeakPower>(context, target, 1);
     }
 
     protected override void OnUpgrade()
     {
         DynamicVars["Decay"].UpgradeValueBy(4);
-        DynamicVars["Bonus"].UpgradeValueBy(1);
+        DynamicVars["Bonus"].UpgradeValueBy(3);
     }
 }
 
@@ -127,7 +129,7 @@ public sealed class PredatorsGaze() : NightmareCard(-1, CardType.Skill, CardRari
 public sealed class MidnightPack() : FadeCard(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(6, ValueProp.Move)];
+        [new DamageVar(5, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -195,7 +197,7 @@ public sealed class LucidDream() : FadeCard(1, CardType.Skill, CardRarity.Rare, 
 public sealed class BlackFlood() : FadeCard(2, CardType.Skill, CardRarity.Rare, TargetType.AllEnemies)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Decay", 10)];
+        [new IntVar("Decay", 8)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -204,14 +206,14 @@ public sealed class BlackFlood() : FadeCard(2, CardType.Skill, CardRarity.Rare, 
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Decay"].UpgradeValueBy(4);
+        DynamicVars["Decay"].UpgradeValueBy(3);
     }
 }
 
 public sealed class CrushingGrasp() : FadeCard(2, CardType.Skill, CardRarity.Rare, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Decay", 12)];
+        [new IntVar("Decay", 10)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -222,14 +224,14 @@ public sealed class CrushingGrasp() : FadeCard(2, CardType.Skill, CardRarity.Rar
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Decay"].UpgradeValueBy(5);
+        DynamicVars["Decay"].UpgradeValueBy(4);
     }
 }
 
 public sealed class Rake() : FadeCard(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(7, ValueProp.Move)];
+        [new DamageVar(6, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -288,7 +290,7 @@ public sealed class BloodMoney() : FadeCard(1, CardType.Attack, CardRarity.Rare,
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
         await Attack(context, play);
-        await Credit(context, 250 * Math.Min(6, Flags.Unsealed));
+        await Credit(context, 250 * Math.Min(2, Flags.Unsealed));
     }
 
     protected override void OnUpgrade()
@@ -316,7 +318,7 @@ public sealed class ForbiddenGift() : FadeCard(1, CardType.Skill, CardRarity.Rar
 public sealed class SolitaryConfinement() : FadeCard(2, CardType.Skill, CardRarity.Rare, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Decay", 14)];
+        [new IntVar("Decay", 12)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -325,7 +327,7 @@ public sealed class SolitaryConfinement() : FadeCard(2, CardType.Skill, CardRari
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Decay"].UpgradeValueBy(5);
+        DynamicVars["Decay"].UpgradeValueBy(4);
     }
 }
 
@@ -349,7 +351,7 @@ public sealed class TearThrough() : FadeCard(2, CardType.Attack, CardRarity.Rare
 public sealed class TwinGuardians() : FadeCard(2, CardType.Power, CardRarity.Rare, TargetType.Self)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Amount", 5)];
+        [new IntVar("Amount", 3)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {

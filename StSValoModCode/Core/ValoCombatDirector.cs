@@ -215,7 +215,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
             var bounty = player.Creature.GetPower<BountyContractPower>();
             if (bounty != null && bounty.Amount > 0)
             {
-                if (ValoPlayerData.GetCreds(player).AddCreds(bounty.Amount) > 0)
+                if (ValoPlayerData.GetCreds(player).AddCardIncome(bounty.Amount) > 0)
                 {
                     ValoPlayerData.PersistCreds(player);
                 }
@@ -260,7 +260,8 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         if (player.Character is FadeCharacter && cardPlay.Card is NightmareCard nightmare)
         {
             await nightmare.ApplyPlayPenalty(choiceContext);
-            await AddUltDirectAsync(player, 1, choiceContext);
+            if (ValoPlayerData.GetUlt(player).OnNightmare())
+                await QueueOrCreateUltAsync(player, (IValoAgentCharacter)player.Character, choiceContext);
         }
         if (flags.ResolvingKeptWeapons && cardPlay.Card is BespokeWeapon)
             await ChamberCombat.WeaponFired(player, choiceContext);
@@ -307,7 +308,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         if (player == null || player.Character is not IValoAgentCharacter) return;
 
         var flags = ValoPlayerData.GetTurnFlags(player);
-        flags.DiscardedThisTurn = true;
+        flags.DiscardsThisTurn++;
 
         var phantomStep = player.Creature.GetPower<PhantomStepPower>();
         if (phantomStep != null && phantomStep.Amount > 0 && !flags.PhantomStepUsedThisTurn)

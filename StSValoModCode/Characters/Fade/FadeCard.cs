@@ -39,11 +39,11 @@ public abstract class FadeCard(int cost, CardType type, CardRarity rarity, Targe
                 foreach (var tip in Rules) yield return tip;
             if (this is LivingNightmare or NightmareSnare or CreepingGloom or NowhereToRun or Seize or FrayedNerves
                 or WakingTerror or SuffocatingDread or NightmareTakeThem or GiveHimBack or HazeOfIstanbul or NightmareHound or Nightfall
-                or FirstLight or DrowningDream or CrackedReflection or SilentScream or WitchingHour
+                or FirstLight or DrowningDream or SilentScream or WitchingHour
                 or BloodScent or ShatterArmor or TidalSurge or RunningOut or SleepParalysis
                 or BlackFlood or CrushingGrasp or NoWayOut or SolitaryConfinement or BindBreach)
                 yield return HoverTipFactory.FromPower<NightmareDecayPower>();
-            if (this is HauntEye or Prowler or ProwlerAmbush or NightmareHound or FollowTheTrail or NightmareSnare or ShadowBite or SleeplessNight or CreepingGloom
+            if (this is HauntEye or Prowler or ProwlerAmbush or NightmareHound or FollowTheTrail or NightmareSnare or ShadowBite or CreepingGloom
                 or DarkTide or BugInTheWeb or FrayedNerves or ShadowEco or WakingTerror or Blackmail or Nightfall
                 or CutOffRetreat or EyeLevel or SilentScream or WitchingHour or RooftopLineup
                 or RedThread or CrossedPaths or BloodScent or TightenTheGrip or SuppressiveFire
@@ -170,7 +170,7 @@ public abstract class FadeCard(int cost, CardType type, CardRarity rarity, Targe
 
     protected async Task Credit(PlayerChoiceContext context, int amount)
     {
-        ValoPlayerData.GetCreds(Owner).AddCreds(amount);
+        ValoPlayerData.GetCreds(Owner).AddCardIncome(amount);
         ValoPlayerData.PersistCreds(Owner);
         await ValoCombatDirector.SyncHudPowersAsync(Owner, context);
     }
@@ -206,10 +206,9 @@ public abstract class PlayableNightmare(int cost, CardType type, CardRarity rari
         var enemy = TargetType == TargetType.AnyEnemy ? PriorityTarget : null;
         if (TargetType == TargetType.AnyEnemy && enemy == null) return;
 
-        await BaseEffect(context, null, enemy);
-        if (Owner.Creature.IsAlive) await UnsealBonus(context, enemy);
+        if (Owner.Creature.IsAlive) await UnsealEffect(context, enemy);
     }
 
     protected abstract Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target);
-    protected abstract Task UnsealBonus(PlayerChoiceContext context, Creature? target);
+    protected abstract Task UnsealEffect(PlayerChoiceContext context, Creature? target);
 }

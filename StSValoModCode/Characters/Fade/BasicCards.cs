@@ -50,7 +50,7 @@ public sealed class LivingNightmare() : NightmareCard(-1, CardType.Skill, CardRa
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Unplayable];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Decay", 6)];
+        [new IntVar("Decay", 4)];
 
     internal override async Task OnUnsealed(PlayerChoiceContext context)
     {
@@ -63,7 +63,7 @@ public sealed class LivingNightmare() : NightmareCard(-1, CardType.Skill, CardRa
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Decay"].UpgradeValueBy(3);
+        DynamicVars["Decay"].UpgradeValueBy(2);
     }
 }
 

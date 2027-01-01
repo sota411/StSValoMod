@@ -16,7 +16,7 @@ namespace StSValoMod.StSValoModCode.Characters.Chamber;
 public sealed class FinesseClassic() : BespokeWeapon(1, TargetType.RandomEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(4, ValueProp.Move)];
+        [new DamageVar(3, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -29,7 +29,7 @@ public sealed class FinesseClassic() : BespokeWeapon(1, TargetType.RandomEnemy)
 public sealed class NeoFrontierSheriff() : BespokeWeapon(1)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(11, ValueProp.Move)];
+        [new DamageVar(9, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -37,13 +37,13 @@ public sealed class NeoFrontierSheriff() : BespokeWeapon(1)
         await Attack(context, play, damage: DynamicVars.Damage.BaseValue * (ChamberCombat.Marked(play.Target) ? 1.5m : 1m));
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(4);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3);
 }
 
 public sealed class MagepunkGuardian() : BespokeWeapon(2)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(14, ValueProp.Move), new IntVar("Counter", 8)];
+        [new DamageVar(14, ValueProp.Move), new IntVar("Counter", 5)];
     protected override IEnumerable<IHoverTip> WeaponHoverTips =>
         [HoverTipFactory.FromPower<InterceptPower>()];
 
@@ -57,7 +57,7 @@ public sealed class MagepunkGuardian() : BespokeWeapon(2)
     protected override void OnUpgrade()
     {
         DynamicVars.Damage.UpgradeValueBy(5);
-        DynamicVars["Counter"].UpgradeValueBy(3);
+        DynamicVars["Counter"].UpgradeValueBy(2);
     }
 }
 
@@ -110,7 +110,7 @@ public sealed class ProtocolBulldog() : BespokeWeapon(3, TargetType.Self)
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(14, ValueProp.Move), new IntVar("Counter", 14)];
+        [new BlockVar(14, ValueProp.Move), new IntVar("Counter", 10)];
     protected override IEnumerable<IHoverTip> WeaponHoverTips =>
         [HoverTipFactory.FromPower<InterceptPower>(), HoverTipFactory.FromPower<TrademarkPower>()];
 
@@ -124,7 +124,7 @@ public sealed class ProtocolBulldog() : BespokeWeapon(3, TargetType.Self)
     protected override void OnUpgrade()
     {
         DynamicVars.Block.UpgradeValueBy(4);
-        DynamicVars["Counter"].UpgradeValueBy(5);
+        DynamicVars["Counter"].UpgradeValueBy(4);
     }
 }
 
@@ -211,7 +211,7 @@ public sealed class OstyDoomRifle() : BespokeWeapon(3)
 public sealed class TailwindTwinGuns() : BespokeWeapon(2, TargetType.RandomEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(8, ValueProp.Move), new IntVar("Air", 1)];
+        [new DamageVar(7, ValueProp.Move), new IntVar("Air", 1)];
     protected override IEnumerable<IHoverTip> WeaponHoverTips =>
         [HoverTipFactory.FromPower<AirbornePower>()];
 
@@ -298,32 +298,20 @@ public sealed class DefragCoreBlaster() : BespokeWeapon(2)
 
 public sealed class OneInTheChamber() : BespokeWeapon(4)
 {
-    protected override IEnumerable<IHoverTip> WeaponHoverTips =>
-        [HoverTipFactory.FromPower<UltChargePower>()];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(54, ValueProp.Move | ValueProp.Unblockable), new IntVar("Splash", 15), new EnergyVar(2)];
+        [new DamageVar(42, ValueProp.Move | ValueProp.Unblockable), new EnergyVar(1)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
         ArgumentNullException.ThrowIfNull(play.Target);
         bool eligible = ValoCombatDirector.IsEligibleEnemy(play.Target);
-        var result = await Pierce(context, play);
+        await Pierce(context, play);
         bool killed = eligible && ValoCombatDirector.WasKilledByCard(this, play.Target);
-        if (!killed && result.UnblockedDamage < 25) return;
-        await ValoCombatDirector.AddUltDirectAsync(Owner, 2, context);
-        await PlayerCmd.GainEnergy(2, Owner);
-        await DamageCmd.Attack(Value("Splash")).FromCard(this, play).TargetingAllOpponents(CombatState!).Execute(context);
-    }
-
-    internal override async Task InHand(PlayerChoiceContext context)
-    {
-        await PowerCmd.Apply<VulnerablePower>(context, CombatState!.HittableEnemies, 2, Owner.Creature, this);
-        await Gain<VulnerablePower>(context, 2);
+        if (killed) await PlayerCmd.GainEnergy(DynamicVars.Energy.IntValue, Owner);
     }
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(16);
-        DynamicVars["Splash"].UpgradeValueBy(5);
+        DynamicVars.Damage.UpgradeValueBy(12);
     }
 }

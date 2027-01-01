@@ -53,7 +53,6 @@ public sealed class ChambersAestheticPower : ChamberPower
     {
         if (play.Player != Owner.Player || !play.IsAutoPlay || play.Card is not BespokeWeapon) return;
         await CreatureCmd.GainBlock(Owner, Amount, ValueProp.Unpowered, null);
-        await ValoCombatDirector.AddUltDirectAsync(play.Player, 1, context);
     }
 }
 
@@ -112,13 +111,13 @@ public sealed class PrecisionEngineeringPower : ChamberPower
 
     public override Task BeforeCardAutoPlayed(CardModel card, Creature? target, AutoPlayType type)
     {
-        if (card.Owner == Owner.Player && card is BespokeWeapon && !ValoPlayerData.GetTurnFlags(card.Owner).PrecisionUsed)
+        if (card.Owner == Owner.Player && card is BespokeWeapon { Tier: 1 } && !ValoPlayerData.GetTurnFlags(card.Owner).PrecisionUsed)
             _weapon = card;
         return Task.CompletedTask;
     }
 
     public override int ModifyCardPlayCount(CardModel card, Creature? target, int playCount) =>
-        card == _weapon ? playCount + Amount : playCount;
+        card == _weapon ? playCount + 1 : playCount;
 
     public override Task AfterModifyingCardPlayCount(CardModel card)
     {
@@ -151,9 +150,8 @@ public sealed class ArmsDealerPower : ChamberPower
 {
     public override async Task AfterCardExhausted(PlayerChoiceContext context, CardModel card, bool causedByEthereal)
     {
-        if (card.Owner != Owner.Player) return;
+        if (card is not BespokeWeapon || card.Owner != Owner.Player) return;
         await ChamberCombat.Credit(card.Owner, 250 * Amount, context);
-        if (card is BespokeWeapon) await ValoCombatDirector.AddUltDirectAsync(card.Owner, Amount, context);
     }
 }
 

@@ -58,10 +58,9 @@ public sealed class AirbornePower : StSValoModPower
         var player = Owner.Player;
         if (player == null) return;
         var flags = ValoPlayerData.GetTurnFlags(player);
-        if (AirborneRules.CanGrantUlt(Amount > 0, flags.GainedAirborneThisTurn))
+        if (AirborneRules.IsFirstGain(Amount > 0, flags.GainedAirborneThisTurn))
         {
             flags.GainedAirborneThisTurn = true;
-            await ValoCombatDirector.AddUltDirectAsync(player, 1, choiceContext);
         }
 
         var riding = Owner.GetPower<WindRidingPower>();

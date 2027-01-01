@@ -101,7 +101,7 @@ public sealed class EyeLevel() : FadeCard(1, CardType.Skill, CardRarity.Common, 
 public sealed class FirstLight() : FadeCard(1, CardType.Skill, CardRarity.Common, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Decay", 7)];
+        [new IntVar("Decay", 5)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {

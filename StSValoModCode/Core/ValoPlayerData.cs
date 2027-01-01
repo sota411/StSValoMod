@@ -112,11 +112,11 @@ public sealed class CombatTurnFlags
     public int VipDraws { get; set; }
     public bool Retained { get; set; }
     public bool PlayedRendezvous { get; set; }
-    public bool FirstBloodUsed { get; set; }
     public int SlowTriggers { get; set; }
     public int DebuffsStopped { get; set; }
     public bool PlayedSkillThisTurn { get; set; }
-    public bool DiscardedThisTurn { get; set; }
+    public int DiscardsThisTurn { get; set; }
+    public bool DiscardedThisTurn => DiscardsThisTurn > 0;
     public bool UsedTailwindThisTurn { get; set; }
     public bool GainedAirborneThisTurn { get; set; }
     public int WindRidingTriggersThisTurn { get; set; }
@@ -153,10 +153,10 @@ public sealed class CombatTurnFlags
         HushMoneyUsed = false;
         PrecisionUsed = DiscountUsed = false;
         EndTurnDamage = 0;
-        ResolvingKeptWeapons = Intercepting = Retained = PlayedRendezvous = FirstBloodUsed = false;
+        ResolvingKeptWeapons = Intercepting = Retained = PlayedRendezvous = false;
         VipDraws = SlowTriggers = DebuffsStopped = 0;
         PlayedSkillThisTurn = false;
-        DiscardedThisTurn = false;
+        DiscardsThisTurn = 0;
         UsedTailwindThisTurn = false;
         GainedAirborneThisTurn = false;
         WindRidingTriggersThisTurn = 0;

@@ -20,7 +20,7 @@ public sealed class ReconState
 
     public bool TryReturn()
     {
-        if (Returns >= 2) return false;
+        if (Returns >= 1) return false;
         Returns++;
         return true;
     }
@@ -29,13 +29,13 @@ public sealed class ReconState
 public static class NightmareRules
 {
     public static int UnsealDecay(int unsealedThisTurn, int trail, int haze, bool abyssal) =>
-        haze + (unsealedThisTurn == 1 ? trail + (abyssal ? 2 : 0) : 0);
+        unsealedThisTurn == 1 ? Math.Min(5, trail) + (abyssal ? 2 : 0) : 0;
 
     public static bool Executes(int hp, int decay) => hp > 0 && hp <= decay;
     public static int Remaining(int decay, bool haze, bool markedWithOdin)
     {
         if (markedWithOdin || decay == 0) return decay;
-        if (haze) return decay - decay / 4;
+        if (haze) return decay - Math.Max(1, decay / 4);
         return decay - Math.Max(1, (int)(decay * 2L / 5));
     }
 

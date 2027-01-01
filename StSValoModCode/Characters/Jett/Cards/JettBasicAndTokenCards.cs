@@ -84,7 +84,7 @@ public sealed class Cloudburst() : JettCardBase(1, CardType.Skill, CardRarity.Ba
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new BlockVar(7m, ValueProp.Move),
+        new BlockVar(5m, ValueProp.Move),
         new PowerVar<WeakPower>(1m)
     ];
 

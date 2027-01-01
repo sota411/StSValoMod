@@ -20,7 +20,7 @@ public sealed class EverettLindeFlash() : ChamberCard(3, CardType.Attack, CardRa
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [BespokeWeapon.RuleTip];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(24, ValueProp.Move)];
+        [new DamageVar(20, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -28,7 +28,7 @@ public sealed class EverettLindeFlash() : ChamberCard(3, CardType.Attack, CardRa
         await ChamberCombat.FireWeapons(Owner, context);
     }
 
-    protected override void OnUpgrade() => DynamicVars["Damage"].UpgradeValueBy(8);
+    protected override void OnUpgrade() => DynamicVars["Damage"].UpgradeValueBy(7);
 }
 
 public sealed class FabronsMasterpiece() : ChamberCard(2, CardType.Power, CardRarity.Rare, TargetType.Self)
@@ -47,13 +47,12 @@ public sealed class FabronsMasterpiece() : ChamberCard(2, CardType.Power, CardRa
 public sealed class KillshotStance() : ChamberCard(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(24, ValueProp.Move), new EnergyVar(2)];
+        [new DamageVar(20, ValueProp.Move), new EnergyVar(2)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
         if (!await Attack(context, play)) return;
         await PlayerCmd.GainEnergy(DynamicVars.Energy.IntValue, Owner);
-        await CardPileCmd.Draw(context, 2, Owner);
     }
 
     protected override void OnUpgrade() => DynamicVars["Damage"].UpgradeValueBy(6);
@@ -75,13 +74,12 @@ public sealed class FlawlessSetup() : ChamberCard(2, CardType.Skill, CardRarity.
     protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }
 
-public sealed class BlackCard() : ChamberCard(2, CardType.Power, CardRarity.Rare, TargetType.Self)
+public sealed class BlackCard() : ChamberCard(1, CardType.Power, CardRarity.Rare, TargetType.Self)
 {
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        await Credit(context, 500);
-        await Gain<BlackCardPower>(context, 500);
+        await Gain<BlackCardPower>(context, 250);
     }
 
     protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
@@ -93,7 +91,7 @@ public sealed class GoldenBullet() : ChamberCard(1, CardType.Attack, CardRarity.
         [HoverTipFactory.FromCard<HeadhunterRound>()];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new CalculationBaseVar(18m),
+        new CalculationBaseVar(6m),
         new ExtraDamageVar(4m),
         new CalculatedDamageVar(ValueProp.Move).WithMultiplier(static (card, _) =>
             card.CombatState == null ? 0 : CombatManager.Instance.History.CardPlaysStarted.Count(e =>
@@ -109,7 +107,7 @@ public sealed class GoldenBullet() : ChamberCard(1, CardType.Attack, CardRarity.
 
     protected override void OnUpgrade()
     {
-        DynamicVars["CalculationBase"].UpgradeValueBy(4);
+        DynamicVars["CalculationBase"].UpgradeValueBy(3);
         DynamicVars["ExtraDamage"].UpgradeValueBy(1);
     }
 }
@@ -189,7 +187,7 @@ public sealed class LastManStanding() : ChamberCard(1, CardType.Skill, CardRarit
     public override bool GainsBlock => true;
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(18, ValueProp.Move), new IntVar("Hit", 10)];
+        [new BlockVar(16, ValueProp.Move), new IntVar("Hit", 6)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -200,7 +198,7 @@ public sealed class LastManStanding() : ChamberCard(1, CardType.Skill, CardRarit
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Block"].UpgradeValueBy(7);
+        DynamicVars["Block"].UpgradeValueBy(6);
         DynamicVars["Hit"].UpgradeValueBy(5);
     }
 }
@@ -209,24 +207,24 @@ public sealed class OmegaDeal() : ChamberCard(0, CardType.Skill, CardRarity.Rare
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Creds", 1000)];
+        [new IntVar("Creds", 250)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        await CreatureCmd.Damage(context, Owner.Creature, 5, ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.Move, this, play);
+        await CreatureCmd.Damage(context, Owner.Creature, 2, ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.Move, this, play);
         if (Owner.Creature.IsDead) return;
         await Credit(context, Value("Creds"));
-        await CardPileCmd.Draw(context, 2, Owner);
+        await CardPileCmd.Draw(context, 1, Owner);
     }
 
-    protected override void OnUpgrade() => DynamicVars["Creds"].UpgradeValueBy(500);
+    protected override void OnUpgrade() => DynamicVars["Creds"].UpgradeValueBy(250);
 }
 
 public sealed class HighRoller() : ChamberCard(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
 {
     protected override bool IsPlayable => Owner != null && BlackCardPower.CanPay(Owner, 500);
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(6, ValueProp.Move)];
+        [new DamageVar(4, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -235,7 +233,7 @@ public sealed class HighRoller() : ChamberCard(2, CardType.Attack, CardRarity.Ra
         await BlackCardPower.Pay(Owner, 500, context);
     }
 
-    protected override void OnUpgrade() => DynamicVars["Damage"].UpgradeValueBy(2);
+    protected override void OnUpgrade() => DynamicVars["Damage"].UpgradeValueBy(1);
 }
 
 public sealed class PrecisionEngineering() : ChamberCard(2, CardType.Power, CardRarity.Rare, TargetType.Self)
@@ -254,16 +252,13 @@ public sealed class PrecisionEngineering() : ChamberCard(2, CardType.Power, Card
 public sealed class PostPlantLockdown() : ChamberCard(2, CardType.Skill, CardRarity.Rare, TargetType.AllEnemies)
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
-    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [HoverTipFactory.FromPower<TrademarkPower>()];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Turns", 3)];
+        [new IntVar("Turns", 2)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
         await PowerCmd.Apply<WeakPower>(context, CombatState!.HittableEnemies, Value("Turns"), Owner.Creature, this);
         await PowerCmd.Apply<VulnerablePower>(context, CombatState.HittableEnemies, Value("Turns"), Owner.Creature, this);
-        await Gain<TrademarkPower>(context, 2);
     }
 
     protected override void OnUpgrade() => DynamicVars["Turns"].UpgradeValueBy(1);
@@ -273,22 +268,16 @@ public sealed class Showtime() : ChamberCard(1, CardType.Skill, CardRarity.Rare,
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Ult", 4), new IntVar("Cards", 3), new EnergyVar(3)];
+        [new IntVar("Ult", 3)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        if (ValoPlayerData.GetUlt(Owner).PendingUlt || Hand.Any(c => c is TourDeForce))
-        {
-            await PlayerCmd.GainEnergy(DynamicVars.Energy.IntValue, Owner);
-            await CardPileCmd.Draw(context, Value("Cards"), Owner);
-        }
-        else await ValoCombatDirector.AddUltDirectAsync(Owner, Value("Ult"), context);
+        await ValoCombatDirector.AddUltDirectAsync(Owner, Value("Ult"), context);
     }
 
     protected override void OnUpgrade()
     {
         DynamicVars["Ult"].UpgradeValueBy(1);
-        DynamicVars["Cards"].UpgradeValueBy(1);
     }
 }
 
@@ -317,7 +306,7 @@ public sealed class GracefulExit() : ChamberCard(2, CardType.Skill, CardRarity.R
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(16, ValueProp.Move), new IntVar("Hit", 12)];
+        [new BlockVar(14, ValueProp.Move), new IntVar("Hit", 12)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -332,7 +321,7 @@ public sealed class GracefulExit() : ChamberCard(2, CardType.Skill, CardRarity.R
     }
 }
 
-public sealed class ArmsDealer() : ChamberCard(2, CardType.Power, CardRarity.Rare, TargetType.Self)
+public sealed class ArmsDealer() : ChamberCard(1, CardType.Power, CardRarity.Rare, TargetType.Self)
 {
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [BespokeWeapon.RuleTip];

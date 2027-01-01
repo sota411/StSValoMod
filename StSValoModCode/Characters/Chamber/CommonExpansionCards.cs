@@ -17,7 +17,7 @@ namespace StSValoMod.StSValoModCode.Characters.Chamber;
 public sealed class DryPeek() : ChamberCard(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(9, ValueProp.Move)];
+        [new DamageVar(7, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -33,13 +33,12 @@ public sealed class ShoulderPeek() : ChamberCard(1, CardType.Skill, CardRarity.C
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(6, ValueProp.Move)];
+        [new BlockVar(5, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
         await Block(play);
         await CardPileCmd.Draw(context, 1, Owner);
-        await ChamberCombat.SelectToKeep(context, Owner, this);
     }
 
     protected override void OnUpgrade() => DynamicVars["Block"].UpgradeValueBy(3);
@@ -49,7 +48,7 @@ public sealed class EcoAdjustment() : ChamberCard(1, CardType.Skill, CardRarity.
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(7, ValueProp.Move), new IntVar("Creds", 250)];
+        [new BlockVar(6, ValueProp.Move), new IntVar("Creds", 250)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -59,7 +58,7 @@ public sealed class EcoAdjustment() : ChamberCard(1, CardType.Skill, CardRarity.
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Block"].UpgradeValueBy(2);
+        DynamicVars["Block"].UpgradeValueBy(3);
         DynamicVars["Creds"].UpgradeValueBy(250);
     }
 }
@@ -69,12 +68,13 @@ public sealed class CoverFire() : ChamberCard(1, CardType.Attack, CardRarity.Com
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [HoverTipFactory.FromPower<InterceptPower>()];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(7, ValueProp.Move), new IntVar("Counter", 3)];
+        [new DamageVar(6, ValueProp.Move), new IntVar("Counter", 3)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        await Attack(context, play);
-        await Gain<InterceptPower>(context, Value("Counter"));
+        int intercept = Owner.Creature.GetPowerAmount<InterceptPower>();
+        await Attack(context, play, damage: DynamicVars.Damage.BaseValue + Math.Min(intercept, IsUpgraded ? 14 : 10));
+        if (intercept == 0) await Gain<InterceptPower>(context, Value("Counter"));
     }
 
     protected override void OnUpgrade()
@@ -105,7 +105,7 @@ public sealed class SaveRound() : ChamberCard(1, CardType.Skill, CardRarity.Comm
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [BespokeWeapon.RuleTip];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(10, ValueProp.Move)];
+        [new BlockVar(8, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -128,7 +128,6 @@ public sealed class OneWaySetup() : ChamberCard(1, CardType.Skill, CardRarity.Co
     {
         await Block(play);
         await PowerCmd.Apply<WeakPower>(context, CombatState!.HittableEnemies, 1, Owner.Creature, this);
-        await ChamberCombat.Defend(Owner, context, trap: false);
     }
 
     protected override void OnUpgrade() => DynamicVars["Block"].UpgradeValueBy(3);
@@ -139,7 +138,7 @@ public sealed class SurgicalShot() : ChamberCard(1, CardType.Attack, CardRarity.
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [HoverTipFactory.FromCard<HeadhunterRound>()];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(10, ValueProp.Move)];
+        [new DamageVar(8, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -147,5 +146,5 @@ public sealed class SurgicalShot() : ChamberCard(1, CardType.Attack, CardRarity.
             await Armory.Deal(Owner, ModelDb.Card<HeadhunterRound>(), context);
     }
 
-    protected override void OnUpgrade() => DynamicVars["Damage"].UpgradeValueBy(4);
+    protected override void OnUpgrade() => DynamicVars["Damage"].UpgradeValueBy(3);
 }

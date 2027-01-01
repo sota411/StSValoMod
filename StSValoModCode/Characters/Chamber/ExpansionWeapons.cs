@@ -53,7 +53,7 @@ public sealed class OniFrenzy() : BespokeWeapon(1, TargetType.RandomEnemy)
     protected override IEnumerable<IHoverTip> WeaponHoverTips =>
         [HoverTipFactory.FromCard<HeadhunterRound>()];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(3, ValueProp.Move)];
+        [new DamageVar(2, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -68,7 +68,7 @@ public sealed class SovereignGhost() : BespokeWeapon(1, TargetType.AllEnemies, C
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(8, ValueProp.Move)];
+        [new BlockVar(6, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -82,7 +82,7 @@ public sealed class SovereignGhost() : BespokeWeapon(1, TargetType.AllEnemies, C
 public sealed class IonSpectre() : BespokeWeapon(1)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(5, ValueProp.Move), new IntVar("Shield", 5)];
+        [new DamageVar(4, ValueProp.Move), new IntVar("Shield", 3)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -98,7 +98,7 @@ public sealed class IonSpectre() : BespokeWeapon(1)
     protected override void OnUpgrade()
     {
         DynamicVars.Damage.UpgradeValueBy(2);
-        DynamicVars["Shield"].UpgradeValueBy(2);
+        DynamicVars["Shield"].UpgradeValueBy(1);
     }
 }
 
@@ -123,7 +123,7 @@ public sealed class OverdriveBucky() : BespokeWeapon(1, TargetType.AllEnemies)
     protected override IEnumerable<IHoverTip> WeaponHoverTips =>
         [HoverTipFactory.FromPower<InterceptPower>()];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(7, ValueProp.Move), new IntVar("Counter", 4)];
+        [new DamageVar(6, ValueProp.Move), new IntVar("Counter", 2)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -134,7 +134,6 @@ public sealed class OverdriveBucky() : BespokeWeapon(1, TargetType.AllEnemies)
     protected override void OnUpgrade()
     {
         DynamicVars.Damage.UpgradeValueBy(3);
-        DynamicVars["Counter"].UpgradeValueBy(2);
     }
 }
 
@@ -166,7 +165,6 @@ public sealed class GaiasVengeanceGhost() : BespokeWeapon(1, TargetType.Self)
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
         await Block(play);
-        await CardPileCmd.Draw(context, 1, Owner);
         if (Hand.Any(c => c != this))
             await ChamberCombat.SelectToKeep(context, Owner, this);
     }
@@ -211,15 +209,12 @@ public sealed class RuinationGhost() : BespokeWeapon(1, TargetType.AnyEnemy, Car
 
 public sealed class PreludeToChaosStinger() : BespokeWeapon(1, TargetType.RandomEnemy)
 {
-    protected override IEnumerable<IHoverTip> WeaponHoverTips =>
-        [HoverTipFactory.FromPower<UltChargePower>()];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new DamageVar(4, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
         await Attack(context, play, 3);
-        await ValoCombatDirector.AddUltDirectAsync(Owner, 1, context);
     }
 
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(1);
@@ -269,7 +264,7 @@ public sealed class ReaverVandal() : BespokeWeapon(2)
 public sealed class ChronoVoidJudge() : BespokeWeapon(2, TargetType.AllEnemies)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(7, ValueProp.Move)];
+        [new DamageVar(6, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -277,7 +272,7 @@ public sealed class ChronoVoidJudge() : BespokeWeapon(2, TargetType.AllEnemies)
         await PowerCmd.Apply<WeakPower>(context, CombatState!.HittableEnemies, 1, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2);
 }
 
 public sealed class MystbloomPhantom() : BespokeWeapon(2, TargetType.Self)
@@ -290,8 +285,6 @@ public sealed class MystbloomPhantom() : BespokeWeapon(2, TargetType.Self)
     {
         await Block(play);
         await CardPileCmd.Draw(context, 2, Owner);
-        if (Hand.Any(c => c != this))
-            await ChamberCombat.SelectToKeep(context, Owner, this);
     }
 
     protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(4);
@@ -308,8 +301,7 @@ public sealed class ForsakenVandal() : BespokeWeapon(2)
     {
         ArgumentNullException.ThrowIfNull(play.Target);
         await Attack(context, play);
-        await Armory.Deal(Owner, ModelDb.Card<HeadhunterRound>(), context, count: 2);
-        await ChamberCombat.Defend(Owner, context, trap: false);
+        await Armory.Deal(Owner, ModelDb.Card<HeadhunterRound>(), context, count: 1);
     }
 
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(5);

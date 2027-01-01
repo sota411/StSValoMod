@@ -18,7 +18,7 @@
   "STSVALOMOD-CHAMBER_CHARACTER.title": "チェンバー",
   "STSVALOMOD-CHAMBER_CHARACTER.titleObject": "チェンバー",
   "STSVALOMOD-CHAMBER_CHARACTER.shortTitle": "チェンバー",
-  "STSVALOMOD-CHAMBER_CHARACTER.description": "罠と迎撃を操る武器デザイナー。保留した特注武器は次のターン開始時に無料で自動プレイ。",
+  "STSVALOMOD-CHAMBER_CHARACTER.description": "罠と迎撃を操る武器デザイナー。保留した特注武器は次のターンに元コスト合計2まで自動で使う。",
   "STSVALOMOD-CHAMBER_CHARACTER.pronounObject": "彼",
   "STSVALOMOD-CHAMBER_CHARACTER.possessiveAdjective": "彼の",
   "STSVALOMOD-CHAMBER_CHARACTER.pronounPossessive": "彼のもの",

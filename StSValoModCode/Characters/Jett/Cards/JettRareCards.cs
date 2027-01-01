@@ -18,7 +18,7 @@ public sealed class AceClutch() : JettCardBase(2, CardType.Attack, CardRarity.Ra
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(24m, ValueProp.Move),
+        new DamageVar(20m, ValueProp.Move),
         new EnergyVar(1),
         new IntVar("Bonus", 3m)
     ];
@@ -43,7 +43,7 @@ public sealed class AceClutch() : JettCardBase(2, CardType.Attack, CardRarity.Ra
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(8m);
+        DynamicVars.Damage.UpgradeValueBy(7m);
         DynamicVars["Bonus"].UpgradeValueBy(2m);
     }
 }
@@ -125,23 +125,11 @@ public sealed class SkyHigh() : JettCardBase(2, CardType.Attack, CardRarity.Rare
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(18m, ValueProp.Move),
+        new DamageVar(10m, ValueProp.Move),
         new IntVar("PerAir", 5m)
     ];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<AirbornePower>()];
-
-    public override bool TryModifyEnergyCostInCombat(MegaCrit.Sts2.Core.Models.CardModel card, decimal originalCost, out decimal modifiedCost)
-    {
-        modifiedCost = originalCost;
-        if (card != this || Owner?.Creature == null) return false;
-        if (Owner.Creature.HasPower<AirbornePower>())
-        {
-            modifiedCost = 1m;
-            return true;
-        }
-        return false;
-    }
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -149,7 +137,7 @@ public sealed class SkyHigh() : JettCardBase(2, CardType.Attack, CardRarity.Rare
 
         if (CombatState != null)
         {
-            decimal total = DynamicVars.Damage.BaseValue + consumed * DynamicVars["PerAir"].BaseValue;
+            decimal total = DynamicVars.Damage.BaseValue + Math.Min(5, consumed) * DynamicVars["PerAir"].BaseValue;
             await DamageCmd.Attack(total).FromCard(this, cardPlay)
                 .TargetingAllOpponents(CombatState).WithHitFx("vfx/vfx_heavy_blunt").Execute(choiceContext);
         }
@@ -157,7 +145,7 @@ public sealed class SkyHigh() : JettCardBase(2, CardType.Attack, CardRarity.Rare
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(6m);
+        DynamicVars.Damage.UpgradeValueBy(4m);
         DynamicVars["PerAir"].UpgradeValueBy(2m);
     }
 }
@@ -166,30 +154,18 @@ public sealed class BuyForTeam() : JettCardBase(0, CardType.Skill, CardRarity.Ra
 {
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
     [
-        HoverTipFactory.FromPower<ValoEconomyPower>(),
-        HoverTipFactory.FromPower<PlatingPower>()
+        HoverTipFactory.FromPower<ValoEconomyPower>()
     ];
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("Creds", 2000m)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("Creds", 250m)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        ValoPlayerData.GetCreds(Owner).AddCreds((int)DynamicVars["Creds"].BaseValue);
+        ValoPlayerData.GetCreds(Owner).AddCardIncome((int)DynamicVars["Creds"].BaseValue);
         ValoPlayerData.PersistCreds(Owner);
         await BuyMenuHelper.OpenBuyMenuAsync(Owner, choiceContext);
-
-        if (CombatState != null && CombatState.Players.Count > 1)
-        {
-            foreach (var ally in CombatState.Players)
-            {
-                if (ally != Owner && ally.Creature.IsAlive)
-                {
-                    await PowerCmd.Apply<PlatingPower>(choiceContext, ally.Creature, 4m, Owner.Creature, this);
-                }
-            }
-        }
     }
 
-    protected override void OnUpgrade() => DynamicVars["Creds"].UpgradeValueBy(1000m);
+    protected override void OnUpgrade() => DynamicVars["Creds"].UpgradeValueBy(250m);
 }

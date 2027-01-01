@@ -88,20 +88,13 @@ public sealed class WeaponRequest() : ChamberCard(0, CardType.Skill, CardRarity.
 {
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [BespokeWeapon.RuleTip];
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
-    protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Creds", 1000)];
+    protected override bool IsPlayable => Owner != null && BlackCardPower.CanPay(Owner, 1000);
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        if (!await BlackCardPower.Pay(Owner, 1000, context))
-        {
-            await Credit(context, Value("Creds"));
-            return;
-        }
-        await Armory.Choose(context, Owner, Armory.Standard(4, 4), true, true);
+        if (!await BlackCardPower.Pay(Owner, 1000, context)) return;
+        await Armory.Choose(context, Owner, Armory.Standard(4, 4), IsUpgraded, true);
     }
-
-    protected override void OnUpgrade() => DynamicVars["Creds"].UpgradeValueBy(500);
 }
 
 public sealed class TheyAreSoDead() : ChamberCard(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
@@ -109,7 +102,7 @@ public sealed class TheyAreSoDead() : ChamberCard(2, CardType.Attack, CardRarity
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [HoverTipFactory.FromPower<UltChargePower>()];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(24, ValueProp.Move | ValueProp.Unblockable)];
+        [new DamageVar(20, ValueProp.Move | ValueProp.Unblockable)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -118,8 +111,7 @@ public sealed class TheyAreSoDead() : ChamberCard(2, CardType.Attack, CardRarity
         await Pierce(context, play);
         if (!vulnerable) return;
         await ValoCombatDirector.AddUltDirectAsync(Owner, 2, context);
-        await Credit(context, 1000);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(8);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(7);
 }

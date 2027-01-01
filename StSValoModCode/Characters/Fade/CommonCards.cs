@@ -15,7 +15,7 @@ namespace StSValoMod.StSValoModCode.Characters.Fade;
 public sealed class StareIntoTheDark() : PlayableNightmare(2, CardType.Attack, CardRarity.Common, TargetType.AllEnemies)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(10, ValueProp.Move), new IntVar("Weak", 1), new IntVar("Bonus", 4)];
+        [new DamageVar(10, ValueProp.Move), new IntVar("Weak", 1), new IntVar("Bonus", 6)];
 
     protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
     {
@@ -26,7 +26,7 @@ public sealed class StareIntoTheDark() : PlayableNightmare(2, CardType.Attack, C
         }
     }
 
-    protected override async Task UnsealBonus(PlayerChoiceContext context, Creature? target)
+    protected override async Task UnsealEffect(PlayerChoiceContext context, Creature? target)
     {
         foreach (var enemy in Enemies)
         {
@@ -39,14 +39,14 @@ public sealed class StareIntoTheDark() : PlayableNightmare(2, CardType.Attack, C
     {
         DynamicVars["Damage"].UpgradeValueBy(3);
         DynamicVars["Weak"].UpgradeValueBy(1);
-        DynamicVars["Bonus"].UpgradeValueBy(1);
+        DynamicVars["Bonus"].UpgradeValueBy(3);
     }
 }
 
 public sealed class ProwlerAmbush() : FadeCard(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(7, ValueProp.Move), new IntVar("Bonus", 6), new IntVar("Amount", 1)];
+        [new DamageVar(6, ValueProp.Move), new IntVar("Bonus", 5), new IntVar("Amount", 1)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -87,7 +87,7 @@ public sealed class IfINeverSleep() : FadeCard(1, CardType.Skill, CardRarity.Com
 public sealed class FollowTheTrail() : FadeCard(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(8, ValueProp.Move), new IntVar("Trail", 1)];
+        [new DamageVar(7, ValueProp.Move), new IntVar("Trail", 1)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -108,7 +108,7 @@ public sealed class NightmareSnare() : FadeCard(1, CardType.Skill, CardRarity.Co
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(6, ValueProp.Move), new IntVar("Decay", 5)];
+        [new BlockVar(5, ValueProp.Move), new IntVar("Decay", 4)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -162,7 +162,7 @@ public sealed class SleeplessNight() : PlayableNightmare(2, CardType.Skill, Card
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(11, ValueProp.Move), new IntVar("Bonus", 3)];
+        [new BlockVar(11, ValueProp.Move), new IntVar("Bonus", 8)];
 
     protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
     {
@@ -170,16 +170,15 @@ public sealed class SleeplessNight() : PlayableNightmare(2, CardType.Skill, Card
         await Apply<DrawCardsNextTurnPower>(context, Owner.Creature, 1);
     }
 
-    protected override async Task UnsealBonus(PlayerChoiceContext context, Creature? target)
+    protected override async Task UnsealEffect(PlayerChoiceContext context, Creature? target)
     {
         await CreatureCmd.GainBlock(Owner.Creature, Value("Bonus"), ValueProp.Move, null);
-        await Trail(context, PriorityTarget);
     }
 
     protected override void OnUpgrade()
     {
         DynamicVars["Block"].UpgradeValueBy(3);
-        DynamicVars["Bonus"].UpgradeValueBy(1);
+        DynamicVars["Bonus"].UpgradeValueBy(3);
     }
 }
 
@@ -187,7 +186,7 @@ public sealed class CreepingGloom() : NightmareCard(-1, CardType.Skill, CardRari
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Unplayable];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Decay", 7)];
+        [new IntVar("Decay", 6)];
 
     internal override async Task OnUnsealed(PlayerChoiceContext context)
     {
@@ -205,7 +204,7 @@ public sealed class CreepingGloom() : NightmareCard(-1, CardType.Skill, CardRari
 public sealed class ColdBlackmail() : FadeCard(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(9, ValueProp.Move), new EnergyVar(1)];
+        [new DamageVar(7, ValueProp.Move), new EnergyVar(1)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -255,7 +254,7 @@ public sealed class NightmareOrb() : FadeCard(1, CardType.Skill, CardRarity.Comm
 
 public sealed class DoublePeek() : FadeCard(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(8, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(6, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {

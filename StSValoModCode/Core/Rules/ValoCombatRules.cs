@@ -76,9 +76,9 @@ public sealed class CredsState
 
     public static int GetVictoryBaseReward(VictoryType type) => type switch
     {
-        VictoryType.Regular => 500,
-        VictoryType.Elite => 1000,
-        VictoryType.Boss => 1500,
+        VictoryType.Regular => 250,
+        VictoryType.Elite => 500,
+        VictoryType.Boss => 1000,
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
     };
 
@@ -86,9 +86,20 @@ public sealed class CredsState
 
     public void ResetCombatCounters()
     {
+        CardIncome = 0;
         BuyBonusTriggeredThisCombat = false;
         InitialBuyCompletedThisCombat = false;
         EquippedWeapon = WeaponTier.Eco;
+    }
+
+    public const int CardIncomeCap = 500;
+    public int CardIncome { get; private set; }
+
+    public int AddCardIncome(int amount)
+    {
+        int gained = AddCreds(Math.Min(amount, CardIncomeCap - CardIncome));
+        CardIncome += gained;
+        return gained;
     }
 
     public int AddCreds(int amount)
@@ -147,7 +158,7 @@ public sealed class EntryFlaggerState
 {
     public const int DefaultThreshold = 2;
     public const int JettDiffThreshold = 1;
-    public const int MaxRechargesPerTurn = 3;
+    public const int MaxRechargesPerTurn = 1;
     public const int SingleHitHpThreshold = 10;
 
     public int Count { get; private set; }
@@ -197,7 +208,7 @@ public sealed class EntryFlaggerState
             triggered++;
         }
 
-        // Prevent banking excess progress beyond cap so hitting cap doesn't dump 3 instant recharges next turn
+        // Prevent banking excess progress beyond cap so hitting cap doesn't trigger instant recharges next turn
         if (RechargesThisTurn >= MaxRechargesPerTurn && Count >= threshold)
         {
             Count = threshold - 1;
@@ -223,6 +234,8 @@ public sealed class UltChargeState
     public bool PendingUlt { get; private set; }
     public bool BonusTriggerUsedThisTurn { get; private set; }
     private bool _readyAnnounced;
+    private int _natural;
+    private bool _nightmareUsed;
 
     public UltChargeState(int threshold = 6)
     {
@@ -234,12 +247,16 @@ public sealed class UltChargeState
     {
         Charge = 0;
         PendingUlt = false;
+        _natural = 0;
+        _nightmareUsed = false;
         BonusTriggerUsedThisTurn = false;
         _readyAnnounced = false;
     }
 
     public void ResetTurn()
     {
+        _natural = 0;
+        _nightmareUsed = false;
         BonusTriggerUsedThisTurn = false;
     }
 
@@ -248,20 +265,34 @@ public sealed class UltChargeState
         if (!isMine || BonusTriggerUsedThisTurn) return false;
         if (!brokeBlock && hpLost < SingleHitHpThreshold) return false;
         BonusTriggerUsedThisTurn = true;
-        return AddDirect(1);
+        return AddNatural(1);
     }
 
     public bool OnDirectBlockBreak(bool isMine)
     {
         if (!isMine || BonusTriggerUsedThisTurn) return false;
         BonusTriggerUsedThisTurn = true;
-        return AddDirect(1);
+        return AddNatural(1);
     }
 
     public bool OnKill(bool isEligibleEnemy, bool isPrimary = true)
     {
         if (!isEligibleEnemy) return false;
-        return AddDirect(isPrimary ? 2 : 1);
+        return AddNatural(isPrimary ? 2 : 1);
+    }
+
+    public bool OnNightmare()
+    {
+        if (_nightmareUsed) return false;
+        _nightmareUsed = true;
+        return AddNatural(1);
+    }
+
+    private bool AddNatural(int amount)
+    {
+        int gain = Math.Min(amount, 2 - _natural);
+        _natural += gain;
+        return gain > 0 && AddDirect(gain);
     }
 
     public bool AddDirect(int amount)
@@ -348,7 +379,7 @@ public static class AirborneRules
     public static int AttackBonus(int stacks, bool hasUpdraftBoots)
     {
         if (stacks <= 0) return 0;
-        return hasUpdraftBoots ? 4 : 2;
+        return hasUpdraftBoots ? 2 : 1;
     }
 
     public static int DecayAtTurnEnd(int stacks, bool driftActive, bool permanent)
@@ -370,9 +401,9 @@ public static class AirborneRules
         return currentStacks <= 0 ? 1 : currentStacks * 2;
     }
 
-    public static bool CanGrantUlt(bool hasAirborne, bool alreadyGrantedThisTurn)
+    public static bool IsFirstGain(bool hasAirborne, bool alreadyGainedThisTurn)
     {
-        return hasAirborne && !alreadyGrantedThisTurn;
+        return hasAirborne && !alreadyGainedThisTurn;
     }
 }
 
@@ -381,7 +412,7 @@ public static class KunaiReloadRules
     // Includes the killing Kunai itself because AfterCardPlayed runs after AfterDeath.
     public static int ComputeReloadCount(int kunaiPlayedThisTurn, int kunaiReloadedThisTurn)
     {
-        return Math.Max(0, kunaiPlayedThisTurn + 1 - kunaiReloadedThisTurn);
+        return kunaiReloadedThisTurn == 0 ? Math.Min(2, kunaiPlayedThisTurn + 1) : 0;
     }
 }
 
@@ -408,7 +439,7 @@ public sealed class DefenseState
 
     public bool TryRecharge()
     {
-        if (_returns >= 2) return false;
+        if (_returns >= 1) return false;
         _returns++;
         return true;
     }

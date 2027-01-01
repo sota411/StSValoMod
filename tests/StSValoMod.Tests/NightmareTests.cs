@@ -12,7 +12,7 @@ public class NightmareTests
         var b = new ReconState();
         Assert.False(a.Progress());
         Assert.True(a.Progress());
-        Assert.True(a.TryReturn());
+        Assert.False(a.TryReturn());
         Assert.False(a.Progress());
         Assert.False(a.Progress());
         Assert.False(a.TryReturn());
@@ -26,10 +26,11 @@ public class NightmareTests
     [InlineData(1, 0, 0, false, 0)]
     [InlineData(1, 1, 0, false, 1)]
     [InlineData(1, 3, 0, false, 3)]
-    [InlineData(1, 3, 2, true, 7)]
-    [InlineData(2, 3, 2, true, 2)]
+    [InlineData(1, 3, 2, true, 5)]
+    [InlineData(1, 10, 0, false, 5)]
+    [InlineData(2, 3, 2, true, 0)]
     [InlineData(2, 3, 0, false, 0)]
-    public void TrailAndAbyssalApplyOnceButHazeRepeats(int count, int trail, int haze, bool abyssal, int expected)
+    public void TrailCapsAtFiveAndHazeOnlyAffectsDecay(int count, int trail, int haze, bool abyssal, int expected)
     {
         Assert.Equal(expected, NightmareRules.UnsealDecay(count, trail, haze, abyssal));
     }

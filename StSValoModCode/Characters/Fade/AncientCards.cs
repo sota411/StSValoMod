@@ -16,7 +16,7 @@ public sealed class NightmareHound() : FadeCard(1, CardType.Attack, CardRarity.A
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Innate, CardKeyword.Retain];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(10, ValueProp.Move), new IntVar("Bonus", 12), new IntVar("Decay", 5)];
+        [new DamageVar(9, ValueProp.Move), new IntVar("Bonus", 8), new IntVar("Decay", 5)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -35,7 +35,7 @@ public sealed class NightmareHound() : FadeCard(1, CardType.Attack, CardRarity.A
     protected override void OnUpgrade()
     {
         DynamicVars["Damage"].UpgradeValueBy(3);
-        DynamicVars["Bonus"].UpgradeValueBy(4);
+        DynamicVars["Bonus"].UpgradeValueBy(3);
         DynamicVars["Decay"].UpgradeValueBy(2);
     }
 }
@@ -52,8 +52,10 @@ public sealed class HeavyPrice() : PlayableNightmare(2, CardType.Attack, CardRar
         await Attack(context, play, enemy: target);
     }
 
-    protected override async Task UnsealBonus(PlayerChoiceContext context, Creature? target)
+    protected override async Task UnsealEffect(PlayerChoiceContext context, Creature? target)
     {
+        await BaseEffect(context, null, target);
+        if (!Owner.Creature.IsAlive) return;
         DynamicVars["Unseals"].BaseValue++;
         DynamicVars.Damage.BaseValue = NightmareRules.Price(Value("Unseals"));
         await CreatureCmd.Damage(context, Owner.Creature, 5, ValueProp.Unpowered | ValueProp.Unblockable, Owner.Creature, this, null);

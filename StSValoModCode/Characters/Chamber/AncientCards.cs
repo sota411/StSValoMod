@@ -15,22 +15,19 @@ public sealed class GoldenPerimeter() : ChamberCard(1, CardType.Skill, CardRarit
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(12, ValueProp.Move), new IntVar("Traps", 2), new IntVar("Counter", 8)];
+        [new BlockVar(12, ValueProp.Move), new IntVar("Traps", 2)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [HoverTipFactory.FromPower<TrademarkPower>(), HoverTipFactory.FromPower<InterceptPower>()];
+        [HoverTipFactory.FromPower<TrademarkPower>()];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
         await Block(play);
         await Gain<TrademarkPower>(context, Value("Traps"));
-        await Gain<InterceptPower>(context, Value("Counter"));
     }
 
     protected override void OnUpgrade()
     {
         DynamicVars.Block.UpgradeValueBy(4);
-        DynamicVars["Traps"].UpgradeValueBy(1);
-        DynamicVars["Counter"].UpgradeValueBy(2);
     }
 }
 
