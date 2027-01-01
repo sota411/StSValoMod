@@ -39,6 +39,17 @@ for kind, folder, count, small, big in (
                 if "{Amount}" not in loc[key]:
                     errors.append(f"{key}: missing visible Amount")
     if kind == "cards":
+        for cards, keywords in (
+            (jpn, r"ブロック|弱体|脱力|侵食|痕跡|滞空|特注武器|迎撃|ヘッドハンター弾|トレードマーク|クナイ"),
+            (eng, r"\b(?:Block|Weak|Vulnerable|Decay|Trail|Airborne|Bespoke Weapons?|Intercept|Headhunter Rounds?|Trademark|Kunai)\b"),
+        ):
+            for key, text in cards.items():
+                if not key.endswith(".description"):
+                    continue
+                # SmartFormat variable names such as {Block:diff()} are not visible text.
+                plain = re.sub(r"\[gold\].*?\[/gold\]|\{[^{}]*\}", "", text)
+                if missing := re.search(keywords, plain):
+                    errors.append(f"{key}: missing gold highlight for {missing[0]}")
         attacks = ("STARE_INTO_THE_DARK", "DARK_TIDE", "WAKING_TERROR", "CRACKED_REFLECTION",
                    "WITCHING_HOUR", "SUNKEN_CITY", "FERAL_HOWL", "HEAVY_PRICE")
         skills = ("SLEEPLESS_NIGHT", "DROWNING_DREAM", "SILENT_SCREAM", "UNDER_THE_BED",

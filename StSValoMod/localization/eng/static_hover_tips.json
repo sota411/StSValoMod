@@ -1,12 +1,12 @@
 {
   "STSVALOMOD-BESPOKE_WEAPON.title": "Bespoke Weapon",
   "STSVALOMOD-BESPOKE_WEAPON.retainedTitle": "Bespoke Weapon (Retained)",
-  "STSVALOMOD-BESPOKE_WEAPON.description": "Retain prevents Ethereal. At turn start, auto-play for free in hand order up to 2 total base cost. Weapons costing 3+ cost 2 less that turn instead. End-of-turn hand effects trigger once per weapon.",
-  "STSVALOMOD-BESPOKE_WEAPON.retainedDescription": "Retain prevents Ethereal. At turn start, auto-play for free in hand order up to 2 total base cost. Weapons costing 3+ cost 2 less that turn instead. End-of-turn hand effects trigger once per weapon.",
+  "STSVALOMOD-BESPOKE_WEAPON.description": "[gold]Retain[/gold] prevents [gold]Ethereal[/gold]. At turn start, auto-play for free in [gold]hand[/gold] order up to 2 total base cost. Weapons costing 3+ cost 2 less that turn instead. End-of-turn [gold]hand[/gold] effects trigger once per weapon.",
+  "STSVALOMOD-BESPOKE_WEAPON.retainedDescription": "[gold]Retain[/gold] prevents [gold]Ethereal[/gold]. At turn start, auto-play for free in [gold]hand[/gold] order up to 2 total base cost. Weapons costing 3+ cost 2 less that turn instead. End-of-turn [gold]hand[/gold] effects trigger once per weapon.",
   "STSVALOMOD-NIGHTMARE_CARD.title": "Nightmare",
   "STSVALOMOD-NIGHTMARE_CARD.description": "Lose 2 HP per Nightmare left in hand at end of turn unless otherwise stated.",
   "STSVALOMOD-UNSEAL.title": "Unseal",
-  "STSVALOMOD-UNSEAL.description": "Resolve only the Unseal effect, normally Exhausting the Nightmare. Ignore Play penalties. Single-target effects prioritize the enemy with the most Trail.",
+  "STSVALOMOD-UNSEAL.description": "Resolve only the [gold]Unseal[/gold] effect, normally [gold]Exhausting[/gold] the Nightmare. Ignore Play penalties. Single-target effects prioritize the enemy with the most [gold]Trail[/gold].",
   "STSVALOMOD-FADE_ULT.title": "Nightfall",
-  "STSVALOMOD-FADE_ULT.description": "Gain 1 point for the first Nightmare played or Unsealed each turn, excluding Nightfall Unseals. Non-Minion kills grant 2 to the killer and 1 to allies. Combined limit of 2 per turn. Gain Nightfall at 8."
+  "STSVALOMOD-FADE_ULT.description": "Gain 1 point for the first Nightmare played or [gold]Unsealed[/gold] each turn, excluding [gold]Nightfall[/gold] [gold]Unseals[/gold]. Non-Minion kills grant 2 to the killer and 1 to allies. Combined limit of 2 per turn. Gain [gold]Nightfall[/gold] at 8."
 }
