@@ -51,25 +51,33 @@ public sealed class NightmareDecayPower : MarkPower
 {
     private bool _executing;
     private Player? _attacker;
-    internal Player? ExecutionAttacker { get; private set; }
+    private CardModel? _cardSource;
 
     // HP changes resolve before AfterDamageGiven. Only share credit for this hit.
     public override Task BeforeDamageReceived(PlayerChoiceContext context, Creature target, decimal amount,
         ValueProp props, Creature? dealer, CardModel? cardSource)
     {
-        if (target == Owner) _attacker = dealer?.Player ?? dealer?.PetOwner ?? cardSource?.Owner;
+        if (target == Owner)
+        {
+            _attacker = dealer?.Player ?? dealer?.PetOwner ?? cardSource?.Owner;
+            _cardSource = cardSource;
+        }
         return Task.CompletedTask;
     }
 
     public override Task AfterDamageGiven(PlayerChoiceContext context, Creature? dealer, DamageResult result,
         ValueProp props, Creature target, CardModel? cardSource)
     {
-        if (target == Owner) _attacker = null;
+        if (target == Owner)
+        {
+            _attacker = null;
+            _cardSource = null;
+        }
         return Task.CompletedTask;
     }
 
     public override Task AfterCurrentHpChanged(Creature creature, decimal delta) =>
-        creature == Owner && delta < 0 ? CheckExecution(_attacker) : Task.CompletedTask;
+        creature == Owner && delta < 0 ? CheckExecution(_attacker, _cardSource) : Task.CompletedTask;
 
     public override Task AfterPowerAmountChanged(PlayerChoiceContext context, PowerModel power, decimal amount,
         Creature? applier, CardModel? cardSource)
@@ -77,16 +85,15 @@ public sealed class NightmareDecayPower : MarkPower
         if (power != this || amount <= 0) return Task.CompletedTask;
         // Credit the last contributor, not the first player who created the shared stack.
         if (applier?.Player != null) Applier = applier;
-        return CheckExecution();
+        return CheckExecution(source: cardSource);
     }
 
-    private async Task CheckExecution(Player? attacker = null)
+    private async Task CheckExecution(Player? attacker = null, CardModel? source = null)
     {
         if (_executing || Applier?.Player is not { } player || !NightmareRules.Executes(Owner.CurrentHp, Amount)) return;
         _executing = true;
-        ExecutionAttacker = attacker;
-        try { await ValoCombatDirector.ExecuteEnemyAsync(player, Owner); }
-        finally { ExecutionAttacker = null; _executing = false; }
+        try { await ValoCombatDirector.ExecuteEnemyAsync(attacker ?? player, Owner, source); }
+        finally { _executing = false; }
     }
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext context, CombatSide side, IEnumerable<Creature> participants)

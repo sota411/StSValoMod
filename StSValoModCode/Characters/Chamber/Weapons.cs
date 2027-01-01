@@ -308,7 +308,7 @@ public sealed class OneInTheChamber() : BespokeWeapon(4)
         ArgumentNullException.ThrowIfNull(play.Target);
         bool eligible = ValoCombatDirector.IsEligibleEnemy(play.Target);
         var result = await Pierce(context, play);
-        bool killed = eligible && result.WasTargetKilled && play.Target.IsDead;
+        bool killed = eligible && ValoCombatDirector.WasKilledByCard(this, play.Target);
         if (!killed && result.UnblockedDamage < 25) return;
         await ValoCombatDirector.AddUltDirectAsync(Owner, 2, context);
         await PlayerCmd.GainEnergy(2, Owner);

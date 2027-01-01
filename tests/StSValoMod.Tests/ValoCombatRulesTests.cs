@@ -36,15 +36,30 @@ public class ValoCombatRulesTests
         var state = new CredsState();
         Assert.Equal(1000, state.Creds);
 
-        // Victory rewards: regular +1000, elite +2000, boss +3000
+        // Victory rewards: regular +500, elite +1000, boss +1500
         state.AddVictoryReward(VictoryType.Regular);
-        Assert.Equal(2000, state.Creds);
+        Assert.Equal(1500, state.Creds);
         state.AddVictoryReward(VictoryType.Elite);
-        Assert.Equal(4000, state.Creds);
+        Assert.Equal(2500, state.Creds);
 
-        // Total Creds cap at 4000
+        // A saved balance above the top weapon price remains usable.
         state.AddVictoryReward(VictoryType.Boss);
         Assert.Equal(4000, state.Creds);
+        state.AddVictoryReward(VictoryType.Regular);
+        Assert.Equal(4000, state.Creds);
+    }
+
+    [Fact]
+    public void RegularVictory_AfterPaidBuy_RequiresSavingForAnotherPurchase()
+    {
+        var state = new CredsState();
+        Assert.True(state.TrySpend(WeaponTier.Sheriff));
+        state.ResetCombatCounters();
+        state.AddVictoryReward(VictoryType.Regular);
+        Assert.False(state.CanAfford(WeaponTier.Sheriff));
+        Assert.True(state.CanAfford(WeaponTier.Eco));
+        state.AddVictoryReward(VictoryType.Regular);
+        Assert.True(state.CanAfford(WeaponTier.Sheriff));
     }
 
     [Theory]
@@ -253,5 +268,60 @@ public class ValoCombatRulesTests
 
         Assert.Equal(1, AirborneRules.DoubleOrInit(currentStacks: 0));
         Assert.Equal(6, AirborneRules.DoubleOrInit(currentStacks: 3));
+    }
+
+    [Fact]
+    public void Airborne_GainsAtMostOneUltPerTurn()
+    {
+        Assert.True(AirborneRules.CanGrantUlt(hasAirborne: true, alreadyGrantedThisTurn: false));
+        Assert.False(AirborneRules.CanGrantUlt(hasAirborne: true, alreadyGrantedThisTurn: true));
+        Assert.False(AirborneRules.CanGrantUlt(hasAirborne: false, alreadyGrantedThisTurn: false));
+    }
+
+    [Fact]
+    public void OwnKill_GrantsTwoPoints()
+    {
+        var ult = new UltChargeState(7);
+        Assert.False(ult.OnKill(isEligibleEnemy: true));
+        Assert.Equal(2, ult.Charge);
+    }
+
+    [Fact]
+    public void AllyKill_GrantsOnePoint_AndReadiesUltOnlyAtThreshold()
+    {
+        var ult = new UltChargeState(7);
+        ult.AddDirect(5);
+        Assert.False(ult.OnKill(isEligibleEnemy: false, isPrimary: false));
+        Assert.Equal(5, ult.Charge);
+        Assert.False(ult.OnKill(isEligibleEnemy: true, isPrimary: false));
+        Assert.Equal(6, ult.Charge);
+        Assert.True(ult.OnKill(isEligibleEnemy: true, isPrimary: false));
+        Assert.Equal(7, ult.Charge);
+    }
+
+    [Fact]
+    public void KillRewards_AllLivingAlliesGainUlt_ButOnlyPrimaryGetsKillRewards()
+    {
+        var credited = KillRewardRules.ForPlayer(hasKiller: true, isAlive: true, isCredited: true, isSoloFallback: false);
+        var ally = KillRewardRules.ForPlayer(hasKiller: true, isAlive: true, isCredited: false, isSoloFallback: false);
+        var dead = KillRewardRules.ForPlayer(hasKiller: true, isAlive: false, isCredited: false, isSoloFallback: false);
+        var uncredited = KillRewardRules.ForPlayer(hasKiller: false, isAlive: true, isCredited: false, isSoloFallback: false);
+        var solo = KillRewardRules.ForPlayer(hasKiller: false, isAlive: true, isCredited: false, isSoloFallback: true);
+
+        Assert.Equal(new KillRewardDecision(IsPrimary: true, GainsUlt: true), credited);
+        Assert.Equal(new KillRewardDecision(IsPrimary: false, GainsUlt: true), ally);
+        Assert.Equal(new KillRewardDecision(IsPrimary: false, GainsUlt: false), dead);
+        Assert.Equal(new KillRewardDecision(IsPrimary: false, GainsUlt: false), uncredited);
+        Assert.Equal(credited, solo);
+    }
+
+    [Fact]
+    public void IntelFlags_RestoreAndMergeAcrossActs()
+    {
+        Assert.Equal(IntelRules.Map | IntelRules.Info, IntelRules.Merge(IntelRules.Map, IntelRules.Info));
+        Assert.Equal(IntelRules.Info, IntelRules.Merge(IntelRules.Info, IntelRules.Info));
+        // Saves written by the per-act format keep their purchased flags regardless of act bits.
+        Assert.Equal(IntelRules.Map | IntelRules.Info, IntelRules.Restore((3 << 2) | IntelRules.Map | IntelRules.Info));
+        Assert.Equal(0, IntelRules.Restore(3 << 2));
     }
 }

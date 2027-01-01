@@ -148,6 +148,10 @@ for table in ("characters", "ancients", "events", "static_hover_tips"):
             for field in fields.split():
                 key = f"STSVALOMOD-VALO_{event}.ui.{field}"
                 assert en[key].strip() and ja[key].strip(), key
+        for page in ("MAP", "LOOT"):
+            for suffix in (f"INITIAL.options.{page}", page):
+                key = f"STSVALOMOD-VALO_CYPHER.pages.{suffix}.description"
+                assert "全章" in ja[key] and "all acts" in en[key], key
         for key in ("STSVALOMOD-VALO_CYPHER.intel.event_title", "STSVALOMOD-VALO_CYPHER.intel.event_description",
                     "STSVALOMOD-VALO_CYPHER.intel.treasure_title", "STSVALOMOD-VALO_CYPHER.intel.treasure_description",
                     "STSVALOMOD-VALO_CYPHER.intel.enemies_title", "STSVALOMOD-VALO_CYPHER.intel.routes_title",

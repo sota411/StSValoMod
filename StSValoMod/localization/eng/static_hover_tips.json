@@ -8,5 +8,5 @@
   "STSVALOMOD-UNSEAL.title": "Unseal",
   "STSVALOMOD-UNSEAL.description": "Trigger the Nightmare’s base effect and Unseal bonus without its play penalty. Target the enemy with the most Trail. Exhaust unless stated otherwise. A single choice is automatic.",
   "STSVALOMOD-FADE_ULT.title": "Nightfall",
-  "STSVALOMOD-FADE_ULT.description": "Gain 1 point for playing or Unsealing a Nightmare and 2 for a non-Minion kill. At 8, gain Nightfall. Its own Unseals grant no points."
+  "STSVALOMOD-FADE_ULT.description": "Gain 1 point for playing or Unsealing a Nightmare. Gain 2 points when you defeat a non-Minion enemy or 1 point when an ally does. At 8, gain Nightfall. Its own Unseals grant no points."
 }

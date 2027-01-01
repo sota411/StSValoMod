@@ -67,8 +67,8 @@ public sealed class TourDeForceRound() : ChamberCard(0, CardType.Attack, CardRar
     {
         ArgumentNullException.ThrowIfNull(play.Target);
         bool eligible = ValoCombatDirector.IsEligibleEnemy(play.Target);
-        var result = await Pierce(context, play);
-        bool killed = eligible && result.WasTargetKilled && play.Target.IsDead;
+        await Pierce(context, play);
+        bool killed = eligible && ValoCombatDirector.WasKilledByCard(this, play.Target);
         await PowerCmd.Apply<WeakPower>(context, CombatState!.HittableEnemies, 1, Owner.Creature, this);
         if (killed) await PowerCmd.Apply<VulnerablePower>(context, CombatState.HittableEnemies, 2, Owner.Creature, this);
     }

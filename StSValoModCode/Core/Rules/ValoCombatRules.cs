@@ -28,6 +28,28 @@ public enum PendingReturnKind
     Tailwind
 }
 
+public static class IntelRules
+{
+    public const int Map = 1;
+    public const int Info = 2;
+    private const int All = Map | Info;
+
+    public static int Merge(int current, int purchased) => (current | purchased) & All;
+
+    public static int Restore(int saved) => saved & All;
+}
+
+public readonly record struct KillRewardDecision(bool IsPrimary, bool GainsUlt);
+
+public static class KillRewardRules
+{
+    public static KillRewardDecision ForPlayer(bool hasKiller, bool isAlive, bool isCredited, bool isSoloFallback)
+    {
+        if (!isAlive || (!hasKiller && !isSoloFallback)) return new KillRewardDecision(false, false);
+        return new KillRewardDecision(isCredited || isSoloFallback, GainsUlt: true);
+    }
+}
+
 public sealed class CredsState
 {
     public const int StartingCreds = 1000;
@@ -54,9 +76,9 @@ public sealed class CredsState
 
     public static int GetVictoryBaseReward(VictoryType type) => type switch
     {
-        VictoryType.Regular => 1000,
-        VictoryType.Elite => 2000,
-        VictoryType.Boss => 3000,
+        VictoryType.Regular => 500,
+        VictoryType.Elite => 1000,
+        VictoryType.Boss => 1500,
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
     };
 
@@ -236,10 +258,10 @@ public sealed class UltChargeState
         return AddDirect(1);
     }
 
-    public bool OnKill(bool isEligibleEnemy)
+    public bool OnKill(bool isEligibleEnemy, bool isPrimary = true)
     {
         if (!isEligibleEnemy) return false;
-        return AddDirect(2);
+        return AddDirect(isPrimary ? 2 : 1);
     }
 
     public bool AddDirect(int amount)
@@ -346,6 +368,11 @@ public static class AirborneRules
     public static int DoubleOrInit(int currentStacks)
     {
         return currentStacks <= 0 ? 1 : currentStacks * 2;
+    }
+
+    public static bool CanGrantUlt(bool hasAirborne, bool alreadyGrantedThisTurn)
+    {
+        return hasAirborne && !alreadyGrantedThisTurn;
     }
 }
 

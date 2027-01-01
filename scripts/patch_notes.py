@@ -71,7 +71,7 @@ def card(rev, agent, title):
 def prepare(path, text, base):
     from PIL import Image
 
-    require(path.read_text() == text, f"{path} の未ステージ変更を確認してください")
+    require(path.read_text(encoding="utf-8") == text, f"{path} の未ステージ変更を確認してください")
     sections = re.split(r'(?=^## )', text, flags=re.M)
     files = []
     for i, section in enumerate(sections):
@@ -100,7 +100,7 @@ def prepare(path, text, base):
             file.parent.mkdir(exist_ok=True)
             pair.save(file, quality=93)
             files.append(file)
-            lines.append(f"**{title}**\n\n![{title}の{caption}]({file.relative_to(ROOT)})")
+            lines.append(f"**{title}**\n\n![{title}の{caption}]({file.relative_to(ROOT).as_posix()})")
         if lines:
             sections[i] = body + "\n\n<!-- gallery -->\n<details>\n<summary>カードを見る（比較は左が変更前、右が変更後）</summary>\n\n" + "\n\n".join(lines) + "\n\n</details>\n\n"
     path.write_text("".join(sections).rstrip()+"\n")
@@ -111,7 +111,7 @@ def check_image(rev, number, image):
     from PIL import Image
 
     require(re.fullmatch(rf"{number}/[\w-]+\.(?:png|gif|jpe?g)", image), "画像のパスが不正です " + image)
-    blob = subprocess.run(["git", "show", f"{rev}:{ROOT}/{image}"], capture_output=True)
+    blob = subprocess.run(["git", "show", f"{rev}:{ROOT.as_posix()}/{image}"], capture_output=True)
     require(blob.returncode == 0, "Gitに画像がありません " + image)
     try:
         with Image.open(BytesIO(blob.stdout)) as frame:
@@ -145,11 +145,11 @@ def main():
         require(len(notes) == 1, "新しい記事を1件追加してください " + " ".join(sorted(changed(diff))))
     for number in sorted(touched):
         path = ROOT / f"{number}.md"
-        require(f"]({path.name})" in git("show", f"{args.commit}:{ROOT}/README.md"), "一覧にリンクがありません")
-        article = git("show", f"{args.commit}:{path}")
+        require(f"]({path.name})" in git("show", f"{args.commit}:{ROOT.as_posix()}/README.md"), "一覧にリンクがありません")
+        article = git("show", f"{args.commit}:{path.as_posix()}")
         if args.prepare and path in notes:
             prepare(path, article, args.base)
-            article = git("show", f":{path}")
+            article = git("show", f":{path.as_posix()}")
         seen = set()
         media = set(MEDIA.findall(article))
         keys = set()

@@ -24,6 +24,7 @@ namespace StSValoMod.StSValoModCode.Core;
 public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
 {
     private static readonly Dictionary<Creature, Player> ActiveDirectDamageDealers = [];
+    private static readonly Dictionary<Creature, CardModel> FatalCardSources = [];
     private readonly Dictionary<Creature, Player> _fatalDealers = [];
     private readonly HashSet<ulong> _seenCombatPlayers = [];
     private CombatState? _activeCombatState;
@@ -39,6 +40,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
     public override Task BeforeCombatStart()
     {
         ActiveDirectDamageDealers.Clear();
+        FatalCardSources.Clear();
         _fatalDealers.Clear();
         _seenCombatPlayers.Clear();
         _activeCombatState = CombatManager.Instance.DebugOnlyGetState();
@@ -140,21 +142,30 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         var combatState = creature.CombatState;
         if (combatState == null) return;
 
-        var credited = source?.Owner ?? ActiveDirectDamageDealers.GetValueOrDefault(creature);
-        var assist = creature.GetPower<NightmareDecayPower>()?.ExecutionAttacker;
+        if (source != null) FatalCardSources[creature] = source;
+        var credited = source?.Owner
+                       ?? ActiveDirectDamageDealers.GetValueOrDefault(creature)
+                       ?? killer;
         foreach (var player in combatState.Players)
         {
-            if (player.Character is not IValoAgentCharacter agent || !player.Creature.IsAlive) continue;
+            if (player.Character is not IValoAgentCharacter agent) continue;
 
-            bool primary = credited == player || (combatState.Players.Count == 1 && player.Character is not FadeCharacter);
-            bool earnsUlt = primary || assist == player;
-            // A cardless fatal hit can still have a known dealer without a reward source.
-            if (!earnsUlt && (credited != null || killer != player)) continue;
+            bool soloFallback = combatState.Players.Count == 1 && player.Character is not FadeCharacter;
+            var rewards = KillRewardRules.ForPlayer(credited != null, player.Creature.IsAlive, credited == player, soloFallback);
+            if (!rewards.GainsUlt) continue;
+
+            if (!rewards.IsPrimary)
+            {
+                if (ValoPlayerData.GetUlt(player).OnKill(isEligibleEnemy: true, isPrimary: false))
+                    await QueueOrCreateUltAsync(player, agent, choiceContext);
+                await SyncHudPowersAsync(player, choiceContext);
+                continue;
+            }
+
             var flags = ValoPlayerData.GetTurnFlags(player);
             CombatFeedback.Kill(player, ++flags.KillsThisTurn);
-            if (!earnsUlt) continue;
 
-            if (primary && source is Kunai)
+            if (source is Kunai)
             {
                 int reloadCount = KunaiReloadRules.ComputeReloadCount(flags.KunaiPlayedThisTurn, flags.KunaiReloadedThisTurn);
                 if (reloadCount > 0)
@@ -179,7 +190,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
                 }
             }
 
-            if (primary && agent.AgentRole == ValoAgentRole.Duelist)
+            if (agent.AgentRole == ValoAgentRole.Duelist)
             {
                 var entry = ValoPlayerData.GetEntry(player);
                 bool jettDiff = player.Creature.HasPower<JettDiffPower>();
@@ -194,12 +205,6 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
             if (ult.OnKill(isEligibleEnemy: true))
             {
                 await QueueOrCreateUltAsync(player, agent, choiceContext);
-            }
-
-            if (!primary)
-            {
-                await SyncHudPowersAsync(player, choiceContext);
-                continue;
             }
 
             if (player.Creature.HasPower<BladeStormStancePower>())
@@ -219,6 +224,10 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
             await SyncHudPowersAsync(player, choiceContext);
         }
     }
+
+    // AfterDeath confirms the kill even when Decay, rather than raw damage, finished the target.
+    public static bool WasKilledByCard(CardModel card, Creature target) =>
+        target.IsDead && FatalCardSources.TryGetValue(target, out var source) && source == card;
 
     public override Task AfterDamageReceived(PlayerChoiceContext choiceContext, Creature target, DamageResult result,
         ValueProp props, Creature? dealer, CardModel? cardSource)
@@ -580,11 +589,11 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         WithDealer(player, target, () => CreatureCmd.Damage(choiceContext, target, damage,
             pierce ? ValueProp.Unpowered | ValueProp.Unblockable : ValueProp.Unpowered, player.Creature, null, null));
 
-    internal static Task ExecuteEnemyAsync(Player player, Creature target) =>
+    internal static Task ExecuteEnemyAsync(Player player, Creature target, CardModel? source) =>
         WithDealer(player, target, async () =>
         {
             await DecayKillFx.PlayAsync(target);
-            await CreatureCmd.Kill(target);
+            await CreatureCmd.Kill(target, source);
         });
 
     private static async Task WithDealer(Player player, Creature target, Func<Task> apply)

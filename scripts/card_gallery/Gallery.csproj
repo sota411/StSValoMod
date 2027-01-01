@@ -1,11 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <GameData>data_sts2_linuxbsd_x86_64</GameData>
+    <GameData Condition="'$(OS)' == 'Windows_NT'">data_sts2_windows_x86_64</GameData>
     <TargetFramework>net9.0</TargetFramework>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="GodotSharp;sts2">
-      <HintPath>$(Game)/data_sts2_linuxbsd_x86_64/%(Identity).dll</HintPath>
+      <HintPath>$(Game)/$(GameData)/%(Identity).dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="BaseLib;StSValoMod">

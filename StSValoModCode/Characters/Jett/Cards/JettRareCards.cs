@@ -31,7 +31,9 @@ public sealed class AceClutch() : JettCardBase(2, CardType.Attack, CardRarity.Ra
         var cmd = await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, cardPlay).Targeting(target)
             .WithHitFx("vfx/vfx_heavy_blunt").Execute(choiceContext);
 
-        bool triggered = cmd.Results.SelectMany(list => list).Any(r => (eligible && r.WasTargetKilled) || r.UnblockedDamage >= 18);
+        var results = cmd.Results.SelectMany(list => list).ToArray();
+        bool killed = eligible && ValoCombatDirector.WasKilledByCard(this, target);
+        bool triggered = killed || results.Any(r => r.UnblockedDamage >= 18);
         if (triggered)
         {
             await PlayerCmd.GainEnergy(DynamicVars.Energy.IntValue, Owner);

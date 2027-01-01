@@ -92,19 +92,25 @@ public sealed class GoldenBullet() : ChamberCard(1, CardType.Attack, CardRarity.
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [HoverTipFactory.FromCard<HeadhunterRound>()];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(18, ValueProp.Move), new IntVar("Bonus", 4)];
+    [
+        new CalculationBaseVar(18m),
+        new ExtraDamageVar(4m),
+        new CalculatedDamageVar(ValueProp.Move).WithMultiplier(static (card, _) =>
+            card.CombatState == null ? 0 : CombatManager.Instance.History.CardPlaysStarted.Count(e =>
+                e.Actor == card.Owner.Creature && e.CardPlay.Card is HeadhunterRound))
+    ];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        int count = CombatManager.Instance.History.CardPlaysStarted.Count(e =>
-            e.Actor == Owner.Creature && e.CardPlay.Card is HeadhunterRound);
-        await Attack(context, play, damage: DynamicVars.Damage.BaseValue + count * Value("Bonus"));
+        ArgumentNullException.ThrowIfNull(play.Target);
+        await DamageCmd.Attack(DynamicVars.CalculatedDamage).FromCard(this, play)
+            .Targeting(play.Target).WithHitFx("vfx/vfx_attack_slash").Execute(context);
     }
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Damage"].UpgradeValueBy(4);
-        DynamicVars["Bonus"].UpgradeValueBy(1);
+        DynamicVars["CalculationBase"].UpgradeValueBy(4);
+        DynamicVars["ExtraDamage"].UpgradeValueBy(1);
     }
 }
 

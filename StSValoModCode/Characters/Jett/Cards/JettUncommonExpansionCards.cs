@@ -330,10 +330,10 @@ public sealed class CreditSpike() : JettCardBase(1, CardType.Attack, CardRarity.
         ArgumentNullException.ThrowIfNull(cardPlay.Target);
         var target = cardPlay.Target;
         bool eligible = ValoCombatDirector.IsEligibleEnemy(target);
-        var cmd = await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, cardPlay).Targeting(target)
+        await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, cardPlay).Targeting(target)
             .WithHitFx("vfx/vfx_attack_slash").Execute(choiceContext);
 
-        if (eligible && cmd.Results.SelectMany(list => list).Any(r => r.WasTargetKilled))
+        if (eligible && ValoCombatDirector.WasKilledByCard(this, target))
         {
             ValoPlayerData.GetCreds(Owner).AddCreds(DynamicVars["Creds"].IntValue);
             ValoPlayerData.PersistCreds(Owner);

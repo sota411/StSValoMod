@@ -30,7 +30,14 @@ public abstract class AgentEvent(string portrait, bool wide = false) : CustomEve
         if (NEventRoom.Instance?.Layout is not { } layout) return;
         var shade = new ShaderMaterial { Shader = ResourceLoader.Load<Shader>("res://StSValoMod/shaders/event_portrait.gdshader") };
         shade.SetShaderParameter("centered_art", !wide);
-        layout.GetNode<TextureRect>("%Portrait").Material = shade;
+        // The vanilla portrait is fixed-size and letterboxes before the shader runs.
+        var portrait = layout.GetNode<TextureRect>("%Portrait");
+        portrait.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        portrait.OffsetTop = -layout.OffsetTop;
+        portrait.OffsetBottom = -layout.OffsetBottom;
+        portrait.PivotOffset = portrait.Size / 2;
+        portrait.StretchMode = TextureRect.StretchModeEnum.Scale;
+        portrait.Material = shade;
     }
 
     public override bool IsAllowed(IRunState runState) =>

@@ -74,9 +74,9 @@ public sealed class PiercingRound() : JettCardBase(3, CardType.Attack, CardRarit
         ArgumentNullException.ThrowIfNull(cardPlay.Target);
         var target = cardPlay.Target;
         bool eligible = ValoCombatDirector.IsEligibleEnemy(target);
-        var results = await CreatureCmd.Damage(choiceContext, target, DynamicVars.Damage, Owner.Creature, this, cardPlay);
+        await CreatureCmd.Damage(choiceContext, target, DynamicVars.Damage, Owner.Creature, this, cardPlay);
 
-        if (eligible && results.Any(r => r.WasTargetKilled))
+        if (eligible && ValoCombatDirector.WasKilledByCard(this, target))
         {
             ValoPlayerData.GetCreds(Owner).AddCreds(DynamicVars["Creds"].IntValue);
             ValoPlayerData.PersistCreds(Owner);
@@ -107,7 +107,13 @@ public sealed class WindEcho() : JettCardBase(2, CardType.Skill, CardRarity.Rare
 // R4: とどめの刃 (Finishing Edge)
 public sealed class ExecutionersEdge() : JettCardBase(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(18m, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new CalculationBaseVar(18m),
+        new ExtraDamageVar(18m),
+        new CalculatedDamageVar(ValueProp.Move).WithMultiplier(static (_, target) =>
+            target != null && target.CurrentHp * 2 <= target.MaxHp ? 1m : 0m)
+    ];
 
     protected override bool ShouldGlowGoldInternal =>
         CombatState?.HittableEnemies.Any(e => e.CurrentHp * 2 <= e.MaxHp) == true;
@@ -115,13 +121,15 @@ public sealed class ExecutionersEdge() : JettCardBase(2, CardType.Attack, CardRa
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         ArgumentNullException.ThrowIfNull(cardPlay.Target);
-        bool lowHp = cardPlay.Target.CurrentHp * 2 <= cardPlay.Target.MaxHp;
-        decimal dmg = lowHp ? DynamicVars.Damage.BaseValue * 2m : DynamicVars.Damage.BaseValue;
-        await DamageCmd.Attack(dmg).FromCard(this, cardPlay).Targeting(cardPlay.Target)
+        await DamageCmd.Attack(DynamicVars.CalculatedDamage).FromCard(this, cardPlay).Targeting(cardPlay.Target)
             .WithHitFx("vfx/vfx_heavy_blunt").Execute(choiceContext);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(6m);
+    protected override void OnUpgrade()
+    {
+        DynamicVars["CalculationBase"].UpgradeValueBy(6m);
+        DynamicVars["ExtraDamage"].UpgradeValueBy(6m);
+    }
 }
 
 // R5: 雲隠れ (Cloud Cover)

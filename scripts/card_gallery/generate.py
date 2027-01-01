@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the Japanese card catalogue with a disposable copy of the Linux game."""
+"""Render the Japanese card catalogue with a disposable copy of the game."""
 import hashlib
 import json
 import os
@@ -48,14 +48,26 @@ RELICS = {
 }
 
 
-def render(source, game):
+def render(source, game, data):
     mods = game / "mods"
     gallery = mods / "Gallery"
     gallery.mkdir(parents=True)
-    shutil.copy2(GAME / "SlayTheSpire2", game)
-    for path in [GAME / "SlayTheSpire2.pck", GAME / "data_sts2_linuxbsd_x86_64",
-                 GAME / "release_info.json", *GAME.glob("lib*.so*")]:
-        (game / path.name).symlink_to(path.resolve(strict=True))
+    if os.name == "nt":
+        for path in [GAME / "SlayTheSpire2.exe", GAME / "SlayTheSpire2.pck",
+                     GAME / "release_info.json", *GAME.glob("*.dll")]:
+            shutil.copy2(path, game)
+        shutil.copytree(GAME / "data_sts2_windows_x86_64", game / "data_sts2_windows_x86_64")
+        # Godot on Windows resolves user:// via Roaming AppData, independently of XDG.
+        (game / "override.cfg").write_text(
+            '[application]\nconfig/use_custom_user_dir=true\n'
+            f'config/custom_user_dir_name="{data.name}"\n')
+        launch = [game / "SlayTheSpire2.exe", "--position", "-8000,-8000", "-wpos", "-8000", "-8000"]
+    else:
+        shutil.copy2(GAME / "SlayTheSpire2", game)
+        for path in [GAME / "SlayTheSpire2.pck", GAME / "data_sts2_linuxbsd_x86_64",
+                     GAME / "release_info.json", *GAME.glob("lib*.so*")]:
+            (game / path.name).symlink_to(path.resolve(strict=True))
+        launch = ["xvfb-run", "-a", "./SlayTheSpire2", "--display-driver", "x11"]
     shutil.copytree(BASELIB, mods / "BaseLib")
     (gallery / "Gallery.json").write_text(json.dumps(dict(
         id="Gallery", name="Gallery", author="StSValoMod", version="1.0.0",
@@ -64,12 +76,11 @@ def render(source, game):
     env = os.environ.copy()
     for name in ("DATA", "CONFIG", "CACHE"):
         env[f"XDG_{name}_HOME"] = str(game / name)
-    data = game / "DATA/SlayTheSpire2"
     settings = data / "default/1/settings.save"
     settings.parent.mkdir(parents=True)
     enabled = [dict(id=name, is_enabled=True, source="mods_directory")
                for name in ("BaseLib", "StSValoMod", "Gallery")]
-    settings.write_text(json.dumps(dict(schema_version=8, language="jpn",
+    settings.write_text(json.dumps(dict(schema_version=8, language="jpn", fullscreen=False,
         mod_settings=dict(mods_enabled=True, mod_list=enabled))))
     (data / "mod_configs").mkdir()
     (data / "mod_configs/BaseLib.cfg").write_text('{"ShowCardModSource":"False","OpenLogWindowOnError":"False"}')
@@ -79,11 +90,11 @@ def render(source, game):
                     "-o", gallery], cwd=source, check=True)
     subprocess.run([sys.executable, "scripts/build_pck.py", mods / "StSValoMod/StSValoMod.pck"],
                    cwd=source, check=True)
-    result = subprocess.run(["timeout", "-k", "5", "360", "xvfb-run", "-a", "./SlayTheSpire2",
-        "--force-steam=off", "--display-driver", "x11", "--rendering-method", "gl_compatibility",
+    result = subprocess.run([*launch,
+        "--force-steam=off", "--rendering-method", "gl_compatibility",
         "--audio-driver", "Dummy", "--fixed-fps", "30", "--windowed", "--resolution", "960x540",
         "--log-file", game / "render.log"], cwd=game, env=env, stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT, text=True)
+        stderr=subprocess.STDOUT, text=True, encoding="utf-8", timeout=360)
     for line in result.stdout.splitlines():
         if line.startswith(("ERROR: System.", "SHADER ERROR:")):
             raise RuntimeError(line)
@@ -93,12 +104,12 @@ def render(source, game):
 
 
 def pages(source, game, output):
-    titles = json.loads((source / "StSValoMod/localization/jpn/cards.json").read_text())
-    relics = json.loads((source / "StSValoMod/localization/jpn/relics.json").read_text())
+    titles = json.loads((source / "StSValoMod/localization/jpn/cards.json").read_text(encoding="utf-8"))
+    relics = json.loads((source / "StSValoMod/localization/jpn/relics.json").read_text(encoding="utf-8"))
     expected = {k[:-6]: v for k, v in titles.items() if k.endswith(".title")}
     seen = {}
     groups = {key: {} for key in AGENTS}
-    for row in (game / "cards.tsv").read_text().splitlines():
+    for row in (game / "cards.tsv").read_text(encoding="utf-8").splitlines():
         agent, section, sheet, key, title = row.split("\t")
         if key in seen or section not in SECTIONS or expected.get(key) != title:
             raise ValueError(f"Unexpected card: {row}")
@@ -179,7 +190,12 @@ def main():
         if staged:
             source = work / "source"
             git("checkout-index", "--all", f"--prefix={source}/")
-        render(source, work / "game")
+        game = work / "game"
+        if os.name == "nt":
+            with tempfile.TemporaryDirectory(prefix="sts-gallery-", dir=os.environ["APPDATA"]) as data:
+                render(source, game, Path(data))
+        else:
+            render(source, game, game / "DATA/SlayTheSpire2")
         output = work / "cards"
         pages(source, work / "game", output)
         if git("diff", "--name-only", "--", "docs/cards") or git("ls-files", "--others", "--exclude-standard", "docs/cards"):
