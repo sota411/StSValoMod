@@ -10,13 +10,16 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - run: |
+          python3 -m pip install Pillow
+          python3 tests/check_patch_notes.py
       - name: Check balance changes in each commit
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           TIP: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           if [[ "$BASE" =~ ^0+$ ]]; then
-            BASE=$(git rev-list -1 "$TIP" --diff-filter=A -- scripts/patch_notes.py)
+            BASE=$(git merge-base origin/main "$TIP")
           fi
           for rev in $(git rev-list --no-merges "$BASE..$TIP"); do
             python3 scripts/patch_notes.py --base "$rev^" --commit "$rev"
