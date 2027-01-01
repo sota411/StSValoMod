@@ -16,7 +16,8 @@ internal sealed partial class CombatObjective : Control
     private bool _range, _exploding;
     private int _value;
     private float _time;
-    private Label _counter = null!;
+    private Label _counter = null!, _result = null!;
+    private Control? _scores;
     private readonly List<TextureRect> _tiers = [];
 
     internal static CombatObjective? Current => NCombatRoom.Instance?.GetNodeOrNull<CombatObjective>("ValoObjective");
@@ -44,7 +45,7 @@ internal sealed partial class CombatObjective : Control
         T Place<T>(T node, int x, int y, int width, int height) where T : Control
         {
             node.MouseFilter = MouseFilterEnum.Ignore;
-            AddChild(node);
+            (_scores ?? this).AddChild(node);
             node.AnchorLeft = node.AnchorRight = 0.5f;
             node.OffsetLeft = x;
             node.OffsetRight = x + width;
@@ -52,9 +53,9 @@ internal sealed partial class CombatObjective : Control
             node.OffsetBottom = y + height;
             return node;
         }
-        TextureRect Art(string file, int x, int y, int w, int h) => Place(new TextureRect
+        TextureRect Art(string path, int x, int y, int w, int h) => Place(new TextureRect
         {
-            Texture = ResourceLoader.Load<Texture2D>($"res://images/ui/reward_screen/reward_{file}.png"),
+            Texture = ResourceLoader.Load<Texture2D>($"res://images/{path}.png"),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize
         }, x, y, w, h);
 
@@ -69,16 +70,28 @@ internal sealed partial class CombatObjective : Control
             return label;
         }
 
-        Art("banner", -280, 152, 560, 101);
-        _counter = _range ? Caption(-215, 148, 26) : Caption(-210, 420, 30);
+        Art("ui/reward_screen/reward_banner", -280, 152, 560, 101);
+        _result = Caption(-210, 420, 30);
+        _counter = _result;
         if (_range)
         {
-            string[] icons = ["money", "card", "card_upgrade"];
-            for (int i = 0; i < EventCombatRules.Thresholds.Length; i++)
+            _result.Hide();
+            _scores = new Control { MouseFilter = MouseFilterEnum.Ignore };
+            AddChild(_scores);
+            _scores.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            string[] icons = ["packed/intents/attack/intent_attack_2", "ui/reward_screen/reward_icon_money",
+                "ui/reward_screen/reward_icon_card", "ui/reward_screen/reward_icon_card_upgrade"];
+            for (int i = 0; i < icons.Length; i++)
             {
-                int x = -64 + i * 96;
-                _tiers.Add(Art("icon_" + icons[i], x, 164, 46, 46));
-                Caption(x + 44, 50, 23).Text = EventCombatRules.Thresholds[i].ToString();
+                int x = (2 * i - 3) * 50;
+                var icon = Art(icons[i], x - 44, 167, 40, 40);
+                var number = Caption(x - 4, 52, i == 0 ? 27 : 23);
+                if (i == 0) _counter = number;
+                else
+                {
+                    _tiers.Add(icon);
+                    number.Text = EventCombatRules.Thresholds[i - 1].ToString();
+                }
             }
         }
         UpdateValue(_range ? 0 : EventCombatRules.DefenseTurns);
@@ -90,7 +103,7 @@ internal sealed partial class CombatObjective : Control
             SfxCmd.Play("event:/sfx/buff", 0.55f);
         _value = value;
         _counter.Text = TextFor("counter", value);
-        _counter.AddThemeColorOverride("font_color", !_range && value == 1 ? Red : Ink);
+        _counter.AddThemeColorOverride("font_color", _range || value == 1 ? Red : Ink);
         for (int i = 0; i < _tiers.Count; i++)
             _tiers[i].Modulate = value >= EventCombatRules.Thresholds[i] ? Colors.White : new Color(0.34f, 0.31f, 0.29f, 0.6f);
         _counter.PivotOffset = _counter.Size * 0.5f;
@@ -102,8 +115,13 @@ internal sealed partial class CombatObjective : Control
     internal async Task FinishAsync(string result)
     {
         if (SaveManager.Instance.PrefsSave.FastMode == FastModeType.Instant) return;
-        _counter.Text = TextFor(result);
-        _counter.AddThemeColorOverride("font_color", Red);
+        if (_range)
+        {
+            _scores!.Hide();
+            _result.Show();
+        }
+        _result.Text = TextFor(result);
+        _result.AddThemeColorOverride("font_color", Red);
         if (result == "detonated")
         {
             var material = new ShaderMaterial { Shader = ResourceLoader.Load<Shader>("res://StSValoMod/shaders/spike_detonation.gdshader") };

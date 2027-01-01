@@ -93,7 +93,7 @@
   "STSVALOMOD-VALO_SPIKE.ui.counter": "起爆まであと{Amount}ターン",
   "STSVALOMOD-VALO_SPIKE.ui.detonated": "スパイク起爆",
   "STSVALOMOD-VALO_SPIKE.ui.done": "防衛成功",
-  "STSVALOMOD-VALO_RANGE.ui.counter": "{Amount} ダメージ",
+  "STSVALOMOD-VALO_RANGE.ui.counter": "{Amount}",
   "STSVALOMOD-VALO_RANGE.ui.done": "訓練終了",
   "STSVALOMOD-VALO_RANGE.ui.gold": "30ゴールド",
   "STSVALOMOD-VALO_RANGE.ui.card": "カード獲得",

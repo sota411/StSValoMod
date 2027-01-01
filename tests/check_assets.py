@@ -138,6 +138,8 @@ for table in ("characters", "ancients", "events", "static_hover_tips"):
             intro = f"STSVALOMOD-VALO_{event}.pages.INITIAL.description"
             for loc in (en, ja):
                 assert "\n\n" in loc[intro] and all(loc[intro].split("\n\n")), intro
+        for loc in (en, ja):
+            assert loc["STSVALOMOD-VALO_RANGE.ui.counter"] == "{Amount}", "Keep the range score numeric beside the attack icon"
         for event, fields in {
             "SPIKE": "counter detonated done",
             "RANGE": "counter done gold card upgrade",

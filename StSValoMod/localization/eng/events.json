@@ -93,7 +93,7 @@
   "STSVALOMOD-VALO_SPIKE.ui.counter": "Turns until detonation · {Amount}",
   "STSVALOMOD-VALO_SPIKE.ui.detonated": "Spike detonated",
   "STSVALOMOD-VALO_SPIKE.ui.done": "Site secured",
-  "STSVALOMOD-VALO_RANGE.ui.counter": "{Amount} dmg",
+  "STSVALOMOD-VALO_RANGE.ui.counter": "{Amount}",
   "STSVALOMOD-VALO_RANGE.ui.done": "Time up",
   "STSVALOMOD-VALO_RANGE.ui.gold": "30 Gold",
   "STSVALOMOD-VALO_RANGE.ui.card": "Card",
