@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.Nodes.Events;
 using MegaCrit.Sts2.Core.Nodes.HoverTips;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
@@ -242,6 +243,19 @@ internal sealed partial class ValoNightMarketScreen : Control
         foreach (int y in new[] { 0, 380 }) card.DrawRect(new Rect2(x, y, 10, 10), tint);
     }
 
+    private static void Shade(Control label, Rect2 rect)
+    {
+        var shadow = new StyleBoxFlat
+        {
+            BgColor = new Color(0, 0, 0, 0.55f), ShadowColor = new Color(0, 0, 0, 0.55f), ShadowSize = 14
+        };
+        shadow.SetCornerRadiusAll(12);
+        var backdrop = new Panel { Position = rect.Position, Size = rect.Size,
+            ShowBehindParent = true, MouseFilter = MouseFilterEnum.Ignore };
+        backdrop.AddThemeStyleboxOverride("panel", shadow);
+        label.AddChild(backdrop);
+    }
+
     private void BuildFront(Control slot, int index)
     {
         var offer = _market.Offers[index];
@@ -250,44 +264,55 @@ internal sealed partial class ValoNightMarketScreen : Control
         var card = new Control { Size = new Vector2(260,390), ClipContents = true, MouseFilter = MouseFilterEnum.Stop };
         slot.AddChild(card);
         var gold = ResourceLoader.Load<Texture2D>("res://images/atlases/ui_atlas.sprites/top_bar/top_bar_gold.tres");
-        card.Draw += () =>
+        card.Draw += () => DrawCard(card, tint, false);
+        if (item is CardModel model)
         {
-            DrawCard(card, tint, false);
-            card.DrawTextureRect(gold, new Rect2(217, 30, 32, 32), false);
-            DrawGem(card, new(231,359), 18, tint, Sides(item));
-            DrawGem(card, new(231,359), 13, new Color(tint, 0.55f), Sides(item));
-            card.DrawColoredPolygon([new(0,0),new(100,0),new(59,60),new(0,60)], new Color("090f19cf"));
-        };
-        var icon = new TextureRect
+            var preview = NCard.Create(model)!;
+            card.AddChild(preview);
+            preview.UpdateVisuals(PileType.Deck, CardPreviewMode.Normal);
+            preview.Scale = Vector2.One * (340f / NCard.defaultSize.Y);
+            preview.Position = new Vector2(130, 215);
+            preview.MouseFilter = MouseFilterEnum.Ignore;
+            var name = preview.GetNode<Control>("%TitleLabel");
+            Shade(name, new Rect2(0, 4, name.Size.X, name.Size.Y - 8));
+        }
+        else
         {
-            Texture = item is CardModel c ? c.Portrait : ((RelicModel)item).BigIcon,
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-            Position = new Vector2(3,80), Size = new Vector2(254,222),
-            MouseFilter = MouseFilterEnum.Ignore
-        };
-        card.AddChild(icon);
+            var relic = (RelicModel)item;
+            card.AddChild(new TextureRect
+            {
+                Texture = relic.BigIcon,
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                Position = new Vector2(3,80), Size = new Vector2(254,222),
+                MouseFilter = MouseFilterEnum.Ignore
+            });
+            var title = MakeLabel(relic.Title.GetFormattedText(), _fontBold, 22, Cream);
+            title.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            title.HorizontalAlignment = HorizontalAlignment.Center;
+            title.VerticalAlignment = VerticalAlignment.Center;
+            title.Position = new Vector2(10,300);
+            title.Size = new Vector2(240,80);
+            card.AddChild(title);
+            Shade(title, new Rect2(6, 16, 228, 48));
+        }
         AttachItemTips(card, item);
         var discount = MakeLabel(Loc("discount", ("Discount", offer.Discount.ToString())), _fontBold, 24, new Color("ff8589"));
         discount.Position = new Vector2(9,6);
         card.AddChild(discount);
-        var original = MakeLabel(offer.BasePrice.ToString(), _fontBold, 18, new Color("ff9095"));
-        original.Position = new Vector2(190,4);
-        original.Size = new Vector2(58,26);
-        original.HorizontalAlignment = HorizontalAlignment.Right;
-        original.Draw += () => original.DrawLine(new(14,14), new(58,14), new Color("ff636a"), 2);
-        card.AddChild(original);
         var price = MakeLabel(offer.Price.ToString(), _fontBold, 26, new Color("ffdb85"));
-        price.Position = new Vector2(78,27);
-        price.Size = new Vector2(134,36);
+        price.Position = new Vector2(140,17);
+        price.Size = new Vector2(74,32);
         price.HorizontalAlignment = HorizontalAlignment.Right;
+        price.Draw += () => price.DrawTextureRect(gold, new Rect2(79, 0, 30, 30), false);
         card.AddChild(price);
-        var title = MakeLabel(item is CardModel model ? model.Title : ((RelicModel)item).Title.GetFormattedText(), _fontBold, 22, Cream);
-        title.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        title.VerticalAlignment = VerticalAlignment.Bottom;
-        title.Position = new Vector2(12,298);
-        title.Size = new Vector2(196,80);
-        card.AddChild(title);
+        Shade(price, new Rect2(20, -13, 84, 40));
+
+        var original = MakeLabel(offer.BasePrice.ToString(), _fontBold, 17, new Color("ff6868"));
+        original.Position = new Vector2(160,0);
+        original.Size = new Vector2(54,20);
+        original.HorizontalAlignment = HorizontalAlignment.Right;
+        card.AddChild(original);
         if (offer.Sold) card.Modulate = new Color(0.45f,0.45f,0.45f);
         bool poor = !_market.CanAfford(offer);
         var buy = new Button
