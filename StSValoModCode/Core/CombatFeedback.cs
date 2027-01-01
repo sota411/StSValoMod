@@ -1,6 +1,7 @@
 using Godot;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.TestSupport;
 using StSValoMod.StSValoModCode.Characters.Fade;
@@ -9,35 +10,27 @@ namespace StSValoMod.StSValoModCode.Core;
 
 internal static class CombatFeedback
 {
-    private static readonly float[] Pitches = [1f, 1.125f, 1.25f, 1.5f, 2f];
-    private static readonly Lazy<AudioStreamWav> Chime = new(CreateChime);
-
-    private static AudioStreamWav CreateChime()
-    {
-        const int rate = 24000;
-        byte[] data = new byte[rate / 2];
-        for (int i = 0; i < data.Length / 2; i++)
-        {
-            double t = (double)i / rate;
-            double phase = Math.Tau * 523.25 * t;
-            double sample = (Math.Sin(phase) + 0.4 * Math.Sin(phase * 2.01)) * Math.Exp(-22 * t) * Math.Min(1, t * 400);
-            System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(data.AsSpan(2 * i), (short)(19000 * sample));
-        }
-        return new AudioStreamWav { MixRate = rate, Format = AudioStreamWav.FormatEnum.Format16Bits, Data = data };
-    }
+    // Match the five source clips to -23 LUFS without changing their pitch.
+    private static readonly float[] KillGainDb = [-5.5f, -6.5f, -5.9f, -5.1f, -8f];
 
     internal static void Kill(Player player, int count)
     {
         if (TestMode.IsOn || !LocalContext.IsMe(player) || NCombatRoom.Instance is not { } room) return;
-        int tier = Math.Min(Pitches.Length, count) - 1;
-        var audio = new AudioStreamPlayer
+        int tier = Math.Min(KillGainDb.Length, count) - 1;
+        var path = $"res://StSValoMod/audio/kill_{tier + 1}.mp3";
+        var stream = AudioStreamMP3.LoadFromBuffer(Godot.FileAccess.GetFileAsBytes(path));
+        if (stream == null)
         {
-            Bus = "SFX", Stream = Chime.Value, VolumeDb = -8,
-            PitchScale = Pitches[tier]
-        };
-        room.AddChild(audio);
-        audio.Finished += audio.QueueFree;
-        audio.Play();
+            GD.PushError($"Could not load kill sound: {path}");
+        }
+        else
+        {
+            var audio = new AudioStreamPlayer { Bus = "SFX", Stream = stream, VolumeDb = KillGainDb[tier] };
+            // The last kill can end the encounter before the sound finishes.
+            NGame.Instance!.AddChild(audio);
+            audio.Finished += audio.QueueFree;
+            audio.Play();
+        }
 
         var parent = room.Ui;
         if (parent.GetNodeOrNull<Control>("ValoStreak") is { } previous)
@@ -62,7 +55,7 @@ internal static class CombatFeedback
                 float angle = Mathf.Pi / 2 + (i - tier * 0.5f) * 0.34f;
                 medal.DrawArc(medal.PivotOffset, 79, angle - 0.135f, angle + 0.135f, 12, Colors.Black, 12, true);
                 medal.DrawArc(medal.PivotOffset, 79, angle - 0.12f, angle + 0.12f, 12,
-                    tier == Pitches.Length - 1 ? Colors.Gold : Colors.Aquamarine, 7, true);
+                    tier == KillGainDb.Length - 1 ? Colors.Gold : Colors.Aquamarine, 7, true);
             }
         };
         medal.Scale = Vector2.One * 1.35f;

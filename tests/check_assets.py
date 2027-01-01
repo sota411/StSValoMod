@@ -100,6 +100,10 @@ for folder, expected in expected_by_dir.items():
     for extra in sorted({p.name for p in folder.glob("*.png")} - expected):
         errors.append(f"Unused {folder.relative_to(MOD / 'images')}/{extra}")
 
+kills = [MOD / "audio" / f"kill_{i}.mp3" for i in range(1, 6)]
+assert set(kills) == set((MOD / "audio").glob("kill_*.mp3")), "Expected all five kill sounds"
+assert len({p.read_bytes() for p in kills if p.stat().st_size}) == 5, "Empty or duplicate kill sound"
+
 charui = MOD / "images" / "charui"
 for suffix in ("", "_locked"):
     with Image.open(charui / f"char_select_fade{suffix}.png") as icon:
@@ -131,6 +135,9 @@ for table in ("characters", "ancients", "events", "static_hover_tips"):
     if table == "events":
         for event in ("NIGHT_MARKET", "SPIKE", "RANGE", "LAB", "OMEGA", "CYPHER", "KILLJOY"):
             assert f"STSVALOMOD-VALO_{event}.title" in en
+            intro = f"STSVALOMOD-VALO_{event}.pages.INITIAL.description"
+            for loc in (en, ja):
+                assert "\n\n" in loc[intro] and all(loc[intro].split("\n\n")), intro
         for key in en:
             assert sorted(re.findall(r"{\w+}", en[key])) == sorted(re.findall(r"{\w+}", ja[key])), key
     if table == "static_hover_tips":
