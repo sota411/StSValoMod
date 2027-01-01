@@ -43,7 +43,13 @@ public static class ValoPlayerData
 
     public static CredsState GetCreds(Player player) => CredsStates[player]!;
     public static EntryFlaggerState GetEntry(Player player) => EntryStates[player]!;
-    public static int GetIntel(Player player) => IntelStates[player];
+    private static int IntelAct(Player player) => (player.RunState.CurrentActIndex + 1) << 2;
+
+    public static int GetIntel(Player player)
+    {
+        int value = IntelStates[player];
+        return (value & ~(IntelMap | IntelInfo)) == IntelAct(player) ? value & (IntelMap | IntelInfo) : 0;
+    }
     public static UltChargeState GetUlt(Player player) => UltStates[player]!;
     public static PendingCardReturns GetPending(Player player) => PendingReturns[player]!;
     public static CombatTurnFlags GetTurnFlags(Player player) => TurnFlags[player]!;
@@ -64,7 +70,7 @@ public static class ValoPlayerData
 
     public static void AddIntel(Player player, int intel)
     {
-        int value = GetIntel(player) | intel;
+        int value = IntelAct(player) | GetIntel(player) | intel;
         IntelStates[player] = value;
         foreach (var relic in player.Relics) SavedIntelField[relic] = value;
     }
@@ -73,7 +79,8 @@ public static class ValoPlayerData
     {
         int value = 0;
         foreach (var relic in player.Relics) value |= SavedIntelField[relic];
-        return value;
+        // Older saves only recorded the two purchase flags.
+        return value is > 0 and <= 3 ? IntelAct(player) | value : value;
     }
 
     private static RelicModel? GetLatestSaveAnchor(Player player)

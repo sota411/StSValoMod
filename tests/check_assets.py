@@ -140,8 +140,8 @@ for table in ("characters", "ancients", "events", "static_hover_tips"):
                 assert "\n\n" in loc[intro] and all(loc[intro].split("\n\n")), intro
         for key in ("STSVALOMOD-VALO_CYPHER.intel.event_title", "STSVALOMOD-VALO_CYPHER.intel.event_description",
                     "STSVALOMOD-VALO_CYPHER.intel.treasure_title", "STSVALOMOD-VALO_CYPHER.intel.treasure_description",
-                    "STSVALOMOD-VALO_CYPHER.intel.enemies_title", "STSVALOMOD-VALO_CYPHER.intel.enemies_description",
-                    "STSVALOMOD-VALO_CYPHER.intel.enemies_separator",
+                    "STSVALOMOD-VALO_CYPHER.intel.enemies_title", "STSVALOMOD-VALO_CYPHER.intel.routes_title",
+                    "STSVALOMOD-VALO_CYPHER.intel.left", "STSVALOMOD-VALO_CYPHER.intel.middle", "STSVALOMOD-VALO_CYPHER.intel.right",
                     "STSVALOMOD-VALO_NIGHT_MARKET.ui.tagline", "STSVALOMOD-VALO_NIGHT_MARKET.ui.limit",
                     "STSVALOMOD-VALO_NIGHT_MARKET.ui.package", "STSVALOMOD-VALO_NIGHT_MARKET.ui.buy",
                     "STSVALOMOD-VALO_NIGHT_MARKET.ui.sold", "STSVALOMOD-VALO_NIGHT_MARKET.ui.poor",
