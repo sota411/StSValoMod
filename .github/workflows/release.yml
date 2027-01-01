@@ -43,8 +43,19 @@ jobs:
           unzip refs.zip 'ref/net9.0/*.dll'
           dotnet build -c Release -p:Sts2DataDir="$PWD/ref/net9.0" -p:ModsPath=tmp/dist/
           python3 scripts/build_pck.py tmp/dist/StSValoMod/StSValoMod.pck
-          python3 scripts/package_release.py --version "v0.1.$GITHUB_RUN_NUMBER" --output dist/StSValoMod.zip
-          grep '^> ' README.md > dist/notes.md
+      - name: Package the manifest version or the next patch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base=$(jq -er .version StSValoMod.json)
+          latest=$(gh release view --json tagName --jq .tagName)
+          [[ "$base" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$latest" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          next="${latest%.*}.$((10#${latest##*.} + 1))"
+          tag=$(printf '%s\n' "$base" "$next" | sort -V | tail -1)
+          python3 scripts/package_release.py --version "$tag" --output dist/StSValoMod.zip
+          echo "[画像付きパッチノート](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs/patches/README.md)" > dist/notes.md
+          echo >> dist/notes.md
+          grep '^> ' README.md >> dist/notes.md
           echo '本Modと更新版は無料で配布します。Free, non-commercial fan project.' >> dist/notes.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -70,6 +81,6 @@ jobs:
             echo "A newer commit is on main. Skipping this release."
             exit 0
           fi
-          tag="v0.1.$GITHUB_RUN_NUMBER"
+          tag=$(unzip -p StSValoMod.zip StSValoMod/StSValoMod.json | jq -er .version)
           gh release create "$tag" StSValoMod.zip --target "$GITHUB_SHA" --latest \
             --title "StSValoMod $tag" --notes-file notes.md
