@@ -54,8 +54,6 @@ public sealed class HeavyPrice() : PlayableNightmare(2, CardType.Attack, CardRar
 
     protected override async Task UnsealEffect(PlayerChoiceContext context, Creature? target)
     {
-        await BaseEffect(context, null, target);
-        if (!Owner.Creature.IsAlive) return;
         DynamicVars["Unseals"].BaseValue++;
         DynamicVars.Damage.BaseValue = NightmareRules.Price(Value("Unseals"));
         await CreatureCmd.Damage(context, Owner.Creature, 5, ValueProp.Unpowered | ValueProp.Unblockable, Owner.Creature, this, null);

@@ -6,7 +6,7 @@
   "STSVALOMOD-NIGHTMARE_CARD.title": "Nightmare",
   "STSVALOMOD-NIGHTMARE_CARD.description": "Lose 2 HP per Nightmare left in hand at end of turn unless otherwise stated.",
   "STSVALOMOD-UNSEAL.title": "Unseal",
-  "STSVALOMOD-UNSEAL.description": "Resolve only the [gold]Unseal[/gold] effect, normally [gold]Exhausting[/gold] the Nightmare. Ignore Play penalties. Single-target effects prioritize the enemy with the most [gold]Trail[/gold].",
+  "STSVALOMOD-UNSEAL.description": "Resolve the Nightmare’s base effect, then its [gold]Unseal bonus[/gold], normally [gold]Exhausting[/gold] it. Ignore Play penalties. Single-target effects prioritize the enemy with the most [gold]Trail[/gold].",
   "STSVALOMOD-FADE_ULT.title": "Nightfall",
   "STSVALOMOD-FADE_ULT.description": "Gain 1 point for the first Nightmare played or [gold]Unsealed[/gold] each turn, excluding [gold]Nightfall[/gold] [gold]Unseals[/gold]. Non-Minion kills grant 2 to the killer and 1 to allies. Combined limit of 2 per turn. Gain [gold]Nightfall[/gold] at 8."
 }

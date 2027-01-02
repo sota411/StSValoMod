@@ -6,7 +6,7 @@
   "STSVALOMOD-NIGHTMARE_CARD.title": "悪夢",
   "STSVALOMOD-NIGHTMARE_CARD.description": "ターン終了時に手札にあると、特記がない限り1枚につきHPを2失う。",
   "STSVALOMOD-UNSEAL.title": "解呪",
-  "STSVALOMOD-UNSEAL.description": "悪夢の[gold]解呪[/gold]欄の効果だけを発動し、原則として[gold]廃棄[/gold]する。プレイ時のデバフは受けない。単体効果は[gold]痕跡[/gold]が最も多い敵を狙う。",
+  "STSVALOMOD-UNSEAL.description": "悪夢の基本効果に続いて[gold]解呪時[/gold]の効果を発動し、原則として[gold]廃棄[/gold]する。プレイ時のデバフは受けない。単体効果は[gold]痕跡[/gold]が最も多い敵を狙う。",
   "STSVALOMOD-FADE_ULT.title": "ナイトフォール",
   "STSVALOMOD-FADE_ULT.description": "毎ターン初めて悪夢をプレイするか[gold]解呪[/gold]すると1ポイント得る。ミニオン以外の撃破は本人に2、味方に1。合計は毎ターン2まで。8で[gold]ナイトフォール[/gold]を得る。[gold]ナイトフォール[/gold]による[gold]解呪[/gold]ではたまらない。"
 }

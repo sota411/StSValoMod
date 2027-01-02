@@ -12,52 +12,39 @@ using StSValoMod.StSValoModCode.Core.Rules;
 
 namespace StSValoMod.StSValoModCode.Characters.Fade;
 
-public sealed class DrowningDream() : PlayableNightmare(2, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
+public sealed class DrowningDream() : PlayableNightmare(3, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(12, ValueProp.Move), new IntVar("Bonus", 7)];
+        [new BlockVar(7, ValueProp.Move), new IntVar("Bonus", 3)];
 
-    protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
-    {
-        await Block(play);
-        await DecayAll(context, 5);
-    }
+    protected override Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target) =>
+        Block(play);
 
-    protected override async Task UnsealEffect(PlayerChoiceContext context, Creature? target)
-    {
-        await CreatureCmd.GainBlock(Owner.Creature, Value("Bonus"), ValueProp.Move, null);
-        await DecayAll(context, 3);
-    }
+    protected override Task UnsealEffect(PlayerChoiceContext context, Creature? target) =>
+        DecayAll(context, Value("Bonus"));
 
     protected override void OnUpgrade()
     {
         DynamicVars["Block"].UpgradeValueBy(3);
-        DynamicVars["Bonus"].UpgradeValueBy(3);
+        DynamicVars["Bonus"].UpgradeValueBy(1);
     }
 }
 
-public sealed class CrackedReflection() : PlayableNightmare(2, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
+public sealed class CrackedReflection() : PlayableNightmare(3, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(13, ValueProp.Move), new IntVar("Bonus", 8)];
+        [new DamageVar(8, ValueProp.Move), new IntVar("Bonus", 1)];
 
-    protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
-    {
-        await Attack(context, play, enemy: target);
-        await Apply<VulnerablePower>(context, target, 2);
-    }
+    protected override Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target) =>
+        Attack(context, play, enemy: target);
 
-    protected override async Task UnsealEffect(PlayerChoiceContext context, Creature? target)
-    {
-        await Hit(context, target, Value("Bonus"));
-        await Apply<VulnerablePower>(context, target, 1);
-    }
+    protected override Task UnsealEffect(PlayerChoiceContext context, Creature? target) =>
+        Apply<VulnerablePower>(context, target, Value("Bonus"));
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Damage"].UpgradeValueBy(4);
-        DynamicVars["Bonus"].UpgradeValueBy(3);
+        DynamicVars["Damage"].UpgradeValueBy(3);
     }
 }
 
@@ -79,73 +66,56 @@ public sealed class SealedCoffer() : NightmareCard(-1, CardType.Skill, CardRarit
     }
 }
 
-public sealed class SilentScream() : PlayableNightmare(2, CardType.Skill, CardRarity.Uncommon, TargetType.AllEnemies)
+public sealed class SilentScream() : PlayableNightmare(3, CardType.Skill, CardRarity.Uncommon, TargetType.AllEnemies)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Decay", 8), new IntVar("Bonus", 5)];
+        [new IntVar("Decay", 5), new IntVar("Bonus", 1)];
 
-    protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
-    {
-        await DecayAll(context, Value("Decay"));
-    }
+    protected override Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target) =>
+        DecayAll(context, Value("Decay"));
 
-    protected override async Task UnsealEffect(PlayerChoiceContext context, Creature? target)
-    {
-        await DecayAll(context, Value("Bonus"));
-        await MarkAll(context, 1);
-    }
+    protected override Task UnsealEffect(PlayerChoiceContext context, Creature? target) =>
+        MarkAll(context, Value("Bonus"));
 
     protected override void OnUpgrade()
     {
         DynamicVars["Decay"].UpgradeValueBy(3);
-        DynamicVars["Bonus"].UpgradeValueBy(3);
     }
 }
 
-public sealed class WitchingHour() : PlayableNightmare(3, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
+public sealed class WitchingHour() : PlayableNightmare(4, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(26, ValueProp.Move), new IntVar("Bonus", 12)];
+        [new DamageVar(9, ValueProp.Move), new IntVar("Bonus", 7)];
 
-    protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
-    {
-        await Attack(context, play, enemy: target);
-    }
+    protected override Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target) =>
+        Attack(context, play, enemy: target);
 
-    protected override async Task UnsealEffect(PlayerChoiceContext context, Creature? target)
-    {
-        await Decay(context, target, Value("Bonus"));
-    }
+    protected override Task UnsealEffect(PlayerChoiceContext context, Creature? target) =>
+        Decay(context, target, Value("Bonus"));
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Damage"].UpgradeValueBy(8);
-        DynamicVars["Bonus"].UpgradeValueBy(4);
+        DynamicVars["Damage"].UpgradeValueBy(3);
+        DynamicVars["Bonus"].UpgradeValueBy(2);
     }
 }
 
-public sealed class UnderTheBed() : PlayableNightmare(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
+public sealed class UnderTheBed() : PlayableNightmare(3, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(6, ValueProp.Move), new IntVar("Bonus", 4)];
+        [new BlockVar(5, ValueProp.Move), new IntVar("Bonus", 1)];
 
-    protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
-    {
-        await Block(play);
-        await Draw(context, 1);
-    }
+    protected override Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target) =>
+        Block(play);
 
-    protected override async Task UnsealEffect(PlayerChoiceContext context, Creature? target)
-    {
-        await CreatureCmd.GainBlock(Owner.Creature, Value("Bonus"), ValueProp.Move, null);
-        await Draw(context, 1);
-    }
+    protected override Task UnsealEffect(PlayerChoiceContext context, Creature? target) =>
+        Draw(context, Value("Bonus"));
 
     protected override void OnUpgrade()
     {
         DynamicVars["Block"].UpgradeValueBy(2);
-        DynamicVars["Bonus"].UpgradeValueBy(2);
     }
 }
 

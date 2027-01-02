@@ -12,34 +12,22 @@ using StSValoMod.StSValoModCode.Core.Rules;
 
 namespace StSValoMod.StSValoModCode.Characters.Fade;
 
-public sealed class StareIntoTheDark() : PlayableNightmare(2, CardType.Attack, CardRarity.Common, TargetType.AllEnemies)
+public sealed class StareIntoTheDark() : PlayableNightmare(3, CardType.Attack, CardRarity.Common, TargetType.AllEnemies)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(10, ValueProp.Move), new IntVar("Weak", 1), new IntVar("Bonus", 6)];
+        [new DamageVar(6, ValueProp.Move), new IntVar("Bonus", 1)];
 
-    protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
-    {
-        await Attack(context, play);
-        foreach (var enemy in Enemies)
-        {
-            await Apply<WeakPower>(context, enemy, Value("Weak"));
-        }
-    }
+    protected override Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target) =>
+        Attack(context, play);
 
     protected override async Task UnsealEffect(PlayerChoiceContext context, Creature? target)
     {
-        foreach (var enemy in Enemies)
-        {
-            await Hit(context, enemy, Value("Bonus"));
-            await Apply<WeakPower>(context, enemy, 1);
-        }
+        foreach (var enemy in Enemies) await Apply<WeakPower>(context, enemy, Value("Bonus"));
     }
 
     protected override void OnUpgrade()
     {
         DynamicVars["Damage"].UpgradeValueBy(3);
-        DynamicVars["Weak"].UpgradeValueBy(1);
-        DynamicVars["Bonus"].UpgradeValueBy(3);
     }
 }
 
@@ -158,27 +146,21 @@ public sealed class ShadowBite() : FadeCard(1, CardType.Attack, CardRarity.Commo
     }
 }
 
-public sealed class SleeplessNight() : PlayableNightmare(2, CardType.Skill, CardRarity.Common, TargetType.Self)
+public sealed class SleeplessNight() : PlayableNightmare(3, CardType.Skill, CardRarity.Common, TargetType.Self)
 {
     public override bool GainsBlock => true;
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(11, ValueProp.Move), new IntVar("Bonus", 8)];
+        [new BlockVar(7, ValueProp.Move), new IntVar("Bonus", 1)];
 
-    protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
-    {
-        await Block(play);
-        await Apply<DrawCardsNextTurnPower>(context, Owner.Creature, 1);
-    }
+    protected override Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target) =>
+        Block(play);
 
-    protected override async Task UnsealEffect(PlayerChoiceContext context, Creature? target)
-    {
-        await CreatureCmd.GainBlock(Owner.Creature, Value("Bonus"), ValueProp.Move, null);
-    }
+    protected override Task UnsealEffect(PlayerChoiceContext context, Creature? target) =>
+        Apply<DrawCardsNextTurnPower>(context, Owner.Creature, Value("Bonus"));
 
     protected override void OnUpgrade()
     {
         DynamicVars["Block"].UpgradeValueBy(3);
-        DynamicVars["Bonus"].UpgradeValueBy(3);
     }
 }
 

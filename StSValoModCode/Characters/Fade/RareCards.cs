@@ -12,29 +12,22 @@ using StSValoMod.StSValoModCode.Core.Rules;
 
 namespace StSValoMod.StSValoModCode.Characters.Fade;
 
-public sealed class NightmareTakeThem() : PlayableNightmare(3, CardType.Skill, CardRarity.Rare, TargetType.AllEnemies)
+public sealed class NightmareTakeThem() : PlayableNightmare(4, CardType.Skill, CardRarity.Rare, TargetType.AllEnemies)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Decay", 15), new IntVar("Vulnerable", 2), new IntVar("Bonus", 8)];
+        [new IntVar("Decay", 8), new IntVar("Bonus", 1)];
 
-    protected override async Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target)
-    {
-        foreach (var enemy in Enemies)
-        {
-            await Decay(context, enemy, Value("Decay"));
-            await Apply<VulnerablePower>(context, enemy, Value("Vulnerable"));
-        }
-    }
+    protected override Task BaseEffect(PlayerChoiceContext context, CardPlay? play, Creature? target) =>
+        DecayAll(context, Value("Decay"));
 
     protected override async Task UnsealEffect(PlayerChoiceContext context, Creature? target)
     {
-        await DecayAll(context, Value("Bonus"));
+        foreach (var enemy in Enemies) await Apply<VulnerablePower>(context, enemy, Value("Bonus"));
     }
 
     protected override void OnUpgrade()
     {
-        DynamicVars["Decay"].UpgradeValueBy(5);
-        DynamicVars["Bonus"].UpgradeValueBy(3);
+        DynamicVars["Decay"].UpgradeValueBy(3);
     }
 }
 

@@ -59,17 +59,16 @@ for kind, folder, count, small, big in (
             for name in names:
                 key = f"STSVALOMOD-{name}.description"
                 if name != "HEAVY_PRICE":
-                    for text, play, penalty, unseal in (
-                        (jpn[key], "[gold]プレイ[/gold]", ja, "[gold]解呪[/gold]"),
-                        (eng[key], "[gold]Play[/gold]", en, "[gold]Unseal[/gold]"),
+                    for text, penalty, unseal in (
+                        (jpn[key], "[gold]プレイ時のみ[/gold]、" + ja, "[gold]解呪時[/gold]、さらに"),
+                        (eng[key], "[gold]Play only[/gold]: " + en, "[gold]Unseal bonus[/gold]: "),
                     ):
                         lines = text.splitlines()
-                        if (len(lines) != 2 or not lines[0].startswith(play)
-                                or penalty not in lines[0] or penalty in lines[1]
-                                or not lines[1].startswith(unseal)
-                                or ":diff()" not in lines[0].partition(penalty)[0]
-                                or "{Bonus:diff()}" not in lines[1]):
-                            errors.append(f"{key}: expected separate Play and Unseal effects with Play-only penalty")
+                        if (len(lines) != 3 or ":diff()" not in lines[0]
+                                or not lines[1].startswith(penalty)
+                                or not lines[2].startswith(unseal) or ":diff()" not in lines[2]
+                                or penalty in lines[0] or penalty in lines[2]):
+                            errors.append(f"{key}: expected base effect, Play-only penalty and additive Unseal bonus")
                     continue
                 for text, penalty, bonus in (
                     (jpn[key], "[gold]プレイ時のみ[/gold]、" + ja, "[gold]解呪時[/gold]"),

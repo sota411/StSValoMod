@@ -44,10 +44,10 @@ public abstract class FadeCard(int cost, CardType type, CardRarity rarity, Targe
                 or BlackFlood or CrushingGrasp or NoWayOut or SolitaryConfinement or BindBreach)
                 yield return HoverTipFactory.FromPower<NightmareDecayPower>();
             if (this is HauntEye or Prowler or ProwlerAmbush or NightmareHound or FollowTheTrail or NightmareSnare or ShadowBite or CreepingGloom
-                or DarkTide or BugInTheWeb or FrayedNerves or ShadowEco or WakingTerror or Blackmail or Nightfall
-                or CutOffRetreat or EyeLevel or SilentScream or WitchingHour or RooftopLineup
+                or DarkTide or BugInTheWeb or FrayedNerves or ShadowEco or Blackmail or Nightfall
+                or CutOffRetreat or EyeLevel or SilentScream or RooftopLineup
                 or RedThread or CrossedPaths or BloodScent or TightenTheGrip or SuppressiveFire
-                or MarketSweep or SunkenCity or FeralHowl or SleepParalysis or PredatorsGaze
+                or MarketSweep or SunkenCity or PredatorsGaze
                 or AllEyesOnYou or BlackFlood or NoWayOut or EyesInTheSky or BindBreach)
                 yield return HoverTipFactory.FromPower<TrailPower>();
             if (this is DoublePeek or HauntEye or WhisperOfDread)
@@ -206,6 +206,8 @@ public abstract class PlayableNightmare(int cost, CardType type, CardRarity rari
         var enemy = TargetType == TargetType.AnyEnemy ? PriorityTarget : null;
         if (TargetType == TargetType.AnyEnemy && enemy == null) return;
 
+        if (!Owner.Creature.IsAlive) return;
+        await BaseEffect(context, null, enemy);
         if (Owner.Creature.IsAlive) await UnsealEffect(context, enemy);
     }
 
