@@ -56,7 +56,7 @@ public sealed class HeavyPrice() : PlayableNightmare(2, CardType.Attack, CardRar
     {
         DynamicVars["Unseals"].BaseValue++;
         DynamicVars.Damage.BaseValue = NightmareRules.Price(Value("Unseals"));
-        await CreatureCmd.Damage(context, Owner.Creature, 5, ValueProp.Unpowered | ValueProp.Unblockable, Owner.Creature, this, null);
+        await CreatureCmd.Damage(context, Owner.Creature, 4, ValueProp.Unpowered | ValueProp.Unblockable, Owner.Creature, this, null);
     }
 
     protected override void OnUpgrade()

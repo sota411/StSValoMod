@@ -568,7 +568,7 @@
   "STSVALOMOD-NIGHTMARE_HOUND.title": "黒夢の猟犬",
   "STSVALOMOD-NIGHTMARE_HOUND.description": "{Damage:diff()}ダメージを与える。手札の悪夢を1枚選んで[gold]解呪[/gold]する。解呪した場合、敵全体に{Bonus:diff()}ダメージと[gold]侵食[/gold]{Decay:diff()}、[gold]脱力[/gold]2を与える。",
   "STSVALOMOD-HEAVY_PRICE.title": "重い代償",
-  "STSVALOMOD-HEAVY_PRICE.description": "{Damage:diff()}ダメージ（解呪{Unseals}回の階乗、上限9999）。\n[gold]プレイ時のみ[/gold]、自身に[gold]弱体[/gold]1を付与する。\n[gold]解呪時[/gold]、HPを5失い、手札に残る。\nターン終了時に手札にあれば最大HPを1失う。",
+  "STSVALOMOD-HEAVY_PRICE.description": "{Damage:diff()}ダメージ（解呪{Unseals}回の階乗、上限9999）。\n[gold]プレイ時のみ[/gold]、自身に[gold]弱体[/gold]1を付与する。\n[gold]解呪時[/gold]、HPを4失い、手札に残る。\nターン終了時に手札にあれば最大HPを1失う。",
   "STSVALOMOD-NIGHTFALL.title": "ナイトフォール",
   "STSVALOMOD-NIGHTFALL.description": "敵全体に[gold]侵食[/gold]{Decay:diff()}、[gold]痕跡[/gold]2、[gold]脱力[/gold]{Weak:diff()}を付与する。手札の悪夢をすべて[gold]解呪[/gold]する。",
   "STSVALOMOD-FADE_BUY_ECO.title": "エコ",

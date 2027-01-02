@@ -568,7 +568,7 @@
   "STSVALOMOD-NIGHTMARE_HOUND.title": "Nightmare Hound",
   "STSVALOMOD-NIGHTMARE_HOUND.description": "Deal {Damage:diff()} damage. Choose a Nightmare from your hand and [gold]Unseal[/gold] it to deal {Bonus:diff()} damage and apply {Decay:diff()} [gold]Decay[/gold] and 2 [gold]Weak[/gold] to ALL enemies.",
   "STSVALOMOD-HEAVY_PRICE.title": "Heavy Price",
-  "STSVALOMOD-HEAVY_PRICE.description": "Deal {Damage:diff()} damage ({Unseals} Unseals factorial, max 9999).\n[gold]Play only[/gold]: Gain 1 [gold]Vulnerable[/gold].\n[gold]Unseal bonus[/gold]: Lose 5 HP. Keep this in hand.\nLose 1 Max HP if held at end of turn.",
+  "STSVALOMOD-HEAVY_PRICE.description": "Deal {Damage:diff()} damage ({Unseals} Unseals factorial, max 9999).\n[gold]Play only[/gold]: Gain 1 [gold]Vulnerable[/gold].\n[gold]Unseal bonus[/gold]: Lose 4 HP. Keep this in hand.\nLose 1 Max HP if held at end of turn.",
   "STSVALOMOD-NIGHTFALL.title": "Nightfall",
   "STSVALOMOD-NIGHTFALL.description": "Apply {Decay:diff()} [gold]Decay[/gold], 2 [gold]Trail[/gold] and {Weak:diff()} [gold]Weak[/gold] to ALL enemies. [gold]Unseal[/gold] ALL Nightmares in hand.",
   "STSVALOMOD-FADE_BUY_ECO.title": "Eco",
