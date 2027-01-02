@@ -221,5 +221,11 @@
   "STSVALOMOD-BEHIND_THE_VEIL_POWER.description": "ターン開始時のドロー後、手札に悪夢がなければ、一定量[gold]ブロック[/gold]を得てベッドの下を1枚手札に加える。",
   "STSVALOMOD-TWIN_GUARDIANS_POWER.title": "一対の守護者",
   "STSVALOMOD-TWIN_GUARDIANS_POWER.smartDescription": "悪夢を[gold]解呪[/gold]するたびに{Amount}[gold]ブロック[/gold]を得る。",
-  "STSVALOMOD-TWIN_GUARDIANS_POWER.description": "悪夢を[gold]解呪[/gold]するたびに一定量[gold]ブロック[/gold]を得る。"
+  "STSVALOMOD-TWIN_GUARDIANS_POWER.description": "悪夢を[gold]解呪[/gold]するたびに一定量[gold]ブロック[/gold]を得る。",
+  "STSVALOMOD-BIND_BREACH_POWER.title": "悪夢を継ぐ者",
+  "STSVALOMOD-BIND_BREACH_POWER.smartDescription": "自分が付与する[gold]痕跡[/gold]1につき、追加で[gold]痕跡[/gold]{Amount}を付与する。",
+  "STSVALOMOD-BIND_BREACH_POWER.description": "この戦闘中、自分が付与する[gold]痕跡[/gold]の量が2倍になる。",
+  "STSVALOMOD-BOATHOUSE_DUEL_POWER.title": "六秒の逆転劇",
+  "STSVALOMOD-BOATHOUSE_DUEL_POWER.smartDescription": "ターン終了時、手札の悪夢1枚につき、[gold]敏捷[/gold]{Amount}と[gold]筋力[/gold]{Amount}を得る。",
+  "STSVALOMOD-BOATHOUSE_DUEL_POWER.description": "ターン終了時、手札の悪夢1枚につき、[gold]敏捷[/gold]1と[gold]筋力[/gold]1を得る。"
 }

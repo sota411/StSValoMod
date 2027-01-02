@@ -35,14 +35,19 @@ public abstract class FadeCard(int cost, CardType type, CardRarity rarity, Targe
                 or ShadowEco or RevealTheDark or SuffocatingDread or Blackmail
                 or CutOffRetreat or RedThread or CrossedPaths or BloodScent or ShatterArmor
                 or RunningOut or FrenzyBurst or SuppressiveFire or MarketSweep or AllEyesOnYou
-                or BlackFlood or CrushingGrasp or NoWayOut or SolitaryConfinement))
+                or BlackFlood or CrushingGrasp or NoWayOut or SolitaryConfinement or BindBreach))
                 foreach (var tip in Rules) yield return tip;
             if (this is LivingNightmare or NightmareSnare or CreepingGloom or NowhereToRun or Seize or FrayedNerves
                 or WakingTerror or SuffocatingDread or NightmareTakeThem or GiveHimBack or HazeOfIstanbul or NightmareHound or Nightfall
                 or FirstLight or DrowningDream or SilentScream or WitchingHour
                 or BloodScent or ShatterArmor or TidalSurge or RunningOut or SleepParalysis
-                or BlackFlood or CrushingGrasp or NoWayOut or SolitaryConfinement or BindBreach)
+                or BlackFlood or CrushingGrasp or NoWayOut or SolitaryConfinement)
                 yield return HoverTipFactory.FromPower<NightmareDecayPower>();
+            if (this is BoathouseDuel)
+            {
+                yield return HoverTipFactory.FromPower<DexterityPower>();
+                yield return HoverTipFactory.FromPower<StrengthPower>();
+            }
             if (this is HauntEye or Prowler or ProwlerAmbush or NightmareHound or FollowTheTrail or NightmareSnare or ShadowBite or CreepingGloom
                 or DarkTide or BugInTheWeb or FrayedNerves or ShadowEco or Blackmail or Nightfall
                 or CutOffRetreat or EyeLevel or SilentScream or RooftopLineup

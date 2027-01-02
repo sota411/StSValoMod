@@ -25,7 +25,7 @@ expected_by_dir: dict[Path, set[str]] = {}
 for kind, folder, count, small, big in (
     ("cards", "card_portraits", 335, (250, 190), (500, 380)),
     ("relics", "relics", 19, (128, 128), (256, 256)),
-    ("powers", "powers", 74, (64, 64), (256, 256)),
+    ("powers", "powers", 76, (64, 64), (256, 256)),
 ):
     eng, jpn = [
         json.loads((MOD / "localization" / lang / f"{kind}.json").read_text(encoding="utf-8"))
@@ -33,7 +33,8 @@ for kind, folder, count, small, big in (
     ]
     assert eng.keys() == jpn.keys(), eng.keys() ^ jpn.keys()
     if kind == "powers":
-        for name in ("DUELIST_ENTRY_POWER", "DEFENSE_COUNT_POWER", "RECON_COUNT_POWER"):
+        for name in ("DUELIST_ENTRY_POWER", "DEFENSE_COUNT_POWER", "RECON_COUNT_POWER",
+                     "BIND_BREACH_POWER", "BOATHOUSE_DUEL_POWER"):
             key = f"STSVALOMOD-{name}.smartDescription"
             for loc in (eng, jpn):
                 if "{Amount}" not in loc[key]:

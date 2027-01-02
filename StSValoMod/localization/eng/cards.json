@@ -683,9 +683,9 @@
   "STSVALOMOD-EYES_IN_THE_SKY.title": "Eyes in the Sky",
   "STSVALOMOD-EYES_IN_THE_SKY.description": "Apply {Trail:diff()} [gold]Trail[/gold] to ALL enemies. Add Feral Howl or Sleep Paralysis to your hand.",
   "STSVALOMOD-BIND_BREACH.title": "Heir to the Nightmare",
-  "STSVALOMOD-BIND_BREACH.description": "Apply {Decay:diff()} [gold]Decay[/gold] and 2 [gold]Trail[/gold] to ALL enemies. Lose 3 HP if holding no Nightmare.",
+  "STSVALOMOD-BIND_BREACH.description": "Double the [gold]Trail[/gold] you apply this combat.",
   "STSVALOMOD-BOATHOUSE_DUEL.title": "Six-Second Clutch",
-  "STSVALOMOD-BOATHOUSE_DUEL.description": "Deal {Damage:diff()} damage. If you Unsealed this turn, hit again. Otherwise lose 3 HP.",
+  "STSVALOMOD-BOATHOUSE_DUEL.description": "At the end of your turn, gain 1 [gold]Dexterity[/gold] and 1 [gold]Strength[/gold] for each Nightmare in your hand.",
   "STSVALOMOD-DEFUSE_UNDER_FIRE.title": "The Black and Yellow Nightmare",
   "STSVALOMOD-DEFUSE_UNDER_FIRE.description": "Gain {Block:diff()} [gold]Block[/gold]. Choose 1 Nightmare from your hand to Unseal. If you have none, lose 4 HP."
 }

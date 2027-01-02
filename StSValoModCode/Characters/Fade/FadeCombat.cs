@@ -8,6 +8,7 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
 using StSValoMod.StSValoModCode.Core;
 using StSValoMod.StSValoModCode.Core.Rules;
@@ -41,6 +42,7 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
         int amount, CardModel? card = null, bool recon = true)
     {
         var owner = player.Creature;
+        amount *= 1 + owner.GetPowerAmount<BindBreachPower>();
         bool applied = false;
         foreach (var enemy in targets.Where(e => e.IsAlive))
         {
@@ -205,8 +207,15 @@ public sealed class FadeCombat() : CustomSingletonModel(HookType.Combat)
         foreach (var owner in participants)
         {
             if (owner.Player is not { } player) continue;
+            var nightmares = Nightmares(player, PileType.Hand);
+            int gain = nightmares.Length * owner.GetPowerAmount<BoathouseDuelPower>();
+            if (gain > 0 && owner.IsAlive)
+            {
+                await PowerCmd.Apply<DexterityPower>(context, owner, gain, owner, null);
+                await PowerCmd.Apply<StrengthPower>(context, owner, gain, owner, null);
+            }
             int blocked = 0;
-            foreach (var card in Nightmares(player, PileType.Hand))
+            foreach (var card in nightmares)
             {
                 if (!owner.IsAlive) break;
                 if (card is HeavyPrice)
