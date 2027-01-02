@@ -59,10 +59,10 @@
   "STSVALOMOD-ABYSSAL_NIGHTMARE.description": "Gain 1 Energy each turn. The first time you Unseal each turn, apply 2 Decay to ALL enemies.",
 
   "STSVALOMOD-BUTTERFLY_RINGS.title": "Butterfly Rings",
-  "STSVALOMOD-BUTTERFLY_RINGS.description": "Start each combat with 15 [gold]Overheal[/gold]. The first time you spend [gold]Overheal[/gold] each turn, gain 1 ULT.",
+  "STSVALOMOD-BUTTERFLY_RINGS.description": "Start each combat with 10 [gold]Overheal[/gold]. The first time you spend [gold]Overheal[/gold] each turn, gain 1 ULT.",
   "STSVALOMOD-BUTTERFLY_RINGS.flavor": "Every flutter pushes death a step back.",
   "STSVALOMOD-CHRYSALIS.title": "Rose Chrysalis",
-  "STSVALOMOD-CHRYSALIS.description": "Start combat with 20 [gold]Overheal[/gold]. First [gold]Overheal[/gold] spend each turn grants 1 ULT. Gain 6 extra [gold]Overheal[/gold] entering [gold]Not Dead Yet[/gold]. Unlocks [gold]Judge[/gold].",
+  "STSVALOMOD-CHRYSALIS.description": "Start combat with 15 [gold]Overheal[/gold]. First [gold]Overheal[/gold] spend each turn grants 1 ULT. Gain 5 extra [gold]Overheal[/gold] entering [gold]Not Dead Yet[/gold]. Unlocks [gold]Judge[/gold].",
   "STSVALOMOD-CHRYSALIS.flavor": "Every time the cocoon cracks, I come back louder.",
   "STSVALOMOD-EDINBURGH_GRIMOIRE.title": "Edinburgh Grimoire",
   "STSVALOMOD-EDINBURGH_GRIMOIRE.description": "The first time [gold]Afterlife[/gold] triggers each combat, draw 1 card and gain 4 [gold]Overheal[/gold].",

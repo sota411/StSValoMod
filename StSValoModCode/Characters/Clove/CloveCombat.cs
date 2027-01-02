@@ -41,7 +41,9 @@ public sealed class CloveCombat() : CustomSingletonModel(HookType.Combat)
     public static async Task GainOverhealAsync(Player player, int amount, PlayerChoiceContext context)
     {
         if (amount <= 0 || !player.Creature.IsAlive) return;
-        await PowerCmd.Apply<OverhealPower>(context, player.Creature, amount, player.Creature, null);
+        int applied = CloveRules.ComputeCappedOverhealGain(GetOverheal(player), amount, player.Creature.MaxHp);
+        if (applied <= 0) return;
+        await PowerCmd.Apply<OverhealPower>(context, player.Creature, applied, player.Creature, null);
 
         var mothQueen = player.Creature.GetPower<MothQueenPower>();
         var flags = ValoPlayerData.GetTurnFlags(player);

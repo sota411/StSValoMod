@@ -59,10 +59,10 @@
   "STSVALOMOD-ABYSSAL_NIGHTMARE.description": "毎ターン開始時、エナジーを1得る。毎ターン最初の解呪時、敵全体に侵食2を付与する。",
 
   "STSVALOMOD-BUTTERFLY_RINGS.title": "蝶の指輪",
-  "STSVALOMOD-BUTTERFLY_RINGS.description": "戦闘開始時、[gold]仮HP[/gold]15を得る。毎ターン初めて[gold]仮HP[/gold]を消費したとき、ULTポイントを1得る。",
+  "STSVALOMOD-BUTTERFLY_RINGS.description": "戦闘開始時、[gold]仮HP[/gold]10を得る。毎ターン初めて[gold]仮HP[/gold]を消費したとき、ULTポイントを1得る。",
   "STSVALOMOD-BUTTERFLY_RINGS.flavor": "羽ばたくたびに、死が少し遠のく。",
   "STSVALOMOD-CHRYSALIS.title": "クリサリス",
-  "STSVALOMOD-CHRYSALIS.description": "戦闘開始時、[gold]仮HP[/gold]20を得る。毎ターン初めて[gold]仮HP[/gold]を消費したとき、ULTポイントを1得る。[gold]仮死[/gold]突入時、追加で[gold]仮HP[/gold]6を得る。バイで[gold]ジャッジ[/gold]が解禁される。",
+  "STSVALOMOD-CHRYSALIS.description": "戦闘開始時、[gold]仮HP[/gold]15を得る。毎ターン初めて[gold]仮HP[/gold]を消費したとき、ULTポイントを1得る。[gold]仮死[/gold]突入時、追加で[gold]仮HP[/gold]5を得る。バイで[gold]ジャッジ[/gold]が解禁される。",
   "STSVALOMOD-CHRYSALIS.flavor": "繭が割れるたび、もっと派手に生まれ変わる。",
   "STSVALOMOD-EDINBURGH_GRIMOIRE.title": "エディンバラの古書",
   "STSVALOMOD-EDINBURGH_GRIMOIRE.description": "各戦闘で最初に[gold]死後[/gold]が発動したとき、カードを1枚引き[gold]仮HP[/gold]4を得る。",

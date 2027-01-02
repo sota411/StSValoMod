@@ -230,8 +230,8 @@
   "STSVALOMOD-BOATHOUSE_DUEL_POWER.description": "At the end of your turn, gain 1 [gold]Dexterity[/gold] and 1 [gold]Strength[/gold] for each Nightmare in your hand.",
 
   "STSVALOMOD-OVERHEAL_POWER.title": "Overheal",
-  "STSVALOMOD-OVERHEAL_POWER.smartDescription": "Absorbs up to {Amount} damage after [gold]Block[/gold] and before real HP. Does not decay between turns.",
-  "STSVALOMOD-OVERHEAL_POWER.description": "Absorbs damage after [gold]Block[/gold] and before real HP. Does not decay between turns.",
+  "STSVALOMOD-OVERHEAL_POWER.smartDescription": "Absorbs up to {Amount} damage after [gold]Block[/gold] and before real HP. Does not decay between turns; capped at Max HP.",
+  "STSVALOMOD-OVERHEAL_POWER.description": "Absorbs damage after [gold]Block[/gold] and before real HP. Does not decay between turns; capped at Max HP.",
   "STSVALOMOD-CONTROL_COUNT_POWER.title": "Control Count",
   "STSVALOMOD-CONTROL_COUNT_POWER.smartDescription": "+1 when cards spend [gold]Overheal[/gold] or [gold]Exhaust[/gold] non-[gold]Ruse[/gold]. Current: {Amount} (returns [gold]Ruse[/gold] at 2, max 1/turn).",
   "STSVALOMOD-CONTROL_COUNT_POWER.description": "Returns [gold]Ruse[/gold] (Exhaust→Discard→Draw) at 2 stacks (max 1/turn).",

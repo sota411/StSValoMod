@@ -230,8 +230,8 @@
   "STSVALOMOD-BOATHOUSE_DUEL_POWER.description": "ターン終了時、手札の悪夢1枚につき、[gold]敏捷[/gold]1と[gold]筋力[/gold]1を得る。",
 
   "STSVALOMOD-OVERHEAL_POWER.title": "仮HP",
-  "STSVALOMOD-OVERHEAL_POWER.smartDescription": "被弾時、[gold]ブロック[/gold]の次・本HPより先に{Amount}ダメージまで吸収する。ターン跨ぎで減衰しない。",
-  "STSVALOMOD-OVERHEAL_POWER.description": "被弾時、[gold]ブロック[/gold]の次・本HPより先にダメージを吸収する。ターン跨ぎで減衰しない。",
+  "STSVALOMOD-OVERHEAL_POWER.smartDescription": "被弾時、[gold]ブロック[/gold]の次・本HPより先に{Amount}ダメージまで吸収する。ターン跨ぎで減衰せず、最大HPまで保持できる。",
+  "STSVALOMOD-OVERHEAL_POWER.description": "被弾時、[gold]ブロック[/gold]の次・本HPより先にダメージを吸収する。ターン跨ぎで減衰せず、最大HPまで保持できる。",
   "STSVALOMOD-CONTROL_COUNT_POWER.title": "支配カウント",
   "STSVALOMOD-CONTROL_COUNT_POWER.smartDescription": "[gold]仮HP[/gold]をカード効果で消費するか[gold]ルース[/gold]以外を[gold]廃棄[/gold]するたび+1。現在{Amount}（閾値2で[gold]ルース[/gold]手札復帰・毎ターン1回まで）。",
   "STSVALOMOD-CONTROL_COUNT_POWER.description": "閾値2で[gold]ルース[/gold]を廃棄札→捨て札→山札の順で手札へ戻す（毎ターン1回まで）。",

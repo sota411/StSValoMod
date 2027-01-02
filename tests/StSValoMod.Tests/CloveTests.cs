@@ -25,8 +25,8 @@ public class CloveTests
     [Fact]
     public void Overheal_ConstantsAndBlockToOverhealToHpChain_DoNotDecayAcrossTurns()
     {
-        Assert.Equal(15, CloveRules.StartingOverheal);
-        Assert.Equal(20, CloveRules.ChrysalisStartingOverheal);
+        Assert.Equal(10, CloveRules.StartingOverheal);
+        Assert.Equal(15, CloveRules.ChrysalisStartingOverheal);
         Assert.Equal(6, CloveRules.ShortyStartingOverheal);
         Assert.Equal(10, CloveRules.ReviveBonusOverheal);
 
@@ -41,14 +41,28 @@ public class CloveTests
         hp -= overflow;
 
         Assert.Equal(7, blocked);
-        Assert.Equal(15, absorbed);
-        Assert.Equal(3, overflow);
+        Assert.Equal(10, absorbed);
+        Assert.Equal(8, overflow);
         Assert.Equal(0, remaining);
-        Assert.Equal(37, hp);
+        Assert.Equal(32, hp);
 
         // No turn-end decay rule: zero incoming damage preserves full Overheal.
         var idleTurn = CloveRules.ComputeOverhealAbsorption(12, 0);
         Assert.Equal((0, 0, 12), idleTurn);
+    }
+
+    [Theory]
+    [InlineData(0, 10, 40, 10)]
+    [InlineData(35, 10, 40, 5)]
+    [InlineData(40, 10, 40, 0)]
+    [InlineData(45, 10, 40, 0)]
+    [InlineData(10, 0, 40, 0)]
+    [InlineData(10, -5, 40, 0)]
+    [InlineData(20, 20, 35, 15)]
+    [InlineData(0, 50, 0, 0)]
+    public void ComputeCappedOverhealGain_CapsAtMaxHp(int current, int gain, int maxHp, int expected)
+    {
+        Assert.Equal(expected, CloveRules.ComputeCappedOverhealGain(current, gain, maxHp));
     }
 
     [Theory]
@@ -63,10 +77,10 @@ public class CloveTests
     }
 
     [Theory]
-    [InlineData(false, false, 4)]
-    [InlineData(false, true, 10)]
-    [InlineData(true, false, 10)]
-    [InlineData(true, true, 16)]
+    [InlineData(false, false, 10)]
+    [InlineData(false, true, 15)]
+    [InlineData(true, false, 15)]
+    [InlineData(true, true, 20)]
     public void ComputeNotDeadYetOverhealOnEnter_CombinesChrysalisAndUpgrade(
         bool hasChrysalis, bool upgraded, int expected)
     {

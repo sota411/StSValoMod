@@ -31,7 +31,7 @@ Slay the Spire 2（`public-beta`）向け Mod `StSValoMod` の第4プレイア�
 | **Jett** | `68` / `3` / `7` | Duelist | 0コスト手数（クナイ撃破補充）・滞空による単発火力・機動力 |
 | **Chamber** | `72` / `3` / `7` | Sentinel | 特注武器の保留→次ターン無料自動プレイ・先制迎撃・経済管理 |
 | **Fade** | `76` / `3` / `8` | Initiator | 重い／プレイ不可の『悪夢』カードの意図的抱え込み・解呪・即時処刑デバフ『侵食』 |
-| **Clove** | `40`（＋開幕仮HP `15`） / `3` / `7` | Controller | 低めの本HPを**非減衰の『仮HP』**で補いつつ自動消費して攻め、**廃棄札で毎ターン発動する『死後』**を積み上げ、致死ダメージを2ターンの**『仮死』生還チャレンジ**へ反転させる |
+| **Clove** | `40`（＋開幕仮HP `10`・上限＝最大HP） / `3` / `7` | Controller | 低めの本HPを**非減衰の『仮HP』**で補いつつ自動消費して攻め、**廃棄札で毎ターン発動する『死後』**を積み上げ、致死ダメージを2ターンの**『仮死』生還チャレンジ**へ反転させる |
 
 ---
 
@@ -58,7 +58,7 @@ Slay the Spire 2（`public-beta`）向け Mod `StSValoMod` の第4プレイア�
 ### 3.1 仮HP（`OverhealPower` / `Overheal`）
 
 - **吸収順序**: 通常の敵ダメージを受けるとき、**`ブロック` → `仮HP` → `本HP`** の順で吸収します。
-- **ターン跨ぎ**: ターン終了時に減衰しません。減少するのは被弾吸収時またはカード効果の自動燃料消費時のみです。
+- **ターン跨ぎ・上限**: ターン終了時に減衰しませんが、**最大HPと同じ量までしか保持できません**（超過分は獲得時に切り捨て）。減少するのは被弾吸収時またはカード効果の自動燃料消費時のみです。
 - **自動燃料消費（モーダルなし）**:
   - 「`仮HP`をN消費して〜」と書かれたカードは、現在の `仮HP >= N` であれば確認ダイアログを出さずに自動消費して追加効果を発動します。`仮HP < N` の場合は消費せず基本効果のみ解決します。
   - 「最大N消費」「すべて消費」と明記されたカード（`PulseOfRuin`、`SoulBurn`、`BorrowedHeart`、`ShatteredGlass`、`SeoulLotusClutch`）は現在保持量の範囲で自動消費します。
@@ -115,7 +115,7 @@ Slay the Spire 2（`public-beta`）向け Mod `StSValoMod` の第4プレイア�
   1. 手札の `NotDeadYet` を `廃棄` する。
   2. 本HPを **`1`** に戻す。
   3. `NotDeadYetPower`（残り **`2` ターン**、目標ダメージ: **`Act1: 40 / Act2: 55 / Act3+: 65`**）を付与する。
-  4. バニラ `IntangiblePower`（`霊体` **`2`** ターン、`仮死` 生還時に終了）と `仮HP`（**`4`**、UG **`10`**、`Chrysalis` 追加 **`+6`**）を付与する。
+  4. バニラ `IntangiblePower`（`霊体` **`2`** ターン、`仮死` 生還時に終了）と `仮HP`（**`10`**、UG **`15`**、`Chrysalis` 追加 **`+5`**）を付与する。
   5. 山札・手札・捨て札からブロック付与系カード（`GainsBlock || DynamicVars.ContainsKey("Block")`、`NotDeadYet` を除く）を `BanishedDefenseCards` へ記録し、`廃棄札` へ移動する。
      - 退避中に廃棄札へ移った `死後` カード（`Ruse`、`SmokeDive` 等）は、ターン終了時に通常どおり `死後` を発動します。
      - 退避処理そのものには `BanishingDefense` ガードを立て、`RestlessAsh`・`CloveSpectrePower`・`CrimsonCocoon`・`ControlCount` の一括連鎖暴発を防ぎます。
@@ -179,8 +179,8 @@ Slay the Spire 2（`public-beta`）向け Mod `StSValoMod` の第4プレイア�
 
 | ID | 日本語名 / 英語名 | レアリティ | 日本語説明 | 英語説明 | フレーバー（JP / EN） | 備考 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `ButterflyRings` | 蝶の指輪<br>`Butterfly Rings` | Starter | 戦闘開始時、[gold]仮HP[/gold]15を得る。毎ターン初めて[gold]仮HP[/gold]を消費したとき、ULTポイントを1得る。 | Start each combat with 15 [gold]Overheal[/gold]. The first time you spend [gold]Overheal[/gold] each turn, gain 1 ULT. | 羽ばたくたびに、死が少し遠のく。 / Every flutter pushes death a step back. | 進化先: Chrysalis。自然ULT上限2/ターン・仮死中無効に従う。 |
-| `Chrysalis` | クリサリス<br>`Rose Chrysalis` | Starter (Evolved) | 戦闘開始時、[gold]仮HP[/gold]20を得る。毎ターン初めて[gold]仮HP[/gold]を消費したとき、ULTポイントを1得る。[gold]仮死[/gold]突入時、追加で[gold]仮HP[/gold]6を得る。バイで[gold]ジャッジ[/gold]が解禁される。 | Start combat with 20 [gold]Overheal[/gold]. First [gold]Overheal[/gold] spend each turn grants 1 ULT. Gain 6 extra [gold]Overheal[/gold] entering [gold]Not Dead Yet[/gold]. Unlocks [gold]Judge[/gold]. | 繭が割れるたび、もっと派手に生まれ変わる。 / Every time the cocoon cracks, I come back louder. | IValoOperatorUnlockRelic実装。英語名はバニラカード『Chrysalis』重複回避のためRose Chrysalis（§2参照）。 |
+| `ButterflyRings` | 蝶の指輪<br>`Butterfly Rings` | Starter | 戦闘開始時、[gold]仮HP[/gold]10を得る。毎ターン初めて[gold]仮HP[/gold]を消費したとき、ULTポイントを1得る。 | Start each combat with 10 [gold]Overheal[/gold]. The first time you spend [gold]Overheal[/gold] each turn, gain 1 ULT. | 羽ばたくたびに、死が少し遠のく。 / Every flutter pushes death a step back. | 進化先: Chrysalis。自然ULT上限2/ターン・仮死中無効に従う。 |
+| `Chrysalis` | クリサリス<br>`Rose Chrysalis` | Starter (Evolved) | 戦闘開始時、[gold]仮HP[/gold]15を得る。毎ターン初めて[gold]仮HP[/gold]を消費したとき、ULTポイントを1得る。[gold]仮死[/gold]突入時、追加で[gold]仮HP[/gold]5を得る。バイで[gold]ジャッジ[/gold]が解禁される。 | Start combat with 15 [gold]Overheal[/gold]. First [gold]Overheal[/gold] spend each turn grants 1 ULT. Gain 5 extra [gold]Overheal[/gold] entering [gold]Not Dead Yet[/gold]. Unlocks [gold]Judge[/gold]. | 繭が割れるたび、もっと派手に生まれ変わる。 / Every time the cocoon cracks, I come back louder. | IValoOperatorUnlockRelic実装。英語名はバニラカード『Chrysalis』重複回避のためRose Chrysalis（§2参照）。 |
 | `EdinburghGrimoire` | エディンバラの古書<br>`Edinburgh Grimoire` | Common | 各戦闘で最初に[gold]死後[/gold]が発動したとき、カードを1枚引き[gold]仮HP[/gold]4を得る。 | The first time [gold]Afterlife[/gold] triggers each combat, draw 1 card and gain 4 [gold]Overheal[/gold]. | 雨で滲んだ余白に、誰かの落書きが残っている。 / Rain-stained margins full of cheeky doodles. | 序盤の死後軸テンポ補強。 |
 | `HourglassShard` | 砂時計の欠片<br>`Hourglass Shard` | Uncommon | 自分のターン中に[gold]仮HP[/gold]が0になったとき、5[gold]ブロック[/gold]とULTポイント1を得る（毎ターン1回）。 | When your [gold]Overheal[/gold] hits 0 during your turn, gain 5 [gold]Block[/gold] and 1 ULT (max 1/turn). | 止まった砂は、もう一度ひっくり返せる。 / Stuck sand just needs another flip. | 燃料消費軸・仮死軸の両方と相性良好。ULT獲得は仮死中無効。 |
 | `DeathIsOnlyTheBeginning` | 死は始まりに過ぎない<br>`Death Is Only the Beginning` | Rare | [gold]仮死[/gold]から生還したとき、この戦闘中[gold]筋力[/gold]3と[gold]仮HP[/gold]8を得る。 | When you survive [gold]Not Dead Yet[/gold], gain 3 [gold]Strength[/gold] and 8 [gold]Overheal[/gold] this combat. | おっと、今のはウォーミングアップだよ。 / Ach, that was just the warm-up. | 仮死生還後の巻き返しを強化。 |
@@ -359,7 +359,7 @@ Slay the Spire 2（`public-beta`）向け Mod `StSValoMod` の第4プレイア�
 
 | # | ID | 日本語名 / 英語名 | 種別 | コスト | 対象 | キーワード | 通常 / UG説明（SmartFormat原典） | SmartFormat変数 | ビルド軸 | 参照パワー |
 | ---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `NotDeadYet` | ノット・デッド・イェット<br>`Not Dead Yet` | Skill | `-1` | Self | Unplayable・Retain・Exhaust | **JP**: 致死ダメージで自動発動する。HP1で2ターンの[gold]仮死[/gold]に入る。<br>[gold]霊体[/gold]{IntangiblePower}と[gold]仮HP[/gold]{Overheal:diff()}を得て[gold]ブロック[/gold]系カードを[gold]廃棄[/gold]札へ退避する。<br>**EN**: Auto-triggers on lethal damage: enter [gold]Not Dead Yet[/gold] at 1 HP for 2 turns.<br>Gain {IntangiblePower} [gold]Intangible[/gold] and {Overheal:diff()} [gold]Overheal[/gold]; banish [gold]Block[/gold] cards.<br>*注: ULTカード（生還時に霊体終了・クリサリス時は追加仮HP6・必要7pt）* | `IntangiblePower`: 2, `Overheal`: 4(10) | C | `NotDeadYetPower`, `IntangiblePower`, `OverhealPower` |
+| 1 | `NotDeadYet` | ノット・デッド・イェット<br>`Not Dead Yet` | Skill | `-1` | Self | Unplayable・Retain・Exhaust | **JP**: 致死ダメージで自動発動する。HP1で2ターンの[gold]仮死[/gold]に入る。<br>[gold]霊体[/gold]{IntangiblePower}と[gold]仮HP[/gold]{Overheal:diff()}を得て[gold]ブロック[/gold]系カードを[gold]廃棄[/gold]札へ退避する。<br>**EN**: Auto-triggers on lethal damage: enter [gold]Not Dead Yet[/gold] at 1 HP for 2 turns.<br>Gain {IntangiblePower} [gold]Intangible[/gold] and {Overheal:diff()} [gold]Overheal[/gold]; banish [gold]Block[/gold] cards.<br>*注: ULTカード（生還時に霊体終了・クリサリス時は追加仮HP5・必要7pt）* | `IntangiblePower`: 2, `Overheal`: 10(15) | C | `NotDeadYetPower`, `IntangiblePower`, `OverhealPower` |
 
 ### 8.7 Buy（4種）
 
@@ -489,6 +489,6 @@ Python 検証スクリプトにより、`SlayTheSpire2.pck`（カード745・パ
 ### 12.2 未検証事項（実装・後続工程で確認）
 
 - C# 実装、隔離戦闘テスト（日英×通常/UG の200通り）、境界値・無限ループ・Co-op 実機動作。
-- `StartingHp = 40` ＋開幕 `仮HP 15`、目標ダメージ `40/55/65` の実戦完走率と本家キャラクター比較。
+- `StartingHp = 40` ＋開幕 `仮HP 10`（上限＝最大HP）、目標ダメージ `40/55/65` の実戦完走率と本家キャラクター比較。
 - VCT 象徴プレイ3枚の個別選手・試合クリップ特定とアート構図確定。
 - 収録済み公式ボイス2本（`clove_not_dead_yet_ally.mp3` / `clove_not_dead_yet_enemy.mp3`）のゲーム内カットイン同期実再生（切り出し・LUFS計測は完了済み）。

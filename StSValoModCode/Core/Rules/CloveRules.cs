@@ -55,15 +55,15 @@ public sealed class ControlState
 
 public static class CloveRules
 {
-    public const int StartingOverheal = 15;
-    public const int ChrysalisStartingOverheal = 20;
+    public const int StartingOverheal = 10;
+    public const int ChrysalisStartingOverheal = 15;
     public const int ShortyStartingOverheal = 6;
 
     public const int NotDeadYetTurns = 2;
     public const int NotDeadYetIntangibleTurns = 2;
-    public const int NotDeadYetBaseOverheal = 4;
-    public const int NotDeadYetUpgradeOverhealBonus = 6;
-    public const int NotDeadYetChrysalisOverhealBonus = 6;
+    public const int NotDeadYetBaseOverheal = 10;
+    public const int NotDeadYetUpgradeOverhealBonus = 5;
+    public const int NotDeadYetChrysalisOverhealBonus = 5;
     public const int ReviveBonusOverheal = 10;
 
     public const int NaturalUltCapPerTurn = 2;
@@ -81,6 +81,14 @@ public static class CloveRules
         1 => 55,
         _ => 65
     };
+
+    public static int ComputeCappedOverhealGain(int current, int gain, int maxHp)
+    {
+        int safeMax = Math.Max(0, maxHp);
+        int safeCurrent = Math.Max(0, current);
+        int safeGain = Math.Max(0, gain);
+        return Math.Max(0, Math.Min(safeGain, safeMax - safeCurrent));
+    }
 
     public static (int Absorbed, int Overflow, int Remaining) ComputeOverhealAbsorption(int current, int incoming)
     {

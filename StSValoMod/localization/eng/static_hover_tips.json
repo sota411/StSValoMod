@@ -13,7 +13,7 @@
   "STSVALOMOD-AFTERLIFE.title": "Afterlife",
   "STSVALOMOD-AFTERLIFE.description": "Active only in the [gold]Exhaust[/gold] pile. Auto-triggers once at end of each turn. Inactive in Discard or Draw.",
   "STSVALOMOD-OVERHEAL.title": "Overheal",
-  "STSVALOMOD-OVERHEAL.description": "Absorbs damage after [gold]Block[/gold] and before real HP. Does not decay between turns. Spent automatically as fuel; bypassed by direct HP loss.",
+  "STSVALOMOD-OVERHEAL.description": "Absorbs damage after [gold]Block[/gold] and before real HP. Does not decay between turns; capped at Max HP. Spent automatically as fuel; bypassed by direct HP loss.",
   "STSVALOMOD-NOT_DEAD_YET.title": "Not Dead Yet",
   "STSVALOMOD-NOT_DEAD_YET.description": "Fatal damage starts 2 turns of [gold]Not Dead Yet[/gold]: gain 1 Energy per turn, [gold]Intangible[/gold], and banish [gold]Block[/gold] cards to [gold]Exhaust[/gold]. Kill 1 enemy or fill the goal gauge above your HP bar to survive and end [gold]Intangible[/gold] (50% Max HP heal once/combat), or die.",
   "STSVALOMOD-CLOVE_ULT.title": "Not Dead Yet (ULT)",
