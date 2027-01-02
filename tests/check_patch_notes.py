@@ -28,6 +28,10 @@ def main():
         page = cards / "jett.md"
         page.write_text("![旧、調整](sheet.jpg)")
         Image.new("RGB", (2008, 721)).save(cards / "sheet.jpg")
+        locale = Path(tmp) / "StSValoMod/localization/jpn"
+        locale.mkdir(parents=True)
+        (locale / "cards.json").write_text('{"A.title":"ただいま、死神さん"}')
+        (cards / "clove.md").write_text("![ただいま、死神さん、永遠の開花、甲、乙](sheet.jpg)")
         git("add", ".")
         git("commit", "-qm", "base")
         notes = docs / "patches"
@@ -54,10 +58,12 @@ def main():
         note.write_text(note.read_text() + "\n## ジェット\n\n"
                         "| 旧 | 1ダメージ | なし | 削除 | <!-- Old -->\n"
                         "| 調整 | 2ダメージ | 3ダメージ | 強化 | <!-- Buff -->\n"
-                        "| 新 | なし | 2ダメージ | 追加 | <!-- New -->\n")
+                        "| 新 | なし | 2ダメージ | 追加 | <!-- New -->\n"
+                        "\n## クローヴ\n\n| 永遠の開花 | 4 | 3 | 補充を抑える | <!-- EternalBloom -->\n")
         git("add", ".")
         check(True, "--prepare")
         check(True)
+        assert (images / "EternalBloom.jpg").is_file()
         with Image.open(images / "Buff.jpg") as image:
             assert image.size == (980, 673)
         for name in ("New", "Old"):

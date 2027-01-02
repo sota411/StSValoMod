@@ -176,10 +176,10 @@ public sealed class QuickMending() : CloveCard(0, CardType.Skill, CardRarity.Com
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [OverhealTip];
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("Overheal", 6)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("Overheal", 5)];
 
     protected override Task OnPlay(PlayerChoiceContext context, CardPlay play) =>
         GainOverheal(context, Value("Overheal"));
 
-    protected override void OnUpgrade() => DynamicVars["Overheal"].UpgradeValueBy(3);
+    protected override void OnUpgrade() => DynamicVars["Overheal"].UpgradeValueBy(2);
 }

@@ -168,7 +168,7 @@ public sealed class EternalBloom() : CloveCard(2, CardType.Power, CardRarity.Rar
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [OverhealTip, HoverTipFactory.FromPower<EternalBloomPower>()];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Overheal", 4), new IntVar("Keep", 5)];
+        [new IntVar("Overheal", 3), new IntVar("Keep", 5)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
@@ -180,7 +180,7 @@ public sealed class EternalBloom() : CloveCard(2, CardType.Power, CardRarity.Rar
     protected override void OnUpgrade()
     {
         EnergyCost.UpgradeBy(-1);
-        DynamicVars["Overheal"].UpgradeValueBy(2);
+        DynamicVars["Overheal"].UpgradeValueBy(1);
         DynamicVars["Keep"].UpgradeValueBy(3);
     }
 }

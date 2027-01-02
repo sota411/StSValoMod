@@ -37,7 +37,7 @@ public sealed class TwilightBreeze() : CloveCard(1, CardType.Skill, CardRarity.U
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [AfterlifeTip, OverhealTip, HoverTipFactory.FromPower<ControlCountPower>()];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Overheal", 7), new IntVar("AfterlifeOverheal", 2)];
+        [new IntVar("Overheal", 6), new IntVar("AfterlifeOverheal", 2)];
 
     protected override Task OnPlay(PlayerChoiceContext context, CardPlay play) =>
         GainOverheal(context, Value("Overheal"));
@@ -45,11 +45,7 @@ public sealed class TwilightBreeze() : CloveCard(1, CardType.Skill, CardRarity.U
     internal override Task OnAfterlife(PlayerChoiceContext context) =>
         GainOverheal(context, Value("AfterlifeOverheal"));
 
-    protected override void OnUpgrade()
-    {
-        DynamicVars["Overheal"].UpgradeValueBy(3);
-        DynamicVars["AfterlifeOverheal"].UpgradeValueBy(1);
-    }
+    protected override void OnUpgrade() => DynamicVars["Overheal"].UpgradeValueBy(2);
 }
 
 public sealed class CloverCharm() : CloveCard(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)

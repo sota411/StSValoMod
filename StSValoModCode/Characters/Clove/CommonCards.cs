@@ -193,7 +193,7 @@ public sealed class PetalGuard() : CloveCard(1, CardType.Skill, CardRarity.Commo
     public override bool GainsBlock => true;
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [OverhealTip];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(4, ValueProp.Move), new IntVar("Overheal", 4)];
+        [new BlockVar(4, ValueProp.Move), new IntVar("Overheal", 3)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {

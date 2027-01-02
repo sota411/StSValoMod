@@ -1,5 +1,6 @@
 """Check one balance commit, or prepare its staged patch notes after gallery generation."""
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -7,7 +8,7 @@ from io import BytesIO
 from pathlib import Path
 
 ROOT = Path("docs/patches")
-AGENTS = {"ジェット": "jett", "チェンバー": "chamber", "フェイド": "fade"}
+AGENTS = {"ジェット": "jett", "チェンバー": "chamber", "フェイド": "fade", "クローヴ": "clove"}
 
 
 ROW = re.compile(r'\|([^|]+)\|([^|]+)\|([^|]+)\|([^|]+)\| <!-- (@?)([\w ]+) -->')
@@ -54,8 +55,16 @@ def card(rev, agent, title):
 
     page = git("show", f"{rev}:docs/cards/{agent}.md")
     for labels, sheet in re.findall(r'!\[(.*?)\]\((.*?\.jpg)\)', page):
-        titles = labels.split("、")
-        if title not in titles or "-relics-" in sheet:
+        if title not in labels or "-relics-" in sheet:
+            continue
+        # クローヴには読点を含むカード名がある。
+        if agent == "clove":
+            names = json.loads(git("show", f"{rev}:StSValoMod/localization/jpn/cards.json"))
+            for key, name in names.items():
+                if key.endswith(".title") and "、" in name:
+                    labels = labels.replace(name, name.replace("、", "\0"))
+        titles = [part.replace("\0", "、") for part in labels.split("、")]
+        if title not in titles:
             continue
         row, col = divmod(titles.index(title), 4)
         # Gallery.cs centers the last row in a four-column viewport.
