@@ -222,6 +222,12 @@
   "STSVALOMOD-TWIN_GUARDIANS_POWER.title": "Twin Guardians",
   "STSVALOMOD-TWIN_GUARDIANS_POWER.smartDescription": "Whenever you Unseal a Nightmare, gain {Amount} [gold]Block[/gold].",
   "STSVALOMOD-TWIN_GUARDIANS_POWER.description": "Whenever you Unseal a Nightmare, gain some [gold]Block[/gold].",
+  "STSVALOMOD-BIND_BREACH_POWER.title": "Heir to the Nightmare",
+  "STSVALOMOD-BIND_BREACH_POWER.smartDescription": "Apply {Amount} extra [gold]Trail[/gold] for each [gold]Trail[/gold] you would apply.",
+  "STSVALOMOD-BIND_BREACH_POWER.description": "Double the [gold]Trail[/gold] you apply this combat.",
+  "STSVALOMOD-BOATHOUSE_DUEL_POWER.title": "Six-Second Clutch",
+  "STSVALOMOD-BOATHOUSE_DUEL_POWER.smartDescription": "At the end of your turn, gain {Amount} [gold]Dexterity[/gold] and {Amount} [gold]Strength[/gold] for each Nightmare in your hand.",
+  "STSVALOMOD-BOATHOUSE_DUEL_POWER.description": "At the end of your turn, gain 1 [gold]Dexterity[/gold] and 1 [gold]Strength[/gold] for each Nightmare in your hand.",
 
   "STSVALOMOD-OVERHEAL_POWER.title": "Overheal",
   "STSVALOMOD-OVERHEAL_POWER.smartDescription": "Absorbs up to {Amount} damage after [gold]Block[/gold] and before real HP. Does not decay between turns.",

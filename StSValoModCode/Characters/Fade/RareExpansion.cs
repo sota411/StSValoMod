@@ -356,41 +356,20 @@ public sealed class EyesInTheSky() : FadeCard(1, CardType.Skill, CardRarity.Rare
     }
 }
 
-public sealed class BindBreach() : FadeCard(2, CardType.Skill, CardRarity.Rare, TargetType.AllEnemies)
+public sealed class BindBreach() : FadeCard(2, CardType.Power, CardRarity.Rare, TargetType.Self)
 {
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
-    protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new IntVar("Decay", 14)];
+    protected override Task OnPlay(PlayerChoiceContext context, CardPlay play) =>
+        Apply<BindBreachPower>(context, Owner.Creature, 1);
 
-    protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
-    {
-        if (HeldNightmares == 0) await LoseHealth(context, 3);
-        if (!Owner.Creature.IsAlive) return;
-        await MarkAll(context, 2);
-        await DecayAll(context, Value("Decay"));
-    }
-
-    protected override void OnUpgrade()
-    {
-        DynamicVars["Decay"].UpgradeValueBy(5);
-    }
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }
 
-public sealed class BoathouseDuel() : FadeCard(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
+public sealed class BoathouseDuel() : FadeCard(2, CardType.Power, CardRarity.Rare, TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(12, ValueProp.Move)];
+    protected override Task OnPlay(PlayerChoiceContext context, CardPlay play) =>
+        Apply<BoathouseDuelPower>(context, Owner.Creature, 1);
 
-    protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
-    {
-        if (Flags.UnsealedThisTurn == 0) await LoseHealth(context, 3);
-        if (Owner.Creature.IsAlive) await Attack(context, play, Flags.UnsealedThisTurn > 0 ? 2 : 1);
-    }
-
-    protected override void OnUpgrade()
-    {
-        DynamicVars["Damage"].UpgradeValueBy(4);
-    }
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }
 
 public sealed class DefuseUnderFire() : FadeCard(1, CardType.Skill, CardRarity.Rare, TargetType.Self)
