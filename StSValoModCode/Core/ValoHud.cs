@@ -36,12 +36,14 @@ internal static class ValoHud
         if (creature.Player is not { Character: IValoAgentCharacter } player) return;
 
         var ult = ValoPlayerData.GetUlt(player);
-        var counter = Counter("ult_charge_power", 0, null, player.Character is Characters.Fade.FadeCharacter);
+        bool isFade = player.Character is Characters.Fade.FadeCharacter;
+        bool isClove = player.Character is Characters.Clove.CloveCharacter;
+        var counter = Counter("ult_charge_power", 0, null, isFade ? "STSVALOMOD-FADE_ULT" : isClove ? "STSVALOMOD-CLOVE_ULT" : null);
         counter.Name = "UltDiamonds";
         var powers = __instance.GetNode<Control>("%PowerContainer");
         powers.AddChild(counter);
         counter.Position = new Vector2(-ult.Threshold * 15 - 8, 6);
-        TrackUltimate(counter, ult);
+        TrackUltimate(counter, ult, isClove);
         CombatFeedback.AttachTrail(__instance, player);
 
         var wind = ResourceLoader.Load<PackedScene>("wind.tscn".CharacterUiPath()).Instantiate<Control>();
@@ -61,13 +63,13 @@ internal static class ValoHud
         }
     }
 
-    private static HBoxContainer Counter(string icon, int size, Label? label, bool fade = false)
+    private static HBoxContainer Counter(string icon, int size, Label? label, string? tipOverride = null)
     {
         var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass };
-        var key = fade ? "STSVALOMOD-FADE_ULT" : $"STSVALOMOD-{icon.ToUpperInvariant()}";
+        var key = tipOverride ?? $"STSVALOMOD-{icon.ToUpperInvariant()}";
         row.MouseEntered += () =>
         {
-            var table = fade ? "static_hover_tips" : "powers";
+            var table = tipOverride != null ? "static_hover_tips" : "powers";
             var tip = new HoverTip(new LocString(table, key + ".title"), new LocString(table, key + ".description"));
             var offset = new Vector2(0, row.Size.Y + 12);
             NHoverTipSet.CreateAndShow(row, tip)?.SetAlignmentBelow(row.GlobalPosition + offset);
@@ -104,7 +106,7 @@ internal static class ValoHud
         row.AddChild(timer);
     }
 
-    private static void TrackUltimate(HBoxContainer row, UltChargeState ult)
+    private static void TrackUltimate(HBoxContainer row, UltChargeState ult, bool clove = false)
     {
         var meter = new Control
         {
@@ -119,7 +121,9 @@ internal static class ValoHud
             {
                 var center = new Vector2(8 + i * 15, 12);
                 bool filled = i < charge;
-                var color = charge == ult.Threshold ? new Color("ffe78c") : new Color("80fff0");
+                var color = clove
+                    ? (charge == ult.Threshold ? new Color("5eead4") : new Color("ec4899"))
+                    : (charge == ult.Threshold ? new Color("ffe78c") : new Color("80fff0"));
                 Vector2[] diamond = [center + Vector2.Up * 9, center + Vector2.Right * 6,
                     center + Vector2.Down * 9, center + Vector2.Left * 6];
                 if (filled) meter.DrawCircle(center, 10, new Color(color, 0.22f));

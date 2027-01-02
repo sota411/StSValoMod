@@ -8,6 +8,7 @@ using MegaCrit.Sts2.Core.Nodes.Vfx;
 using MegaCrit.Sts2.Core.Nodes.Vfx.Utilities;
 using StSValoMod.StSValoModCode.Characters.Jett;
 using StSValoMod.StSValoModCode.Characters.Chamber;
+using StSValoMod.StSValoModCode.Characters.Clove;
 
 namespace StSValoMod.StSValoModCode.Core.Ultimate;
 
@@ -27,14 +28,18 @@ internal static class ValoUltimateFx
                 NCombatRoom.Instance.CombatVfxContainer.AddChildSafely(finale);
         }
 
-        var overlayColor = player.Character is FadeCharacter ? VfxColor.Purple : player.Character is ChamberCharacter ? VfxColor.Gold : VfxColor.Cyan;
+        var overlayColor = player.Character is CloveCharacter ? VfxColor.Cyan
+            : player.Character is FadeCharacter ? VfxColor.Purple
+            : player.Character is ChamberCharacter ? VfxColor.Gold
+            : VfxColor.Cyan;
         var overlay = NAdditiveOverlayVfx.Create(overlayColor);
         if (overlay != null)
             NGame.Instance?.AddChildSafely(overlay);
 
         if (NGame.Instance is not { } game) return;
-        if (player.Character is FadeCharacter) AgentCutIn.Play(game, chamber: false, fade: true);
-        if (player.Character is ChamberCharacter)
+        if (player.Character is CloveCharacter) AgentCutIn.Play(game, chamber: false, fade: false, clove: true);
+        else if (player.Character is FadeCharacter) AgentCutIn.Play(game, chamber: false, fade: true);
+        else if (player.Character is ChamberCharacter)
             AgentCutIn.Play(game, chamber: true);
         else if (player.Character is JettCharacter)
         {

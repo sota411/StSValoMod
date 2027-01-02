@@ -8,5 +8,14 @@
   "STSVALOMOD-UNSEAL.title": "解呪",
   "STSVALOMOD-UNSEAL.description": "悪夢の基本効果に続いて[gold]解呪時[/gold]の効果を発動し、原則として[gold]廃棄[/gold]する。プレイ時のデバフは受けない。単体効果は[gold]痕跡[/gold]が最も多い敵を狙う。",
   "STSVALOMOD-FADE_ULT.title": "ナイトフォール",
-  "STSVALOMOD-FADE_ULT.description": "毎ターン初めて悪夢をプレイするか[gold]解呪[/gold]すると1ポイント得る。ミニオン以外の撃破は本人に2、味方に1。合計は毎ターン2まで。8で[gold]ナイトフォール[/gold]を得る。[gold]ナイトフォール[/gold]による[gold]解呪[/gold]ではたまらない。"
+  "STSVALOMOD-FADE_ULT.description": "毎ターン初めて悪夢をプレイするか[gold]解呪[/gold]すると1ポイント得る。ミニオン以外の撃破は本人に2、味方に1。合計は毎ターン2まで。8で[gold]ナイトフォール[/gold]を得る。[gold]ナイトフォール[/gold]による[gold]解呪[/gold]ではたまらない。",
+
+  "STSVALOMOD-AFTERLIFE.title": "死後",
+  "STSVALOMOD-AFTERLIFE.description": "[gold]廃棄[/gold]札にある間だけ有効。ターン終了時に毎回1回ずつ自動発動する。捨て札や山札では発動しない。",
+  "STSVALOMOD-OVERHEAL.title": "仮HP",
+  "STSVALOMOD-OVERHEAL.description": "被弾時、[gold]ブロック[/gold]の次・本HPより先にダメージを吸収する。ターン跨ぎで減衰しない。カード効果の自動燃料として消費でき、本HP直接喪失は防げない。",
+  "STSVALOMOD-NOT_DEAD_YET.title": "仮死",
+  "STSVALOMOD-NOT_DEAD_YET.description": "致死ダメージで2ターンの[gold]仮死[/gold]に入る。毎ターンエナジーを1得て[gold]霊体[/gold]を獲得し、[gold]ブロック[/gold]系カードを[gold]廃棄[/gold]札へ退避する。敵1体撃破かHPバー上の目標ゲージ達成で生還し、[gold]霊体[/gold]も終了する（本HP50%切り上げ回復は1戦1回）。未達なら死亡する。",
+  "STSVALOMOD-CLOVE_ULT.title": "ノット・デッド・イェット",
+  "STSVALOMOD-CLOVE_ULT.description": "毎ターン初めて[gold]仮HP[/gold]を消費すると1ポイント、ミニオン以外の撃破は本人2・味方1（自然上限は毎ターン2）。7で[gold]ノット・デッド・イェット[/gold]を手札に得る。[gold]仮死[/gold]中は一切たまらない。"
 }

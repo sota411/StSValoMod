@@ -11,5 +11,10 @@
   "THE_ARCHITECT.talk.STSVALOMOD-FADE_CHARACTER.0-0r.char": "あんたの恐怖も見えるよ。",
   "THE_ARCHITECT.talk.STSVALOMOD-FADE_CHARACTER.0-0r.next": "ならば、目をそらすな。",
   "THE_ARCHITECT.talk.STSVALOMOD-FADE_CHARACTER.0-1r.ancient": "お前自身の恐怖からもな。",
-  "THE_ARCHITECT.talk.STSVALOMOD-FADE_CHARACTER.0-attack": "逃がさない。"
+  "THE_ARCHITECT.talk.STSVALOMOD-FADE_CHARACTER.0-attack": "逃がさない。",
+
+  "THE_ARCHITECT.talk.STSVALOMOD-CLOVE_CHARACTER.0-0r.char": "やあ、この塔おもしろいね。死んでもやり直せる？",
+  "THE_ARCHITECT.talk.STSVALOMOD-CLOVE_CHARACTER.0-0r.next": "死を弄ぶ者に、永遠は重かろう。",
+  "THE_ARCHITECT.talk.STSVALOMOD-CLOVE_CHARACTER.0-1r.ancient": "ならば、本当に終わらせてみせよう。",
+  "THE_ARCHITECT.talk.STSVALOMOD-CLOVE_CHARACTER.0-attack": "やられたと思った？ 次はボクの番！"
 }

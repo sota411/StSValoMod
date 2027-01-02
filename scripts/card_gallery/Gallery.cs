@@ -1,3 +1,4 @@
+using StSValoMod.StSValoModCode.Characters.Clove;
 using StSValoMod.StSValoModCode.Characters.Fade;
 using System;
 using System.IO;
@@ -51,11 +52,13 @@ public static class Gallery
         var jett = Player.CreateForNewRun<JettCharacter>(UnlockState.all, 1);
         var chamber = Player.CreateForNewRun<ChamberCharacter>(UnlockState.all, 2);
         var fade = Player.CreateForNewRun<FadeCharacter>(UnlockState.all, 3);
-        var run = RunState.CreateForTest(new[] { jett, chamber, fade }, seed: "GALLERY");
+        var clove = Player.CreateForNewRun<CloveCharacter>(UnlockState.all, 4);
+        var run = RunState.CreateForTest(new[] { jett, chamber, fade, clove }, seed: "GALLERY");
         var state = new CombatState(ModelDb.Encounter<BattlewornDummyEventV1Encounter>().ToMutable(), run);
         state.AddPlayer(jett);
         state.AddPlayer(chamber);
         state.AddPlayer(fade);
+        state.AddPlayer(clove);
         TestMode.IsOn = false;
 
         // Freeze animated shaders only in this disposable renderer.
@@ -74,6 +77,7 @@ public static class Gallery
         foreach (var group in models.GroupBy(c => (
             Agent: c switch
             {
+                CloveCard or CloveBuyOption => "clove",
                 FadeCard or FadeBuyOption => "fade",
                 ChamberCard or ChamberBuyOption => "chamber",
                 JettCardBase or ValoBuyOptionCard => "jett",
@@ -100,7 +104,15 @@ public static class Gallery
                 viewport.AddChild(new ColorRect { Color = new Color("101b27"), Size = viewport.Size });
                 for (int i = 0; i < chunk.Length; i++)
                 {
-                    var card = state.CreateCard(chunk[i], agent == "jett" ? jett : agent == "fade" ? fade : chamber);
+                    var owner = agent switch
+                    {
+                        "jett" => jett,
+                        "chamber" => chamber,
+                        "fade" => fade,
+                        "clove" => clove,
+                        _ => throw new InvalidDataException(agent)
+                    };
+                    var card = state.CreateCard(chunk[i], owner);
                     var node = NCard.Create(card);
                     viewport.AddChild(node);
                     node.UpdateVisuals(PileType.Deck, CardPreviewMode.Normal);

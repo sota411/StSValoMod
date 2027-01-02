@@ -10,7 +10,10 @@ public enum WeaponTier
     Phantom = 5,
     Frenzy = 6,
     Bulldog = 7,
-    Odin = 8
+    Odin = 8,
+    Shorty = 9,
+    Spectre = 10,
+    Judge = 11
 }
 
 public enum VictoryType
@@ -68,9 +71,9 @@ public sealed class CredsState
     public static int GetWeaponCost(WeaponTier tier) => tier switch
     {
         WeaponTier.Eco => 0,
-        WeaponTier.Sheriff or WeaponTier.Ghost or WeaponTier.Frenzy => 1000,
-        WeaponTier.Vandal or WeaponTier.Phantom or WeaponTier.Bulldog => 2000,
-        WeaponTier.Operator or WeaponTier.Odin => 3000,
+        WeaponTier.Sheriff or WeaponTier.Ghost or WeaponTier.Frenzy or WeaponTier.Shorty => 1000,
+        WeaponTier.Vandal or WeaponTier.Phantom or WeaponTier.Bulldog or WeaponTier.Spectre => 2000,
+        WeaponTier.Operator or WeaponTier.Odin or WeaponTier.Judge => 3000,
         _ => throw new ArgumentOutOfRangeException(nameof(tier), tier, null)
     };
 
@@ -119,7 +122,7 @@ public sealed class CredsState
 
     public bool CanSelectWeapon(WeaponTier tier, bool hasOperatorUnlock)
     {
-        if (!hasOperatorUnlock && tier is WeaponTier.Operator or WeaponTier.Odin) return false;
+        if (!hasOperatorUnlock && tier is WeaponTier.Operator or WeaponTier.Odin or WeaponTier.Judge) return false;
         return CanAfford(tier);
     }
 
@@ -233,9 +236,11 @@ public sealed class UltChargeState
     public int Charge { get; private set; }
     public bool PendingUlt { get; private set; }
     public bool BonusTriggerUsedThisTurn { get; private set; }
+    public bool IsSuspendedDeath { get; set; }
     private bool _readyAnnounced;
     private int _natural;
     private bool _nightmareUsed;
+    private bool _overhealUsed;
 
     public UltChargeState(int threshold = 6)
     {
@@ -247,8 +252,10 @@ public sealed class UltChargeState
     {
         Charge = 0;
         PendingUlt = false;
+        IsSuspendedDeath = false;
         _natural = 0;
         _nightmareUsed = false;
+        _overhealUsed = false;
         BonusTriggerUsedThisTurn = false;
         _readyAnnounced = false;
     }
@@ -257,12 +264,13 @@ public sealed class UltChargeState
     {
         _natural = 0;
         _nightmareUsed = false;
+        _overhealUsed = false;
         BonusTriggerUsedThisTurn = false;
     }
 
     public bool OnAttackHit(bool brokeBlock, int hpLost, bool isMine)
     {
-        if (!isMine || BonusTriggerUsedThisTurn) return false;
+        if (IsSuspendedDeath || !isMine || BonusTriggerUsedThisTurn) return false;
         if (!brokeBlock && hpLost < SingleHitHpThreshold) return false;
         BonusTriggerUsedThisTurn = true;
         return AddNatural(1);
@@ -270,26 +278,34 @@ public sealed class UltChargeState
 
     public bool OnDirectBlockBreak(bool isMine)
     {
-        if (!isMine || BonusTriggerUsedThisTurn) return false;
+        if (IsSuspendedDeath || !isMine || BonusTriggerUsedThisTurn) return false;
         BonusTriggerUsedThisTurn = true;
         return AddNatural(1);
     }
 
     public bool OnKill(bool isEligibleEnemy, bool isPrimary = true)
     {
-        if (!isEligibleEnemy) return false;
+        if (IsSuspendedDeath || !isEligibleEnemy) return false;
         return AddNatural(isPrimary ? 2 : 1);
     }
 
     public bool OnNightmare()
     {
-        if (_nightmareUsed) return false;
+        if (IsSuspendedDeath || _nightmareUsed) return false;
         _nightmareUsed = true;
+        return AddNatural(1);
+    }
+
+    public bool OnOverhealSpent()
+    {
+        if (IsSuspendedDeath || _overhealUsed) return false;
+        _overhealUsed = true;
         return AddNatural(1);
     }
 
     private bool AddNatural(int amount)
     {
+        if (IsSuspendedDeath) return false;
         int gain = Math.Min(amount, 2 - _natural);
         _natural += gain;
         return gain > 0 && AddDirect(gain);
@@ -297,6 +313,7 @@ public sealed class UltChargeState
 
     public bool AddDirect(int amount)
     {
+        if (IsSuspendedDeath) return false;
         if (amount <= 0) return PendingUlt;
         Charge = Math.Min(Threshold, Charge + amount);
         if (Charge >= Threshold)
@@ -304,6 +321,13 @@ public sealed class UltChargeState
             PendingUlt = true;
         }
         return PendingUlt;
+    }
+
+    public void ClearPending()
+    {
+        PendingUlt = false;
+        Charge = 0;
+        _readyAnnounced = false;
     }
 
     public bool ConfirmUltAddedToHand(bool addedSuccessfully)

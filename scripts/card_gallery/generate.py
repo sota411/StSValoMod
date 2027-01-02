@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 STEAM = Path.home() / ".local/share/Steam/steamapps"
 GAME = Path(os.environ.get("Sts2Path", STEAM / "common/Slay the Spire 2"))
 BASELIB = Path(os.environ.get("BASELIB_PATH", STEAM / "workshop/content/2868840/3737335127/BaseLib"))
-AGENTS = {"jett": "ジェット", "chamber": "チェンバー", "fade": "フェイド"}
+AGENTS = {"jett": "ジェット", "chamber": "チェンバー", "fade": "フェイド", "clove": "クローヴ"}
 SECTIONS = {"Basic": "基本カード", "Token": "トークン", "Common": "コモン",
             "Uncommon": "アンコモン", "Rare": "レア", "Ancient": "エンシェント",
             "Buy": "武器購入", "Weapon": "特注武器"}
@@ -44,6 +44,14 @@ RELICS = {
         ("blackmail_dossier", "アンコモン", {}),
         ("range_cell_key", "レア", {}),
         ("abyssal_nightmare", "エンシェント", {}),
+    ],
+    "clove": [
+        ("butterfly_rings", "スターター", {}),
+        ("chrysalis", "スターター", {}),
+        ("edinburgh_grimoire", "コモン", {}),
+        ("hourglass_shard", "アンコモン", {}),
+        ("death_is_only_the_beginning", "レア", {}),
+        ("immortal_essence_core", "エンシェント", {}),
     ],
 }
 
@@ -121,6 +129,9 @@ def pages(source, game, output):
     fade_counts = {section: sum(map(len, sheets.values())) for section, sheets in groups["fade"].items()}
     if fade_counts != {"Basic": 5, "Common": 20, "Uncommon": 38, "Rare": 30, "Ancient": 2, "Token": 1, "Buy": 4}:
         raise ValueError(f"Unexpected Fade pool: {fade_counts}")
+    clove_counts = {section: sum(map(len, sheets.values())) for section, sheets in groups["clove"].items()}
+    if clove_counts != {"Basic": 5, "Common": 20, "Uncommon": 38, "Rare": 30, "Ancient": 2, "Token": 1, "Buy": 4}:
+        raise ValueError(f"Unexpected Clove pool: {clove_counts}")
 
     output.mkdir()
     for agent, name in AGENTS.items():

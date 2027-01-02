@@ -56,5 +56,24 @@
   "STSVALOMOD-RANGE_CELL_KEY.description": "毎ターンのドロー後、手札に悪夢がなければ、山札からランダムな悪夢を1枚手札に加える。",
   "STSVALOMOD-ABYSSAL_NIGHTMARE.flavor": "夜が明けても、夢は終わらない。",
   "STSVALOMOD-ABYSSAL_NIGHTMARE.title": "深淵の夢魔",
-  "STSVALOMOD-ABYSSAL_NIGHTMARE.description": "毎ターン開始時、エナジーを1得る。毎ターン最初の解呪時、敵全体に侵食2を付与する。"
+  "STSVALOMOD-ABYSSAL_NIGHTMARE.description": "毎ターン開始時、エナジーを1得る。毎ターン最初の解呪時、敵全体に侵食2を付与する。",
+
+  "STSVALOMOD-BUTTERFLY_RINGS.title": "蝶の指輪",
+  "STSVALOMOD-BUTTERFLY_RINGS.description": "戦闘開始時、[gold]仮HP[/gold]15を得る。毎ターン初めて[gold]仮HP[/gold]を消費したとき、ULTポイントを1得る。",
+  "STSVALOMOD-BUTTERFLY_RINGS.flavor": "羽ばたくたびに、死が少し遠のく。",
+  "STSVALOMOD-CHRYSALIS.title": "クリサリス",
+  "STSVALOMOD-CHRYSALIS.description": "戦闘開始時、[gold]仮HP[/gold]20を得る。毎ターン初めて[gold]仮HP[/gold]を消費したとき、ULTポイントを1得る。[gold]仮死[/gold]突入時、追加で[gold]仮HP[/gold]6を得る。バイで[gold]ジャッジ[/gold]が解禁される。",
+  "STSVALOMOD-CHRYSALIS.flavor": "繭が割れるたび、もっと派手に生まれ変わる。",
+  "STSVALOMOD-EDINBURGH_GRIMOIRE.title": "エディンバラの古書",
+  "STSVALOMOD-EDINBURGH_GRIMOIRE.description": "各戦闘で最初に[gold]死後[/gold]が発動したとき、カードを1枚引き[gold]仮HP[/gold]4を得る。",
+  "STSVALOMOD-EDINBURGH_GRIMOIRE.flavor": "雨で滲んだ余白に、誰かの落書きが残っている。",
+  "STSVALOMOD-HOURGLASS_SHARD.title": "砂時計の欠片",
+  "STSVALOMOD-HOURGLASS_SHARD.description": "自分のターン中に[gold]仮HP[/gold]が0になったとき、5[gold]ブロック[/gold]とULTポイント1を得る（毎ターン1回）。",
+  "STSVALOMOD-HOURGLASS_SHARD.flavor": "止まった砂は、もう一度ひっくり返せる。",
+  "STSVALOMOD-DEATH_IS_ONLY_THE_BEGINNING.title": "死は始まりに過ぎない",
+  "STSVALOMOD-DEATH_IS_ONLY_THE_BEGINNING.description": "[gold]仮死[/gold]から生還したとき、この戦闘中[gold]筋力[/gold]3と[gold]仮HP[/gold]8を得る。",
+  "STSVALOMOD-DEATH_IS_ONLY_THE_BEGINNING.flavor": "おっと、今のはウォーミングアップだよ。",
+  "STSVALOMOD-IMMORTAL_ESSENCE_CORE.title": "不滅のエッセンス核",
+  "STSVALOMOD-IMMORTAL_ESSENCE_CORE.description": "自分のターン開始時、エナジーを1得る。各ターン最初にカードを[gold]廃棄[/gold]したとき、[gold]仮HP[/gold]3を得る。",
+  "STSVALOMOD-IMMORTAL_ESSENCE_CORE.flavor": "胸の奥で、紫と水色が脈打っている。"
 }

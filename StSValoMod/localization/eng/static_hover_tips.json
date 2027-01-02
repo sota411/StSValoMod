@@ -8,5 +8,14 @@
   "STSVALOMOD-UNSEAL.title": "Unseal",
   "STSVALOMOD-UNSEAL.description": "Resolve the Nightmare’s base effect, then its [gold]Unseal bonus[/gold], normally [gold]Exhausting[/gold] it. Ignore Play penalties. Single-target effects prioritize the enemy with the most [gold]Trail[/gold].",
   "STSVALOMOD-FADE_ULT.title": "Nightfall",
-  "STSVALOMOD-FADE_ULT.description": "Gain 1 point for the first Nightmare played or [gold]Unsealed[/gold] each turn, excluding [gold]Nightfall[/gold] [gold]Unseals[/gold]. Non-Minion kills grant 2 to the killer and 1 to allies. Combined limit of 2 per turn. Gain [gold]Nightfall[/gold] at 8."
+  "STSVALOMOD-FADE_ULT.description": "Gain 1 point for the first Nightmare played or [gold]Unsealed[/gold] each turn, excluding [gold]Nightfall[/gold] [gold]Unseals[/gold]. Non-Minion kills grant 2 to the killer and 1 to allies. Combined limit of 2 per turn. Gain [gold]Nightfall[/gold] at 8.",
+
+  "STSVALOMOD-AFTERLIFE.title": "Afterlife",
+  "STSVALOMOD-AFTERLIFE.description": "Active only in the [gold]Exhaust[/gold] pile. Auto-triggers once at end of each turn. Inactive in Discard or Draw.",
+  "STSVALOMOD-OVERHEAL.title": "Overheal",
+  "STSVALOMOD-OVERHEAL.description": "Absorbs damage after [gold]Block[/gold] and before real HP. Does not decay between turns. Spent automatically as fuel; bypassed by direct HP loss.",
+  "STSVALOMOD-NOT_DEAD_YET.title": "Not Dead Yet",
+  "STSVALOMOD-NOT_DEAD_YET.description": "Fatal damage starts 2 turns of [gold]Not Dead Yet[/gold]: gain 1 Energy per turn, [gold]Intangible[/gold], and banish [gold]Block[/gold] cards to [gold]Exhaust[/gold]. Kill 1 enemy or fill the goal gauge above your HP bar to survive and end [gold]Intangible[/gold] (50% Max HP heal once/combat), or die.",
+  "STSVALOMOD-CLOVE_ULT.title": "Not Dead Yet (ULT)",
+  "STSVALOMOD-CLOVE_ULT.description": "First [gold]Overheal[/gold] spend each turn grants 1 point; non-Minion kills grant 2 (1 to allies). Natural cap 2/turn. At 7, gain [gold]Not Dead Yet[/gold]. All gain stops during [gold]Not Dead Yet[/gold]."
 }

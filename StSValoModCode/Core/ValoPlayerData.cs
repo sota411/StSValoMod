@@ -133,14 +133,63 @@ public sealed class CombatTurnFlags
     public int BreachTempoTriggersThisTurn { get; set; }
     public bool PhantomStepUsedThisTurn { get; set; }
     public int PendingOperatorReloadTurn { get; set; }
+    public ControlState Control { get; private set; } = new();
+    public bool OverhealSpentThisTurn { get; set; }
+    public int OverhealSpendCount { get; set; }
+    public int ExhaustTriggersThisTurn { get; set; }
+    public bool DefyDeathTriggeredThisCombat { get; set; }
+    public bool NotDeadYetRevivedThisCombat { get; set; }
+    public int NotDeadYetDamageDealt { get; set; }
+    public List<CardModel> BanishedDefenseCards { get; } = [];
+    public bool BanishingDefense { get; set; }
+    public bool ShortyUsedThisTurn { get; set; }
+    public int SpectreTriggersThisTurn { get => _spectreTriggers; set => _spectreTriggers = value; }
+    public int JudgeTriggersThisTurn { get => _judgeTriggers; set => _judgeTriggers = value; }
+    public int MetalWingsTriggersThisTurn { get => _metalWingsTriggers; set => _metalWingsTriggers = value; }
+    public int SoulFuelTriggersThisTurn { get => _soulFuelTriggers; set => _soulFuelTriggers = value; }
+    public int RestlessAshTriggersThisTurn { get => _restlessAshTriggers; set => _restlessAshTriggers = value; }
+    public int CrimsonCocoonTriggersThisTurn { get => _crimsonCocoonTriggers; set => _crimsonCocoonTriggers = value; }
+    public int MothQueenTriggersThisTurn { get => _mothQueenTriggers; set => _mothQueenTriggers = value; }
+    public bool EdinburghGrimoireUsedThisCombat { get; set; }
+    public bool HourglassShardUsedThisTurn { get; set; }
+    public int BeyondTheGraveTriggersThisTurn { get; set; }
+    public int LeithMuralTriggersThisTurn { get; set; }
+    public int NextAttackBonusDamage { get; set; }
+    public bool DirectHpLossActive { get; set; }
+
+    public bool TryConsumeMetalWingsTrigger() => TryConsumeCap(ref _metalWingsTriggers, CloveRules.MetalWingsTriggerCap);
+    public bool TryConsumeSoulFuelTrigger() => TryConsumeCap(ref _soulFuelTriggers, CloveRules.SoulFuelTriggerCap);
+    public bool TryConsumeRestlessAshTrigger() => TryConsumeCap(ref _restlessAshTriggers, CloveRules.RestlessAshTriggerCap);
+    public bool TryConsumeCrimsonCocoonTrigger() => TryConsumeCap(ref _crimsonCocoonTriggers, CloveRules.CrimsonCocoonCap);
+    public bool TryConsumeMothQueenTrigger() => TryConsumeCap(ref _mothQueenTriggers, CloveRules.MothQueenTriggerCap);
+    public bool TryConsumeSpectreTrigger() => TryConsumeCap(ref _spectreTriggers, CloveRules.SpectreTriggerCap);
+    public bool TryConsumeJudgeTrigger() => TryConsumeCap(ref _judgeTriggers, CloveRules.JudgeTriggerCap);
+
+    private int _metalWingsTriggers;
+    private int _soulFuelTriggers;
+    private int _restlessAshTriggers;
+    private int _crimsonCocoonTriggers;
+    private int _mothQueenTriggers;
+    private int _spectreTriggers;
+    private int _judgeTriggers;
+
+    private static bool TryConsumeCap(ref int count, int cap) => CloveRules.TryConsumeTriggerCap(ref count, cap);
 
     public void ResetCombat()
     {
         Defense = new();
         Recon = new();
+        Control = new();
         Unsealed = 0;
         PendingRounds = 0;
         PendingWeapons.Clear();
+        DefyDeathTriggeredThisCombat = false;
+        NotDeadYetRevivedThisCombat = false;
+        NotDeadYetDamageDealt = 0;
+        BanishedDefenseCards.Clear();
+        BanishingDefense = false;
+        EdinburghGrimoireUsedThisCombat = false;
+        DirectHpLossActive = false;
         ResetTurn();
         PendingOperatorReloadTurn = 0;
     }
@@ -149,6 +198,7 @@ public sealed class CombatTurnFlags
     {
         Defense.ResetTurn();
         Recon.ResetTurn();
+        Control.ResetTurn();
         UnsealedThisTurn = 0;
         HushMoneyUsed = false;
         PrecisionUsed = DiscountUsed = false;
@@ -172,5 +222,20 @@ public sealed class CombatTurnFlags
         CardsPlayedThisTurn = 0;
         BreachTempoTriggersThisTurn = 0;
         PhantomStepUsedThisTurn = false;
+        OverhealSpentThisTurn = false;
+        OverhealSpendCount = 0;
+        ExhaustTriggersThisTurn = 0;
+        ShortyUsedThisTurn = false;
+        SpectreTriggersThisTurn = 0;
+        JudgeTriggersThisTurn = 0;
+        MetalWingsTriggersThisTurn = 0;
+        SoulFuelTriggersThisTurn = 0;
+        RestlessAshTriggersThisTurn = 0;
+        CrimsonCocoonTriggersThisTurn = 0;
+        MothQueenTriggersThisTurn = 0;
+        HourglassShardUsedThisTurn = false;
+        BeyondTheGraveTriggersThisTurn = 0;
+        LeithMuralTriggersThisTurn = 0;
+        NextAttackBonusDamage = 0;
     }
 }

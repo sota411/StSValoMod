@@ -11,6 +11,7 @@ using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.ValueProps;
 using StSValoMod.StSValoModCode.Characters.Chamber;
+using StSValoMod.StSValoModCode.Characters.Clove;
 using StSValoMod.StSValoModCode.Characters.Jett.Cards;
 using StSValoMod.StSValoModCode.Characters.Jett.Powers;
 using StSValoMod.StSValoModCode.Characters.Jett.Relics;
@@ -70,11 +71,12 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
     public override async Task AfterPlayerTurnStartEarly(PlayerChoiceContext choiceContext, Player player)
     {
         if (player.Character is not IValoAgentCharacter) return;
-        if (player.Character is not ChamberCharacter) ResetTurn(player);
+        // Chamber resets in BeforeHandDraw; Clove resets at the start of CloveCombat.BeforeHandDraw.
+        if (player.Character is not (ChamberCharacter or CloveCharacter)) ResetTurn(player);
         await SyncHudPowersAsync(player, choiceContext);
     }
 
-    private static void ResetTurn(Player player)
+    internal static void ResetTurn(Player player)
     {
         ValoPlayerData.GetTurnFlags(player).ResetTurn();
         ValoPlayerData.GetEntry(player).ResetTurn();
@@ -117,6 +119,13 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
 
         if (player.Character is ChamberCharacter && target.CombatState?.CurrentSide == CombatSide.Enemy &&
             !ValoPlayerData.GetTurnFlags(player).Intercepting) return;
+
+        if (player.Character is CloveCharacter)
+        {
+            if (hpLost > 0 && player.Creature.HasPower<NotDeadYetPower>())
+                await CloveCombat.RecordNotDeadYetDamageAsync(player, hpLost, choiceContext);
+            return;
+        }
 
         if (brokeBlock || hpLost >= EntryFlaggerState.SingleHitHpThreshold)
         {
@@ -246,7 +255,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         if (cardPlay.Card is BespokeWeapon weapon)
             WeaponVisual.PunchThrough(weapon);
         // Use the slot freed by this play before its effect generates a new card.
-        return player.Character is ChamberCharacter or FadeCharacter
+        return player.Character is ChamberCharacter or FadeCharacter or CloveCharacter
             ? FlushPendingReturnsAsync(player, new BlockingPlayerChoiceContext())
             : Task.CompletedTask;
     }
@@ -326,6 +335,8 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         var player = card.Owner;
         if (player == null || player.Character is not IValoAgentCharacter) return;
 
+        if (player.Character is CloveCharacter)
+            await CloveCombat.OnCardExhaustedAsync(player, card, choiceContext);
         await TriggerSlipstreamAsync(player, choiceContext);
         await FlushPendingReturnsAsync(player, choiceContext);
     }
@@ -385,7 +396,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         }
 
         var ult = ValoPlayerData.GetUlt(player);
-        if (player.Character is not FadeCharacter && ult.OnAttackHit(brokeBlock, hpLost, isMine: true))
+        if (player.Character is not (FadeCharacter or CloveCharacter) && ult.OnAttackHit(brokeBlock, hpLost, isMine: true))
         {
             await QueueOrCreateUltAsync(player, agent, choiceContext);
         }
@@ -409,7 +420,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         }
 
         var ult = ValoPlayerData.GetUlt(player);
-        if (player.Character is not FadeCharacter && ult.OnDirectBlockBreak(isMine: true))
+        if (player.Character is not (FadeCharacter or CloveCharacter) && ult.OnDirectBlockBreak(isMine: true))
         {
             await QueueOrCreateUltAsync(player, agent, choiceContext);
         }
@@ -437,11 +448,19 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
     public static async Task QueueOrCreateUltAsync(Player player, IValoAgentCharacter agent, PlayerChoiceContext choiceContext)
     {
         var ult = ValoPlayerData.GetUlt(player);
+        if (player.Character is CloveCharacter && (ult.IsSuspendedDeath || player.Creature.HasPower<NotDeadYetPower>()))
+            return;
+
         if (ult.ConsumeReadyAnnouncement())
             ValoUltimateFx.PlayReady(player);
 
         var hand = player.PlayerCombatState?.Hand;
         if (hand == null) return;
+        if (player.Character is CloveCharacter && hand.Cards.Any(c => c is NotDeadYet))
+        {
+            ValoPlayerData.GetPending(player).Ult = true;
+            return;
+        }
         if (ValoPlayerData.GetTurnFlags(player).ResolvingKeptWeapons || hand.Cards.Count >= HandSpaceRules.MaxHandSize)
         {
             ValoPlayerData.GetPending(player).Ult = true;
@@ -463,7 +482,10 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
             ValoPlayerData.GetPending(player).Tailwind = true;
             return;
         }
-        await agent.TryRechargeSignatureCardAsync(player, choiceContext);
+        if (player.Character is CloveCharacter)
+            await CloveCombat.TryReturnRuseRawAsync(player, choiceContext);
+        else
+            await agent.TryRechargeSignatureCardAsync(player, choiceContext);
     }
 
     public static async Task AddOrQueueOperatorShotAsync(Player player, bool purchase)
@@ -505,6 +527,7 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
 
         if (ValoPlayerData.GetTurnFlags(player).ResolvingKeptWeapons) return;
         var pending = ValoPlayerData.GetPending(player);
+        bool keepUltPending = false;
         while (pcs.Hand.Cards.Count < HandSpaceRules.MaxHandSize)
         {
             var next = pending.DequeueNext(pcs.Hand.Cards.Count);
@@ -513,6 +536,16 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
             switch (next)
             {
                 case PendingReturnKind.Ult:
+                    if (player.Character is CloveCharacter)
+                    {
+                        if (ValoPlayerData.GetUlt(player).IsSuspendedDeath || player.Creature.HasPower<NotDeadYetPower>())
+                            break;
+                        if (pcs.Hand.Cards.Any(c => c is NotDeadYet))
+                        {
+                            keepUltPending = true;
+                            continue;
+                        }
+                    }
                     bool added = await agent.TryCreateUltCardInHandAsync(player, choiceContext);
                     if (added)
                     {
@@ -529,10 +562,14 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
                     await AddOrQueueOperatorShotAsync(player, purchase: false);
                     break;
                 case PendingReturnKind.Tailwind:
-                    await agent.TryRechargeSignatureCardAsync(player, choiceContext);
+                    if (player.Character is CloveCharacter)
+                        await CloveCombat.TryReturnRuseRawAsync(player, choiceContext);
+                    else
+                        await agent.TryRechargeSignatureCardAsync(player, choiceContext);
                     break;
             }
         }
+        if (keepUltPending) pending.Ult = true;
         if (player.Character is ChamberCharacter) await Armory.DeliverPending(player, choiceContext);
     }
 
@@ -670,6 +707,9 @@ public sealed class ValoCombatDirector() : CustomSingletonModel(HookType.Combat)
         {
             case ValoAgentRole.Duelist:
                 await EnsureCounterPowerAsync<DuelistEntryPower>(creature, choiceContext, ValoPlayerData.GetEntry(player).Count);
+                break;
+            case ValoAgentRole.Controller:
+                await EnsureCounterPowerAsync<ControlCountPower>(creature, choiceContext, ValoPlayerData.GetTurnFlags(player).Control.Count);
                 break;
             case ValoAgentRole.Sentinel:
                 await EnsureCounterPowerAsync<DefenseCountPower>(creature, choiceContext, ValoPlayerData.GetTurnFlags(player).Defense.Count);

@@ -409,3 +409,21 @@ Slay the Spire 2（`public-beta`）向けに、VALORANT のエージェントと
 - 初期レリックはすべて「毎戦闘で必ず発動する」単純な効果です（例：バーニングブラッドは戦闘終了時にHPを6回復、蛇の指輪は戦闘開始時にカードを2枚追加で引く、ひび割れたコアは戦闘開始時にライトニングを1生成、神授王権は戦闘開始時に星を3得る、ソングボウは戦闘開始時に弓力を6得る）。敵の数や撃破条件に依存する初期レリックはありません。
 - 本家の共通カードは「1コストで6〜9ダメージ／5〜6ブロック」、アンコモンは条件付きで+3〜5、レアは1枚で戦闘の軸になる効果が目安です。例えば Silent のナイフは `0` コスト・`4(6)` ダメージ・廃棄で、剣の舞は `1` コストでナイフを `3(4)` 枚、精度上昇は `1` コストでナイフのダメージを `4(6)` 増加させます。
 - 固有のクナイは「撃破時に使用済みのクナイを手札へ戻す」点で Silent のナイフと差別化し、`5(7)` ダメージ・保留・廃棄とします。初期レリックは毎戦闘確実に機能するよう「戦闘開始時、滞空1を得て、手札にクナイを1枚加える」とします。
+
+---
+
+## 7. クローヴ（Clove）設計概要（仕様確定・未実装）
+
+第4プレイアブルキャラクター **クローヴ（Clove）** の完全な設計正本は [`docs/CLOVE_DESIGN.md`](CLOVE_DESIGN.md) にまとめています。本章には共通基盤との接続に関わる要点を追記します。
+
+- **基本定義**: `CloveCharacter : ValoCharacter<NotDeadYet, Ruse>`（`CharacterId = "Clove"`、`CharacterGender.Neutral`、一人称「ボク」、ロール `ValoAgentRole.Controller`、`StartingHp = 40` / `StartingGold = 99` / `UltThreshold = 7`）。テーマ色はローズマゼンタ `#ec4899`、霊体・仮死シアン `#5eead4`、死後スモークバイオレット `#7c3aed`。
+- **コアメカニクス**:
+  - **仮HP（`OverhealPower`）**: `ブロック → 仮HP → 本HP` の順で吸収し、ターン跨ぎで減衰しない。カード効果の自動燃料消費（モーダルなし）または被弾でのみ減少し、本HP直接喪失（`命のやり取り` 等）はバイパスする。
+  - **死後（`Afterlife`）**: 廃棄札（`PileType.Exhaust`）にある間のみ有効。自ターン終了時にすべての『死後』カードを1回ずつ自動発動する。個数上限を設けず、個別効果は控えめに抑える（全14枚、全体永続脱力なし）。
+  - **支配カウント（`ControlCountPower` / `ControlState`）**: 閾値 `2`（`AshenSovereign` 中は `1`）、毎ターン復帰上限 `1`。カード効果による `仮HP` 消費または `ルース` 以外の廃棄で `+1` され、シグネチャー `ルース` を `廃棄札 → 捨て札 → 山札` の順で手札復帰する。
+  - **ULT『ノット・デッド・イェット（`NotDeadYet`）』＆『仮死（`NotDeadYetPower`）』**: 必要 `7pt`、自然獲得上限は毎ターン `2`（非ミニオン撃破 本人 `+2` / 味方 `+1`、初 `仮HP` 消費 `+1`）。汎用ブロック破壊・単発10+は無効、仮死中は自然・直接とも ULT 獲得停止。致死ダメージで自動発動（`DefyDeathPower` 優先）し、HP1・2ターン・目標ダメージゲージ（HPバー直上 UI、`Act1:40 / Act2:55 / Act3+:65`）・バニラ `霊体`（`IntangiblePower`）`2` ターン・`仮HP` `4`（UG `10`、`Chrysalis` 追加 `+6`）・ブロック系カードの廃棄札退避（`BanishedDefenseCards`）・毎ターン `[E]+1`。撃破または目標達成で生還し、`霊体` も終了する。1戦闘1回限り `ceil(MaxHp * 0.5)` 回復（2回目以降は `仮HP 10`）。
+- **音声（収録済み）**: `clove_not_dead_yet_ally.mp3`（「やられたと思った？」, `GainDb = 7.5f`）、`clove_not_dead_yet_enemy.mp3`（「今度はこっちの番だよ！」, `GainDb = 6.5f`）。
+- **収録内訳**: **全100枚**（Basic 5 / Common 20 / Uncommon 38 / Rare 30 / Ancient 2 / Token 1 / Buy 4）＋専用レリック6種（`ButterflyRings` → `Chrysalis`、`EdinburghGrimoire`、`HourglassShard`、`DeathIsOnlyTheBeginning`、`ImmortalEssenceCore`）＋パワー23種。
+- **専用バイメニュー（`WeaponTier.Shorty = 9 / Spectre = 10 / Judge = 11`）**: エコ（`0`：`エコ・スモーク` コスト0）、ショーティー（`1000`：開幕仮HP6・仮HP中最初のアタック+3）、スペクター（`2000`：仮HP中全アタック+2・廃棄時仮HP1最大3回/ターン）、ジャッジ（`3000`・`Chrysalis` 解禁：ターン終了時の死後発動ごとに敵全体2ダメージ＋仮HP1最大5回/ターン）。
+- **共通基盤の拡張予定**: `ValoCombatRules.cs`（`WeaponTier`・`CanSelectWeapon`・`ControlState`・`UltChargeState` 停止フラグ）、`ValoPlayerData.cs`（クローヴ用カウンタ・`BanishedDefenseCards`）、`BuyMenuHelper.cs`（クローヴ分岐）、`ValoCombatDirector.cs`（`ShouldDie` / `AfterPreventingDeath`、`BeforeSideTurnEnd` の死後解決）。
+

@@ -8,6 +8,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 using StSValoMod.StSValoModCode.Characters.Chamber;
+using StSValoMod.StSValoModCode.Characters.Clove;
 using StSValoMod.StSValoModCode.Characters.Jett.Relics;
 using StSValoMod.StSValoModCode.Core.Rules;
 
@@ -41,6 +42,13 @@ public static class BuyMenuHelper
             Offer<FadeBuyBulldog, FadeBulldogPower>(WeaponTier.Bulldog);
             Offer<FadeBuyOdin, FadeOdinPower>(WeaponTier.Odin);
         }
+        else if (player.Character is CloveCharacter)
+        {
+            Offer<CloveBuyEco, CloveEcoPower>(WeaponTier.Eco);
+            Offer<CloveBuyShorty, CloveShortyPower>(WeaponTier.Shorty);
+            Offer<CloveBuySpectre, CloveSpectrePower>(WeaponTier.Spectre);
+            Offer<CloveBuyJudge, CloveJudgePower>(WeaponTier.Judge);
+        }
         else if (player.Character is ChamberCharacter)
         {
             Offer<ChamberBuyEco, ChamberEcoPower>(WeaponTier.Eco);
@@ -57,7 +65,9 @@ public static class BuyMenuHelper
         }
 
         var prompt = new LocString("cards", hasOperatorUnlock ? "STSVALOMOD-BUY_MENU.prompt" :
-            player.Character is FadeCharacter ? "STSVALOMOD-BUY_MENU.odin" : "STSVALOMOD-BUY_MENU.operator");
+            player.Character is FadeCharacter ? "STSVALOMOD-BUY_MENU.odin" :
+            player.Character is CloveCharacter ? "STSVALOMOD-BUY_MENU.judge" :
+            "STSVALOMOD-BUY_MENU.operator");
         prompt.Add("Creds", creds.Creds);
         var prefs = new CardSelectorPrefs(prompt, 1);
 
@@ -73,6 +83,7 @@ public static class BuyMenuHelper
 
         if (picked is ChamberBuyEco) creds.AddCreds(250);
         if (picked is ChamberBuyGhost) await Armory.Deal(player, ModelDb.Card<HeadhunterRound>(), choiceContext);
+        if (picked is CloveBuyShorty) await CloveCombat.GainOverhealAsync(player, CloveRules.ShortyStartingOverheal, choiceContext);
 
         if (creds.IsPaidWeaponEquipped && !creds.BuyBonusTriggeredThisCombat &&
             player.GetRelic<RadiantGunBuddy>() is { } buddy)

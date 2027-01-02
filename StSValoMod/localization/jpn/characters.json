@@ -44,5 +44,21 @@
   "STSVALOMOD-FADE_CHARACTER.cardsModifierTitle": "フェイドのカード",
   "STSVALOMOD-FADE_CHARACTER.cardsModifierDescription": "悪夢と解呪を扱うカードを報酬に追加する。",
   "STSVALOMOD-FADE_CHARACTER.banter.alive.endTurnPing": "お前の心が見える...",
-  "STSVALOMOD-FADE_CHARACTER.banter.dead.endTurnPing": "お前の心が見える..."
+  "STSVALOMOD-FADE_CHARACTER.banter.dead.endTurnPing": "お前の心が見える...",
+
+  "STSVALOMOD-CLOVE_CHARACTER.title": "クローヴ",
+  "STSVALOMOD-CLOVE_CHARACTER.titleObject": "クローヴ",
+  "STSVALOMOD-CLOVE_CHARACTER.shortTitle": "クローヴ",
+  "STSVALOMOD-CLOVE_CHARACTER.description": "仮HPを燃料に攻め、廃棄札で死後を発動する。\n致死ダメージで仮死に入り、条件達成で生還する。",
+  "STSVALOMOD-CLOVE_CHARACTER.pronounObject": "彼ら",
+  "STSVALOMOD-CLOVE_CHARACTER.possessiveAdjective": "彼らの",
+  "STSVALOMOD-CLOVE_CHARACTER.pronounPossessive": "彼らのもの",
+  "STSVALOMOD-CLOVE_CHARACTER.pronounSubject": "彼ら",
+  "STSVALOMOD-CLOVE_CHARACTER.goldMonologue": "へえ、ピカピカのコインだ。エディンバラでも使えるかな？",
+  "STSVALOMOD-CLOVE_CHARACTER.eventDeathPrevention": "おっと、まだ終わらないよ！ ボク、しぶといんだ。",
+  "STSVALOMOD-CLOVE_CHARACTER.aromaPrinciple": "雨上がりのスモークと、少し焦げた蝶の羽の香り。",
+  "STSVALOMOD-CLOVE_CHARACTER.cardsModifierTitle": "クローヴのカード",
+  "STSVALOMOD-CLOVE_CHARACTER.cardsModifierDescription": "仮HPと死後を扱うクローヴのカードを報酬に追加する。",
+  "STSVALOMOD-CLOVE_CHARACTER.banter.alive.endTurnPing": "早く行こうよ、退屈で死んじゃうって。",
+  "STSVALOMOD-CLOVE_CHARACTER.banter.dead.endTurnPing": "大丈夫、スモークはボクが焚くから勝ってきて！"
 }

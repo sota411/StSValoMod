@@ -6,6 +6,7 @@ using MegaCrit.Sts2.Core.Entities.UI;
 using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.Nodes.Vfx.Cards;
 using StSValoMod.StSValoModCode.Characters.Chamber;
+using StSValoMod.StSValoModCode.Characters.Clove;
 using StSValoMod.StSValoModCode.Characters.Fade;
 using StSValoMod.StSValoModCode.Characters.Jett.Cards;
 
@@ -63,7 +64,7 @@ internal static class UltCardVisual
 
     private static readonly Lazy<ShaderMaterial> RifleShine = new(() => CreateFoil(chamber: true, portrait: true));
 
-    internal static ShaderMaterial CreateFoil(bool chamber, bool portrait = false, bool fade = false)
+    internal static ShaderMaterial CreateFoil(bool chamber, bool portrait = false, bool fade = false, bool clove = false)
     {
         var material = new ShaderMaterial
         {
@@ -71,6 +72,7 @@ internal static class UltCardVisual
         };
         material.SetShaderParameter("chamber", chamber);
         material.SetShaderParameter("fade", fade);
+        material.SetShaderParameter("clove", clove);
         material.SetShaderParameter("portrait", portrait);
         return material;
     }
@@ -110,7 +112,7 @@ internal static class UltCardVisual
 
         ApplyNightmareChrome(__instance, isNightmare);
 
-        bool isUlt = __instance.Model is BladeStorm or Nightfall || isChamberUlt;
+        bool isUlt = __instance.Model is BladeStorm or Nightfall or NotDeadYet || isChamberUlt;
         var body = __instance.Body;
         var glow = body.GetNodeOrNull<NCardRareGlow>("UltGlow");
 
@@ -138,7 +140,9 @@ internal static class UltCardVisual
         {
             sparkles.Visible = isUlt || isNightmare;
             sparkles.Modulate = isUlt
-                ? __instance.Model is Nightfall ? new Color("d58bff") : isChamberUlt
+                ? __instance.Model is NotDeadYet ? new Color("5eead4")
+                    : __instance.Model is Nightfall ? new Color("d58bff")
+                    : isChamberUlt
                     ? new Color(1f, 0.88f, 0.55f, 0.9f)
                     : new Color(0.82f, 0.96f, 1f, 0.9f)
                 : isNightmare
@@ -234,7 +238,7 @@ internal static class UltCardVisual
         bool isNightmare = card.Model is NightmareCard;
         void Tint(CanvasItem node, float opacity, bool isBorder)
         {
-            if (card.Model is ChamberCard or JettCardBase or FadeCard)
+            if (card.Model is ChamberCard or JettCardBase or FadeCard or CloveCard)
             {
                 SaveOriginal(node);
                 bool ultimate = card.Model is TourDeForce;
@@ -266,7 +270,7 @@ internal static class UltCardVisual
         var label = __instance.GetNodeOrNull<Label>("%TitleLabel");
         if (label == null) return;
 
-        bool isUlt = __instance.Model is BladeStorm or TourDeForce or Nightfall;
+        bool isUlt = __instance.Model is BladeStorm or TourDeForce or Nightfall or NotDeadYet;
         bool isNightmare = __instance.Model is NightmareCard;
         if (isUlt || isNightmare)
         {
@@ -279,6 +283,7 @@ internal static class UltCardVisual
             label.AddThemeColorOverride("font_outline_color", isNightmare
                 ? NightmareOutlineColor
                 : __instance.Model is TourDeForce ? ChamberOutlineColor
+                : __instance.Model is NotDeadYet ? new Color("6e1040")
                 : __instance.Model is Nightfall ? new Color("47116c") : JettOutlineColor);
         }
         else if (OriginalTitles.TryGetValue(label, out var saved))

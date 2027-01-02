@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Nodes.Combat;
 using StSValoMod.StSValoModCode.Characters.Jett.Powers;
 
 using StSValoMod.StSValoModCode.Characters.Chamber;
+using StSValoMod.StSValoModCode.Characters.Clove;
 using StSValoMod.StSValoModCode.Characters.Jett;
 
 namespace StSValoMod.StSValoModCode.Core;
@@ -16,28 +17,45 @@ namespace StSValoMod.StSValoModCode.Core;
 [HarmonyPatch]
 internal sealed class AgentMotion
 {
+    private const string CloveNormalTexturePath = "res://StSValoMod/images/charui/clove_full.png";
+    private const string CloveNdyTexturePath = "res://StSValoMod/images/charui/clove_ndy.png";
     private static readonly ConditionalWeakTable<Creature, AgentMotion> Active = new();
     private readonly Node2D _rig;
     private readonly bool _chamber;
+    private readonly bool _clove;
     private readonly ShaderMaterial[] _parts;
+    private readonly MeshInstance2D? _cloveBody;
+    private readonly Texture2D? _cloveNormalTex;
+    private readonly Texture2D? _cloveNdyTex;
     private readonly Dictionary<string, Tween> _tracks = [];
     private Action? _restorePose;
 
-    private AgentMotion(Node2D rig, bool chamber)
+    private AgentMotion(Node2D rig, bool chamber, bool clove)
     {
         _rig = rig;
         _chamber = chamber;
+        _clove = clove;
         _parts = rig.GetChildren().OfType<MeshInstance2D>()
             .Select(mesh => (ShaderMaterial)mesh.Material).ToArray();
+        if (_clove)
+        {
+            _cloveBody = rig.GetNodeOrNull<MeshInstance2D>("Body");
+            _cloveNormalTex = ResourceLoader.Load<Texture2D>(CloveNormalTexturePath);
+            _cloveNdyTex = ResourceLoader.Load<Texture2D>(CloveNdyTexturePath);
+            if (_cloveNormalTex == null) GD.PushError($"Missing Clove portrait: {CloveNormalTexturePath}");
+            if (_cloveNdyTex == null) GD.PushError($"Missing Clove NDY portrait: {CloveNdyTexturePath}");
+        }
     }
 
     [HarmonyPostfix, HarmonyPatch(typeof(NCreature), nameof(NCreature._Ready))]
     private static void Attach(NCreature __instance)
     {
         var creature = __instance.Entity;
-        if (creature.Player?.Character is not (JettCharacter or ChamberCharacter or FadeCharacter)) return;
+        if (creature.Player?.Character is not (JettCharacter or ChamberCharacter or FadeCharacter or CloveCharacter)) return;
 
-        var motion = new AgentMotion(__instance.Visuals.GetNode<Node2D>("%Visuals"), creature.Player.Character is ChamberCharacter);
+        bool isChamber = creature.Player.Character is ChamberCharacter;
+        bool isClove = creature.Player.Character is CloveCharacter;
+        var motion = new AgentMotion(__instance.Visuals.GetNode<Node2D>("%Visuals"), isChamber, isClove);
         Active.AddOrUpdate(creature, motion);
         if (creature.Player.Character is JettCharacter)
         {
@@ -45,6 +63,12 @@ internal sealed class AgentMotion
             creature.PowerRemoved += motion.OnRemoved;
             motion.Set("airborne", creature.HasPower<AirbornePower>() ? 1f : 0f);
             motion.Set("blades", creature.HasPower<BladeStormStancePower>() ? 1f : 0f);
+        }
+        else if (isClove)
+        {
+            creature.PowerApplied += motion.OnApplied;
+            creature.PowerRemoved += motion.OnRemoved;
+            motion.ApplyCloveForm(creature.HasPower<NotDeadYetPower>(), immediate: true);
         }
         motion.Set("ult", 0f);
         creature.Died += motion.OnDied;
@@ -158,6 +182,8 @@ internal sealed class AgentMotion
         }
         if (power is BladeStormStancePower)
             Track("blades").TweenMethod(Setter("blades"), Value("blades"), 1f, 0.22);
+        if (_clove && power is NotDeadYetPower)
+            ApplyCloveForm(suspended: true, immediate: false);
     }
 
     private void OnRemoved(PowerModel power)
@@ -170,6 +196,22 @@ internal sealed class AgentMotion
         }
         if (power is BladeStormStancePower)
             Track("blades").TweenMethod(Setter("blades"), Value("blades"), 0f, 0.2);
+        if (_clove && power is NotDeadYetPower)
+            ApplyCloveForm(suspended: false, immediate: false);
+    }
+
+    private void ApplyCloveForm(bool suspended, bool immediate)
+    {
+        if (_cloveBody != null)
+        {
+            var target = suspended ? _cloveNdyTex : _cloveNormalTex;
+            if (target != null) _cloveBody.Texture = target;
+        }
+        Set("ndy_mode", suspended ? 1f : 0f);
+        if (immediate)
+            Set("spectral", suspended ? 1f : 0f);
+        else
+            Track("spectral").TweenMethod(Setter("spectral"), Value("spectral"), suspended ? 1f : 0f, suspended ? 0.25 : 0.3);
     }
 
     private void Pulse(string name, double rise, double fall, float peak = 1f)

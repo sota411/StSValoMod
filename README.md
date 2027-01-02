@@ -2,7 +2,7 @@
 
 ![StSValoMod — VALORANT × SLAY THE SPIRE 2](docs/media/hero-v10.jpg)
 
-『Slay the Spire 2』に『VALORANT』のジェット、チェンバー、フェイドを追加する非公式Modです。
+『Slay the Spire 2』に『VALORANT』のジェット、チェンバー、フェイド、クローヴを追加する非公式Modです。
 
 **StSValoModは非営利のファンプロジェクトです。Mod本体とすべての更新版を無料で配布します。**
 
@@ -90,5 +90,6 @@ python scripts/package_release.py --output dist/StSValoMod.zip
 - [ジェットのカード一覧](docs/cards/jett.md)（カード101枚・レリック6種）
 - [チェンバーのカード一覧](docs/cards/chamber.md)（カード134枚・レリック6種）
 - [フェイドのカード一覧](docs/cards/fade.md)（カード100枚・レリック6種）
+- [クローヴのカード一覧](docs/cards/clove.md)（カード100枚・レリック6種）
 
 [カードの仕組みと効果](docs/DESIGN.md) · [一覧の自動更新を設定する](scripts/card_gallery/README.md)

@@ -56,5 +56,24 @@
   "STSVALOMOD-RANGE_CELL_KEY.description": "After drawing each turn, if you hold no Nightmare, put a random one from your draw pile into your hand.",
   "STSVALOMOD-ABYSSAL_NIGHTMARE.flavor": "Dawn cannot end this dream.",
   "STSVALOMOD-ABYSSAL_NIGHTMARE.title": "Abyssal Nightmare",
-  "STSVALOMOD-ABYSSAL_NIGHTMARE.description": "Gain 1 Energy each turn. The first time you Unseal each turn, apply 2 Decay to ALL enemies."
+  "STSVALOMOD-ABYSSAL_NIGHTMARE.description": "Gain 1 Energy each turn. The first time you Unseal each turn, apply 2 Decay to ALL enemies.",
+
+  "STSVALOMOD-BUTTERFLY_RINGS.title": "Butterfly Rings",
+  "STSVALOMOD-BUTTERFLY_RINGS.description": "Start each combat with 15 [gold]Overheal[/gold]. The first time you spend [gold]Overheal[/gold] each turn, gain 1 ULT.",
+  "STSVALOMOD-BUTTERFLY_RINGS.flavor": "Every flutter pushes death a step back.",
+  "STSVALOMOD-CHRYSALIS.title": "Rose Chrysalis",
+  "STSVALOMOD-CHRYSALIS.description": "Start combat with 20 [gold]Overheal[/gold]. First [gold]Overheal[/gold] spend each turn grants 1 ULT. Gain 6 extra [gold]Overheal[/gold] entering [gold]Not Dead Yet[/gold]. Unlocks [gold]Judge[/gold].",
+  "STSVALOMOD-CHRYSALIS.flavor": "Every time the cocoon cracks, I come back louder.",
+  "STSVALOMOD-EDINBURGH_GRIMOIRE.title": "Edinburgh Grimoire",
+  "STSVALOMOD-EDINBURGH_GRIMOIRE.description": "The first time [gold]Afterlife[/gold] triggers each combat, draw 1 card and gain 4 [gold]Overheal[/gold].",
+  "STSVALOMOD-EDINBURGH_GRIMOIRE.flavor": "Rain-stained margins full of cheeky doodles.",
+  "STSVALOMOD-HOURGLASS_SHARD.title": "Hourglass Shard",
+  "STSVALOMOD-HOURGLASS_SHARD.description": "When your [gold]Overheal[/gold] hits 0 during your turn, gain 5 [gold]Block[/gold] and 1 ULT (max 1/turn).",
+  "STSVALOMOD-HOURGLASS_SHARD.flavor": "Stuck sand just needs another flip.",
+  "STSVALOMOD-DEATH_IS_ONLY_THE_BEGINNING.title": "Death Is Only the Beginning",
+  "STSVALOMOD-DEATH_IS_ONLY_THE_BEGINNING.description": "When you survive [gold]Not Dead Yet[/gold], gain 3 [gold]Strength[/gold] and 8 [gold]Overheal[/gold] this combat.",
+  "STSVALOMOD-DEATH_IS_ONLY_THE_BEGINNING.flavor": "Ach, that was just the warm-up.",
+  "STSVALOMOD-IMMORTAL_ESSENCE_CORE.title": "Immortal Essence Core",
+  "STSVALOMOD-IMMORTAL_ESSENCE_CORE.description": "Gain 1 Energy at the start of your turn. The first time you [gold]Exhaust[/gold] a card each turn, gain 3 [gold]Overheal[/gold].",
+  "STSVALOMOD-IMMORTAL_ESSENCE_CORE.flavor": "Violet and cyan pulsing right behind the ribs."
 }

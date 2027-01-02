@@ -8,6 +8,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models.Powers;
 using StSValoMod.StSValoModCode.Characters.Chamber;
+using StSValoMod.StSValoModCode.Characters.Clove;
 using StSValoMod.StSValoModCode.Characters.Jett.Cards;
 using StSValoMod.StSValoModCode.Characters.Jett.Powers;
 using StSValoMod.StSValoModCode.Extensions;
@@ -27,6 +28,9 @@ public abstract class ValoBuyOptionCard(int cost = 0)
         ChamberBuyOperator => [BespokeWeapon.RuleTip],
         BuyEcoCard => [HoverTipFactory.FromCard<EcoHunter>()],
         BuyOperatorCard => [HoverTipFactory.FromPower<AirbornePower>(), HoverTipFactory.FromPower<ExtraTurnPower>()],
+        CloveBuyShorty => [CloveCard.OverhealTip],
+        CloveBuySpectre => [CloveCard.OverhealTip],
+        CloveBuyJudge => [CloveCard.AfterlifeTip, CloveCard.OverhealTip],
         _ => base.ExtraHoverTips
     };
 

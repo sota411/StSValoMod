@@ -44,5 +44,21 @@
   "STSVALOMOD-FADE_CHARACTER.cardsModifierTitle": "Fade Cards",
   "STSVALOMOD-FADE_CHARACTER.cardsModifierDescription": "Add Nightmare and Unseal cards to rewards.",
   "STSVALOMOD-FADE_CHARACTER.banter.alive.endTurnPing": "I see your mind...",
-  "STSVALOMOD-FADE_CHARACTER.banter.dead.endTurnPing": "I see your mind..."
+  "STSVALOMOD-FADE_CHARACTER.banter.dead.endTurnPing": "I see your mind...",
+
+  "STSVALOMOD-CLOVE_CHARACTER.title": "Clove",
+  "STSVALOMOD-CLOVE_CHARACTER.titleObject": "Clove",
+  "STSVALOMOD-CLOVE_CHARACTER.shortTitle": "Clove",
+  "STSVALOMOD-CLOVE_CHARACTER.description": "Spend Overheal as fuel and trigger Afterlife from Exhaust.\nFatal damage triggers Not Dead Yet; survive to heal back.",
+  "STSVALOMOD-CLOVE_CHARACTER.pronounObject": "them",
+  "STSVALOMOD-CLOVE_CHARACTER.possessiveAdjective": "their",
+  "STSVALOMOD-CLOVE_CHARACTER.pronounPossessive": "theirs",
+  "STSVALOMOD-CLOVE_CHARACTER.pronounSubject": "they",
+  "STSVALOMOD-CLOVE_CHARACTER.goldMonologue": "Oh, shiny coins! Reckon these spend back in Edinburgh?",
+  "STSVALOMOD-CLOVE_CHARACTER.eventDeathPrevention": "Och, not done yet! I’m a stubborn sort.",
+  "STSVALOMOD-CLOVE_CHARACTER.aromaPrinciple": "Smoke after rain and a faint whiff of singed wings.",
+  "STSVALOMOD-CLOVE_CHARACTER.cardsModifierTitle": "Clove Cards",
+  "STSVALOMOD-CLOVE_CHARACTER.cardsModifierDescription": "Add Clove's Overheal and Afterlife cards to the reward pool.",
+  "STSVALOMOD-CLOVE_CHARACTER.banter.alive.endTurnPing": "Come on, I’m dying of boredom here!",
+  "STSVALOMOD-CLOVE_CHARACTER.banter.dead.endTurnPing": "Don’t worry, I’ve got the smokes—go win the round!"
 }

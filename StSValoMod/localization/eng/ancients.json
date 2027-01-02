@@ -11,5 +11,10 @@
   "THE_ARCHITECT.talk.STSVALOMOD-FADE_CHARACTER.0-0r.char": "I see your fear, too.",
   "THE_ARCHITECT.talk.STSVALOMOD-FADE_CHARACTER.0-0r.next": "Then do not look away.",
   "THE_ARCHITECT.talk.STSVALOMOD-FADE_CHARACTER.0-1r.ancient": "Not even from your own.",
-  "THE_ARCHITECT.talk.STSVALOMOD-FADE_CHARACTER.0-attack": "You won’t escape."
+  "THE_ARCHITECT.talk.STSVALOMOD-FADE_CHARACTER.0-attack": "You won’t escape.",
+
+  "THE_ARCHITECT.talk.STSVALOMOD-CLOVE_CHARACTER.0-0r.char": "Hullo! Neat spire. Do I get another go if I pop off?",
+  "THE_ARCHITECT.talk.STSVALOMOD-CLOVE_CHARACTER.0-0r.next": "Eternity weighs heavy on one who toys with death.",
+  "THE_ARCHITECT.talk.STSVALOMOD-CLOVE_CHARACTER.0-1r.ancient": "Then let me show you a proper ending.",
+  "THE_ARCHITECT.talk.STSVALOMOD-CLOVE_CHARACTER.0-attack": "You had your fun, my turn!"
 }

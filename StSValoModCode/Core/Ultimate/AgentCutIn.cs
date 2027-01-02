@@ -27,12 +27,24 @@ internal static class AgentCutIn
         ("nightmare_take_them.mp3", -2.7f) // Match Jett/Chamber's -19.0 LUFS target (from -16.3 LUFS, peak -5.0 -> -7.7 dBFS).
     ];
 
-    public static void Play(CanvasItem game, bool chamber, bool fade = false)
+    private static readonly (string Clip, float GainDb)[] CloveVoices =
+    [
+        ("clove_not_dead_yet_ally.mp3", 7.5f),
+        ("clove_not_dead_yet_enemy.mp3", 6.5f)
+    ];
+
+    public static void Play(CanvasItem game, bool chamber, bool fade = false, bool clove = false)
     {
-        var texture = ResourceLoader.Load<Texture2D>(fade ? "res://StSValoMod/images/charui/fade_cutin.png" : chamber ? ChamberTexture : TexturePath);
-        var jett = chamber || fade ? null : ResourceLoader.Load<Texture2D>("res://StSValoMod/images/charui/jett_full.png");
-        var shader = ResourceLoader.Load<Shader>(fade ? "res://StSValoMod/shaders/fade_cutin.gdshader" : chamber ? ChamberShader : ShaderPath);
-        if (texture == null || (!fade && !chamber && jett == null) || shader == null)
+        var texturePath = clove ? "res://StSValoMod/images/charui/clove_cutin.png"
+            : fade ? "res://StSValoMod/images/charui/fade_cutin.png"
+            : chamber ? ChamberTexture : TexturePath;
+        var shaderPath = clove ? "res://StSValoMod/shaders/clove_cutin.gdshader"
+            : fade ? "res://StSValoMod/shaders/fade_cutin.gdshader"
+            : chamber ? ChamberShader : ShaderPath;
+        var texture = ResourceLoader.Load<Texture2D>(texturePath);
+        var jett = chamber || fade || clove ? null : ResourceLoader.Load<Texture2D>("res://StSValoMod/images/charui/jett_full.png");
+        var shader = ResourceLoader.Load<Shader>(shaderPath);
+        if (texture == null || (!fade && !chamber && !clove && jett == null) || shader == null)
         {
             GD.PushError("Could not load the ultimate cut-in.");
             return;
@@ -50,7 +62,7 @@ internal static class AgentCutIn
             MouseFilter = Control.MouseFilterEnum.Ignore
         });
         game.AddChild(layer);
-        PlayVoice(game, fade ? FadeVoices : chamber ? ChamberVoices : JettVoices);
+        PlayVoice(game, clove ? CloveVoices : fade ? FadeVoices : chamber ? ChamberVoices : JettVoices);
 
         const float duration = 1.35f;
         var tween = layer.CreateTween();

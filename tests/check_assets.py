@@ -23,9 +23,9 @@ FULL_ART = {
 errors = []
 expected_by_dir: dict[Path, set[str]] = {}
 for kind, folder, count, small, big in (
-    ("cards", "card_portraits", 335, (250, 190), (500, 380)),
-    ("relics", "relics", 19, (128, 128), (256, 256)),
-    ("powers", "powers", 74, (64, 64), (256, 256)),
+    ("cards", "card_portraits", 435, (250, 190), (500, 380)),
+    ("relics", "relics", 25, (128, 128), (256, 256)),
+    ("powers", "powers", 96, (64, 64), (256, 256)),
 ):
     eng, jpn = [
         json.loads((MOD / "localization" / lang / f"{kind}.json").read_text(encoding="utf-8"))
@@ -33,15 +33,15 @@ for kind, folder, count, small, big in (
     ]
     assert eng.keys() == jpn.keys(), eng.keys() ^ jpn.keys()
     if kind == "powers":
-        for name in ("DUELIST_ENTRY_POWER", "DEFENSE_COUNT_POWER", "RECON_COUNT_POWER"):
+        for name in ("DUELIST_ENTRY_POWER", "DEFENSE_COUNT_POWER", "RECON_COUNT_POWER", "CONTROL_COUNT_POWER"):
             key = f"STSVALOMOD-{name}.smartDescription"
             for loc in (eng, jpn):
                 if "{Amount}" not in loc[key]:
                     errors.append(f"{key}: missing visible Amount")
     if kind == "cards":
         for cards, keywords in (
-            (jpn, r"ブロック|弱体|脱力|侵食|痕跡|滞空|特注武器|迎撃|ヘッドハンター弾|トレードマーク|クナイ"),
-            (eng, r"\b(?:Block|Weak|Vulnerable|Decay|Trail|Airborne|Bespoke Weapons?|Intercept|Headhunter Rounds?|Trademark|Kunai)\b"),
+            (jpn, r"ブロック|弱体|脱力|侵食|痕跡|滞空|特注武器|迎撃|ヘッドハンター弾|トレードマーク|クナイ|仮HP|死後|仮死|霊体"),
+            (eng, r"\b(?:Block|Weak|Vulnerable|Decay|Trail|Airborne|Bespoke Weapons?|Intercept|Headhunter Rounds?|Trademark|Kunai|Overheal|Afterlife|Not Dead Yet|Intangible)\b"),
         ):
             for key, text in cards.items():
                 if not key.endswith(".description"):
@@ -83,7 +83,7 @@ for kind, folder, count, small, big in (
             key = f"STSVALOMOD-{name}.description"
             if "手札の悪夢を1枚選" not in jpn[key] or "from your hand" not in eng[key]:
                 errors.append(f"{key}: missing Nightmare selection from hand")
-        for name in ("ult_cutin", "chamber_cutin", "fade_cutin"):
+        for name in ("ult_cutin", "chamber_cutin", "fade_cutin", "clove_cutin"):
             with Image.open(MOD / "images/charui" / f"{name}.png") as cutin:
                 if cutin.width < 1500:
                     errors.append(f"{name} too small for fullscreen")
@@ -128,10 +128,11 @@ assert set(kills) == set((MOD / "audio").glob("kill_*.mp3")), "Expected all five
 assert len({p.read_bytes() for p in kills if p.stat().st_size}) == 5, "Empty or duplicate kill sound"
 
 charui = MOD / "images" / "charui"
-for suffix in ("", "_locked"):
-    with Image.open(charui / f"char_select_fade{suffix}.png") as icon:
-        if icon.convert("RGBA").getchannel("A").getextrema() != (255, 255):
-            errors.append(f"Fade selection portrait{suffix} must fill the button")
+for agent in ("fade", "clove"):
+    for suffix in ("", "_locked"):
+        with Image.open(charui / f"char_select_{agent}{suffix}.png") as icon:
+            if icon.convert("RGBA").getchannel("A").getextrema() != (255, 255):
+                errors.append(f"{agent.capitalize()} selection portrait{suffix} must fill the button")
 references = "\n".join(
     path.read_text(encoding="utf-8")
     for root in (MOD, MOD.parent / "StSValoModCode")
@@ -191,9 +192,9 @@ for table in ("characters", "ancients", "events", "static_hover_tips"):
         for loc in (en, ja):
             for field in ("title", "retainedTitle", "description", "retainedDescription"):
                 assert loc[f"STSVALOMOD-BESPOKE_WEAPON.{field}"].strip()
-    for agent in ("CHAMBER_CHARACTER", "FADE_CHARACTER"):
+    for agent in ("CHAMBER_CHARACTER", "FADE_CHARACTER", "CLOVE_CHARACTER"):
         assert {k.replace("JETT_CHARACTER", agent) for k in en if "JETT_CHARACTER" in k} <= en.keys()
-for agent in ("chamber", "fade"):
+for agent in ("chamber", "fade", "clove"):
     for name, size in {f"{agent}_text_energy": (24, 24), f"map_marker_{agent}": (49, 64), f"char_select_{agent}": (132, 195),
                        f"character_icon_{agent}": (64, 64), f"char_select_{agent}_locked": (132, 195)}.items():
         with Image.open(charui / f"{name}.png") as im:
